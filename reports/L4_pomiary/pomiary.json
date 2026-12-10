@@ -1,0 +1,82 @@
+{
+ "gpr_sections": 92,
+ "gpr_link_rows": 186,
+ "smh_points": 30,
+ "smh_points_with_links": 30,
+ "smh_points_no_link": [],
+ "smh_points_one_direction": [
+  "PD18"
+ ],
+ "smh_lekkie_doba": {
+  "median": 16571.5,
+  "max": 46185
+ },
+ "fit_sections": 81,
+ "validation_sections": 41,
+ "validation_nr": [
+  "10005",
+  "10019",
+  "10033",
+  "10064",
+  "10069",
+  "10073",
+  "10085",
+  "10087",
+  "10112",
+  "10122",
+  "10138",
+  "10151",
+  "10155",
+  "10169",
+  "10175",
+  "91104",
+  "91212",
+  "91402",
+  "91406",
+  "91716",
+  "91813",
+  "91823",
+  "91827",
+  "91835",
+  "91837",
+  "91859",
+  "91860",
+  "91881",
+  "91894",
+  "91897",
+  "91931",
+  "PD1",
+  "PD14",
+  "PD17",
+  "PD2",
+  "PD20",
+  "PD22",
+  "PD23",
+  "PD24",
+  "PD30",
+  "PD6"
+ ],
+ "tab3_streets": 79,
+ "tab3_streets_with_sections": 74,
+ "tab3_streets_without_osm_match": [
+  "Autostrada A1",
+  "Droga krajowa nr 14",
+  "Inflacka",
+  "Bukowa",
+  "Sieradzka"
+ ],
+ "map2018_segments": 3515,
+ "map2018_transects_with_links": 3061,
+ "map2018_units_check": {
+  "n": 30,
+  "ratio_median_2018_to_measured": 1.087,
+  "ratio_iqr": [
+   0.904,
+   1.182
+  ],
+  "by_source": {
+   "GPR": 1.072,
+   "SMH": 1.091
+  }
+ }
+}
