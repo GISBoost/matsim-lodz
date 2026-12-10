@@ -1,0 +1,199 @@
+{
+  "network": "scenarios/lodz/network.xml.gz",
+  "nodes": 31602,
+  "links": 71446,
+  "scc_largest_nodes_share": 1.0,
+  "bbox_EN": [
+    495806,
+    400589,
+    572106,
+    467390
+  ],
+  "nodes_outside_area": 183,
+  "nodes_outside_max_m": 7865,
+  "network_km_by_freespeed_kmh": {
+    "6": 5,
+    "11": 328,
+    "12": 3,
+    "14": 70,
+    "16": 482,
+    "17": 2,
+    "18": 36,
+    "21": 77,
+    "22": 72,
+    "24": 130,
+    "26": 45,
+    "28": 2825,
+    "30": 222,
+    "34": 72,
+    "35": 4031,
+    "36": 3,
+    "38": 13,
+    "40": 13,
+    "42": 1274,
+    "48": 8,
+    "50": 202,
+    "51": 20,
+    "54": 4321,
+    "57": 12,
+    "60": 100,
+    "63": 3,
+    "66": 9,
+    "70": 59,
+    "76": 18,
+    "85": 16,
+    "86": 2,
+    "90": 448,
+    "95": 1,
+    "100": 10,
+    "104": 26,
+    "114": 117,
+    "133": 283
+  },
+  "centre_nearest_node_m": 33,
+  "links_bad_attrs": 0,
+  "links_non_car": 0,
+  "highway_types": {
+    "residential": 39324,
+    "tertiary": 14166,
+    "unclassified": 5528,
+    "secondary": 5389,
+    "living_street": 3111,
+    "primary": 2435,
+    "motorway": 798,
+    "motorway_link": 355,
+    "tertiary_link": 133,
+    "primary_link": 100,
+    "secondary_link": 90,
+    "trunk": 11,
+    "boundary_turnaround": 5,
+    "trunk_link": 1
+  },
+  "km_and_median_freespeed_kmh_by_type": {
+    "unclassified": [
+      2733,
+      54
+    ],
+    "boundary_turnaround": [
+      0,
+      30
+    ],
+    "primary_link": [
+      10,
+      42
+    ],
+    "residential": [
+      7434,
+      28
+    ],
+    "motorway": [
+      415,
+      133
+    ],
+    "primary": [
+      394,
+      50
+    ],
+    "secondary": [
+      865,
+      42
+    ],
+    "tertiary": [
+      3137,
+      42
+    ],
+    "trunk_link": [
+      0,
+      50
+    ],
+    "secondary_link": [
+      6,
+      42
+    ],
+    "living_street": [
+      295,
+      11
+    ],
+    "tertiary_link": [
+      6,
+      42
+    ],
+    "motorway_link": [
+      62,
+      66
+    ],
+    "trunk": [
+      1,
+      100
+    ]
+  },
+  "total_length_km": 15358,
+  "test_points": {
+    "centrum": [
+      531452,
+      434602
+    ],
+    "N": [
+      524400,
+      467390
+    ],
+    "S": [
+      543882,
+      400589
+    ],
+    "E": [
+      572106,
+      445763
+    ],
+    "W": [
+      495806,
+      439258
+    ],
+    "los0": [
+      538193,
+      461857
+    ],
+    "los1": [
+      539139,
+      429789
+    ],
+    "los2": [
+      506067,
+      457163
+    ],
+    "los3": [
+      537242,
+      416699
+    ],
+    "los4": [
+      523815,
+      438795
+    ]
+  },
+  "routes_ok": 90,
+  "routes_failed": [],
+  "route_minutes_centrum_to": {
+    "N": 47.3,
+    "S": 29.8,
+    "E": 49.7,
+    "W": 49.3,
+    "los0": 40.7,
+    "los1": 17.0,
+    "los2": 46.4,
+    "los3": 26.5,
+    "los4": 13.8
+  },
+  "km_by_speed_source": {
+    "default_residential": 6379,
+    "default_rural": 4428,
+    "tag": 3702,
+    "default_urban": 694,
+    "default_living_street": 139,
+    "default_motorway": 16,
+    "default_trunk": 0,
+    "boundary_turnaround": 0
+  },
+  "motorway_km": 415.2,
+  "turnaround_links": 5,
+  "ok": true
+}

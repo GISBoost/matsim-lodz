@@ -1,0 +1,27 @@
+# Mapa projektu MATSim Łódź
+
+Stan: 2026-12-10 (MVP 0.1 w budowie). Zacznij od tego pliku. Decyzje: [DECISIONS.md](DECISIONS.md), dziennik: [PROGRESS.md](PROGRESS.md), błędy: [ERRORS.md](ERRORS.md), fakty: [FACT_CHECK.md](FACT_CHECK.md), źródła: [../ZRODLA.md](../ZRODLA.md).
+
+## Etapy MVP 0.1 (kontrakty)
+
+Każdy etap: test skryptem, raport w `reports/L*/` (wykres z „Jak czytać” na PNG), wpis w PROGRESS, lokalny commit.
+
+| Etap | Co | Test zaliczenia | Stan |
+|---|---|---|---|
+| L0 | repo, `uv`, jar MATSim 2026.0, smoke (10 agentów) | `check_events.py --expect-car-legs 20`, 0 stuck | ✅ |
+| L1 | dane: kopie z Kutna, BDOT10k 5 powiatów, SMH 2022, REST map hałasu, BDL Łódź | sha256 w `data/manifest.csv` | ✅ (GTFS w kroku PT) |
+| L2 | obszar ŁOM (D2) i sieć (`CreateNetwork`) | `validate_network.py` ok: 1 silna spójność, trasy testowe, A1/A2 | ✅ (kontrola QGIS: użytkownik) |
+| L3 | popyt (BREC, macierz, BDL) i atrybuty | sumy = GUS/BDL, złączenie obwodów tabela ↔ geometria | |
+| L4 | pomiary na linkach: GPR 2025, SMH 2022, mapa 2018; podział dopasowanie/walidacja (D5) | mapa przypięć, każdy punkt z linkiem lub powodem odrzucenia | |
+| L5 | plany 1% bez tła (praca + wyjścia), `validate_plans` | determinizm sha256, top-10 celów to realne obiekty, `endTime` | |
+| L6 | run bez tła 1% → estymacja O-D (lekkie, ciężkie) z heksami w Łodzi (D6), `od_warnings` | brak flag S1–S4 albo opisane | |
+| L7 | plany z tłem, run bazowy 1% × 50 it., walidacja (D5) | 0 stuck, `queues.py`, %RMSE/MAPE/GEH na dopasowaniu i walidacji | |
+
+## Po MVP 0.1
+
+| Krok | Co |
+|---|---|
+| PT | import techniczny GTFS z easy-GTFS-RT (D8), bez agentów PT |
+| skala | runy 10–25% (GitHub Actions po założeniu remote; decyzja użytkownika) |
+| profil tła | SCPR z ŁOM zamiast Lisicy (D7) |
+| dane | Łódzkie Badanie Ruchu 2026–2027: car share, cele, czasy |

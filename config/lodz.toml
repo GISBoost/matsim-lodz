@@ -1,0 +1,89 @@
+# Parametry pipeline'u Łódź (MVP 0.1, metoda bazy Kutna R9.5). Każda wartość ma źródło albo jest jawnym ZAŁOŻENIEM.
+# Decyzje: docs/projekt/DECISIONS.md (D1–D8). Wartości przeniesione z Kutna mają dopisek „Kutno Dxx”.
+
+[area]
+# gm. miejska Łódź: kod w macierzy dojazdów GUS i w BDL (miasto na prawach powiatu; w BREC są tylko delegatury, niżej)
+teryt_gmina = "1061011"
+# BREC 2021: Łódź = 5 delegatur (rodzaj 9), łączymy po kodach delegatur (gotcha Kutna: miasta na prawach powiatu)
+city_brec = ["1061029", "1061039", "1061049", "1061059", "1061069"]
+# D2: obszar sieci = wszystkie gminy ŁOM (SUMP ŁOM 2024, s. 20: Łódź + 26 gmin z powiatów brzezińskiego, łódzkiego wschodniego,
+# pabianickiego i zgierskiego; powiat brzeziński bez gm. Jeżów 1021042). Prefiksy TERYT (str.startswith), także dla kodów
+# 4/5 gmin miejsko-wiejskich w macierzy dojazdów.
+teryt_lom = ["1006", "1008", "1020", "102101", "102102", "102103", "102105", "1061"]
+# ZAŁOŻENIE (Kutno D9): bufor sieci poza granicą ŁOM, żeby drogi wjazdowe sięgały za granicę obszaru
+network_buffer_m = 3000
+
+[demand]
+# D17/B (Kutno): pracujący mieszkańcy gm. Łódź z rejestrów, BDL P4507 „ogółem” 2024, zmienna 1735394 (data/raw/g2/bdl_lodz.json)
+employed_residents_reg = 284429
+
+[plans]
+seed = 4711
+sample = 0.01               # D3: runy 1% (decyzja użytkownika 2026-12-10)
+variant = "reg"             # Kutno D17/B: rejestr P4507
+jobs_total = 0              # Kutno D17/C: 0 = bez skalowania; wariant P4508 2024 = 324210
+# D4: udział auta (kierowca) w dojazdach. Łódź: kierowca 65,18% podróży dnia roboczego (Winiewski i in., MGR 31(1) 2023, tab. 3,
+# badanie dzienniczkowe 2021, data/raw/badania_ruchu/sump_lodzkie/lodz_mgr_2023.pdf). ZAŁOŻENIE: udział wszystkich celów = dojazdy.
+# Warianty: 0.53 (model SUMP ŁOM: 47,1% zrównoważonych), 0.64 (Kutno D19).
+car_share = 0.65
+work_from_home = 0.073      # Kutno D19: łódzkie, praca wyłącznie z domu 7,3% (GUS Mobilność 2024, tabl. 1)
+# Ruch tła (Kutno D19–D21): macierze O-D z pipeline/background_od.py (L6). "" = bez tła (plany do estymacji).
+background_od = ""
+background_profile = "config/hourly_profile_lisica2025.csv"   # ZAŁOŻENIE (D7): profil SCPR 14005 Lisica z Kutna
+heavy_od = ""
+heavy_pce = 2.5             # Kutno D20: WR-D-13-01 tab. 4.3.1
+heavy_ends = "work"         # Kutno D21 krok 4
+departure_profile = "config/departure_home_work_gbr2022.csv"   # Kutno D14: GBR Gdańsk 2022 (ZAŁOŻENIE: Gdańsk != Łódź)
+work_max_dur = "08:00:00"   # Kutno D14
+
+# Kutno D11: budynki mieszkalne OSM (wariant home_source = "osm")
+residential_buildings = ["house", "detached", "apartments", "residential", "semidetached_house", "terrace", "bungalow", "farm", "dormitory"]
+# Kutno D28: domy z BDOT10k, waga = obrys × kondygnacje. Plik = OT_BUBD_A pięciu powiatów (1061, 1006, 1008, 1020, 1021) z pipeline/bdot_lom.py.
+home_source = "bdot"
+home_bdot = "scenarios/lodz/bdot/OT_BUBD_A_lom.gpkg"
+home_bdot_functions = ["budynek jednorodzinny", "budynek wielorodzinny"]
+home_nearest_max_m = 100
+# Kutno D7: budynki pracy OSM
+work_buildings = ["retail", "industrial", "warehouse", "office", "commercial", "school", "hospital", "public", "civic",
+                  "government", "kindergarten", "university", "college", "supermarket", "service", "fire_station",
+                  "train_station", "transportation", "manufacture", "factory", "hotel"]
+work_landuse = ["industrial", "commercial", "retail"]
+snap_mode = "route"         # Kutno D29
+attributes = "on"           # Kutno D30
+work_split = "off"          # Kutno D31 (off = baza)
+# Kutno D32/D34/D36: wyjścia mieszkańców (stawki GUS Mobilność 2024, tabl. 10, łódzkie, × errand_car_share × próbka)
+errands = "on"
+errand_seed = 32
+errand_car_share = 0.424    # ZAŁOŻENIE z Kutna (Radom GOFR 2022 × 0,797); Łódź bez danych o podróżach fakultatywnych
+errand_gus_pop6 = 2146153
+errand_gus_shop_cc = 102892
+errand_gus_shop = 229380
+errand_gus_service = 25702
+errand_dur = "00:57:00"
+errand_participation = "config/errand_participation_bcl2023.csv"
+errand_departure = "config/departure_home_inne_gbr2022.csv"
+errand_dest = "osm"
+errand_shops = "scenarios/lodz/osm/shops.csv"
+errand_poi_m = 15.0
+errand_other = "on"
+errand_gus_visit = 70062
+errand_gus_leisure = 90163
+errand_gus_health = 78397
+errand_gus_escort = 146725
+errand_visit_dur = "01:28:00"
+errand_leisure_dur = "01:36:00"
+chains = "off"             # Kutno D35 (off = baza)
+chain_seed = 35
+chain_escort_share = 0.04634
+chain_after_work_share = 0.04566
+chain_escort_function = "szkoła podstawowa"
+chain_escort_dur = "00:05:00"
+attr_seed = 30
+licence_denominator = "nsp2021"
+licence_m65 = "m5564"
+car_avail_mode = "cars_per_licence"
+# Kutno D9/D16: wjazdy na granicy sieci, odcięcie gmin dalej niż max_border_km od najbliższego wjazdu
+entry_road_types = ["motorway", "trunk", "primary", "secondary"]
+entry_zone_m = 1000
+snap_exclude_types = ["motorway", "motorway_link", "trunk", "trunk_link", "boundary_turnaround"]
+max_border_km = 100

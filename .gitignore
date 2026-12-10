@@ -1,0 +1,30 @@
+# dane surowe i duże pliki (manifest z SHA-256 trafia do repo, same pliki nie)
+data/raw/
+*.pbf
+*.zip
+*.xlsx
+*.gpkg
+# wyniki symulacji
+output/
+**/output/
+# Java / Python
+target/
+.venv/
+__pycache__/
+*.class
+.idea/
+*.jar
+dependency-reduced-pom.xml
+# pliki generowane z data/raw (odtwarzalne skryptami z pipeline/)
+scenarios/lodz/*.xml.gz
+scenarios/lodz/plans_*.csv
+scenarios/lodz/network_*.csv
+scenarios/lodz/osm/
+scenarios/lodz/area/*.geojson
+scenarios/lodz/area/*.wkt
+# logi
+*.log
+# klucze API
+.env
+# materiały robocze z pracy z AI (instrukcje agenta) zostają lokalnie, jak w matsim-kutno
+CLAUDE.md
