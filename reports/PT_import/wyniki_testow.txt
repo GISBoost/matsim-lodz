@@ -1,0 +1,16 @@
+[OK ] linie ZDiT = GTFS: schedule=129 GTFS=129
+[OK ] kursy ZDiT = GTFS: schedule=10235 GTFS=10235
+[OK ] przystanki w zasięgu sieci (bbox network_area, x=E y=N): 3434 przystanków, poza: []
+[OK ] wszystkie współrzędne mają x 5xx xxx i y 4xx xxx: 
+[OK ] każdy używany przystanek ma link w sieci: bez linku: []; nieużywanych: 64
+[OK ] trasy: ciąg linków połączony w sieci (to==from): 1426 tras, błędne: []
+[OK ] przystanki trasy leżą na jej linkach w kolejności: błędne: []
+[OK ] czasy offsetów w profilu rosną (niemalejąco): błędne: []
+INFO: tras z odjazdami nieposortowanymi w pliku (kolejność trip_id): 643
+[OK ] odjazdy w trasie: unikalne czasy, w oknie 0-30 h: 10235 odjazdów, błędne: []
+[OK ] pojazdy z odjazdów istnieją w transitVehicles: 10235 pojazdów
+[OK ] liczba pojazdów = liczba odjazdów (1 pojazd na kurs): 10235 vs 10235
+INFO: tras z ujemnym arrivalOffset na 1. przystanku: 0
+[OK ] CRS: węzły PT w EPSG:2180 (x 5xx xxx): 3370 linków pt
+
+PODSUMOWANIE: linie=129 (zdit 129), trasy=1426, kursy=10235, przystanki=3434, linki pt=3370, linki sieci razem=74816

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE population SYSTEM "http://www.matsim.org/files/dtd/population_v6.dtd">
+<!-- Test PT Łodzi: 2 agenci, tryb pt (EPSG:2180, x = E, y = N; współrzędne z pyproj). p1: plac Wolności -> Łódź Kaliska; p2: Retkinia -> Widzew -->
+<population>
+	<person id="p1">
+		<plan selected="yes">
+			<activity type="home" x="531451" y="434568" end_time="07:30:00"/>
+			<leg mode="pt"/>
+			<activity type="work" x="529912" y="432380" end_time="15:00:00"/>
+			<leg mode="pt"/>
+			<activity type="home" x="531451" y="434568"/>
+		</plan>
+	</person>
+	<person id="p2">
+		<plan selected="yes">
+			<activity type="home" x="527052" y="431585" end_time="06:30:00"/>
+			<leg mode="pt"/>
+			<activity type="work" x="535878" y="432752" end_time="15:00:00"/>
+			<leg mode="pt"/>
+			<activity type="home" x="527052" y="431585"/>
+		</plan>
+	</person>
+</population>

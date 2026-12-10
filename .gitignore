@@ -29,3 +29,4 @@ scenarios/lodz/area/*.wkt
 # materiały robocze z pracy z AI (instrukcje agenta) zostają lokalnie, jak w matsim-kutno
 CLAUDE.md
 scenarios/lodz/demand/population_lodz.csv
+scenarios/lodz_pt/*.xml.gz
