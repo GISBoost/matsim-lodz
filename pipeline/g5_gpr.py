@@ -54,7 +54,8 @@ def points():
     p = pd.DataFrame(rows).dropna(subset=["lat", "lon"])
     x, y = tr.transform(p.lon.values, p.lat.values)
     p["x"], p["y"] = x, y
-    p = p[gpd.GeoSeries(gpd.points_from_xy(p.x, p.y), index=p.index).within(AREA)].copy()
+    # obszar sieci + 15 km: punkty poza siecią nie trafią na link (assign, 60/150 m), ale ważą strefy graniczne (border_zones.py)
+    p = p[gpd.GeoSeries(gpd.points_from_xy(p.x, p.y), index=p.index).within(AREA.buffer(15000))].copy()
     return p
 
 

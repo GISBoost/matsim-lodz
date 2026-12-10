@@ -1,0 +1,175 @@
+{
+  "plans": "scenarios\\lodz\\plans_l5_1pct.xml.gz",
+  "sha256": "1ca725036f71f98e45216d34d8c2677c0a7be7f1441e043b83ae939f8073afa8",
+  "sha256_rerun": "1ca725036f71f98e45216d34d8c2677c0a7be7f1441e043b83ae939f8073afa8",
+  "deterministic": true,
+  "persons": 2054,
+  "expected": 2054,
+  "bad_chain": [],
+  "bad_chain_n": 0,
+  "home_outside_area": 0,
+  "work_outside_gmina": 0,
+  "outbound": {
+    "persons": 131,
+    "home_outside_gmina": 0,
+    "work_inside_gmina": 0,
+    "work_source": {
+      "osm": 86,
+      "exit": 45
+    },
+    "exit_links_used": {
+      "3422779080031r": 31,
+      "1122881600047f": 2,
+      "1749765840022r": 2,
+      "2240227960036r": 2,
+      "14563817660009f": 1,
+      "11647205510001f": 1,
+      "1093164680011r": 1,
+      "1584399450006f": 1,
+      "2277412070000r": 1,
+      "2902468300009f": 1,
+      "3079077880052f": 1,
+      "7777603210003r": 1
+    },
+    "excluded_persons_100pct": 3243
+  },
+  "jobs_in_city_100pct": 317792,
+  "jobs_total_override": 0,
+  "car_factor": 0.6026,
+  "variant": "reg",
+  "return_home_differs": 0,
+  "activities_on_excluded_link_types": 0,
+  "activity_links_missing": 0,
+  "start_equals_profile_time_ok": true,
+  "tlo": {
+    "persons": 0,
+    "expected": 0,
+    "bad_chain_n": 0,
+    "links_missing": 0,
+    "same_link_od": 0,
+    "start_by_hour": {},
+    "profile": "config/hourly_profile_lisica2025.csv",
+    "od_file": "",
+    "ok": true
+  },
+  "ciezkie": {
+    "persons": 0,
+    "expected": 0,
+    "bad_chain_n": 0,
+    "links_missing": 0,
+    "same_link_od": 0,
+    "start_by_hour": {},
+    "profile": "config/hourly_profile_lisica2025.csv",
+    "od_file": "",
+    "ok": true
+  },
+  "vehicles": {
+    "heavy": false,
+    "ok": true
+  },
+  "excluded_gminas_gt_max_border_km": {
+    "max_border_km": 100,
+    "gminas": 591,
+    "persons_100pct": 7198,
+    "top": [
+      "0264011: 740 os., 154 km",
+      "3064011: 362 os., 152 km",
+      "1261011: 334 os., 159 km",
+      "0264011: 184 os., 156 km",
+      "1261011: 166 os., 163 km",
+      "2261011: 158 os., 260 km",
+      "2261011: 154 os., 260 km",
+      "3064011: 152 os., 154 km",
+      "2469011: 134 os., 144 km",
+      "3021172: 97 os., 169 km"
+    ]
+  },
+  "max_border_km_included": 99.9,
+  "by_kind": {
+    "resident": 1567,
+    "commuter": 356,
+    "outbound": 131
+  },
+  "home_source": {
+    "bdot": 1943,
+    "entry": 110,
+    "random": 1
+  },
+  "random_point_homes_keys": [
+    "4945923"
+  ],
+  "distinct_work_buildings": 1231,
+  "top5_work_buildings_share": 0.063,
+  "entry_links_used": {
+    "3701149280008f": 15,
+    "2240227960036f": 10,
+    "14563817660009r": 8,
+    "1093164680011f": 8,
+    "3422779080031f": 8,
+    "2234546270032r": 7,
+    "1749765840022f": 6,
+    "1584399450006r": 5,
+    "2277412070000f": 4,
+    "2558763770028r": 4,
+    "3691215690003r": 3,
+    "5481919740001f": 3,
+    "7777603210003f": 3,
+    "5542885740009r": 3,
+    "2902468300009r": 3,
+    "6570720210010f": 2,
+    "11261694050005f": 2,
+    "2915830670013f": 2,
+    "11647205510001r": 2,
+    "1168401570016r": 2,
+    "11647205540003f": 1,
+    "1168401680010r": 1,
+    "1397675760004f": 1,
+    "1307421090021f": 1,
+    "2558763770007r": 1,
+    "3422779080034f": 1,
+    "3422779080039f": 1,
+    "3770529720004f": 1,
+    "3770529720011f": 1,
+    "887028980004f": 1
+  },
+  "home_work_crowfly_km_median": {
+    "commuter": 19.1,
+    "outbound": 17.3,
+    "resident": 6.3
+  },
+  "times": {
+    "departure_profile": "config/departure_home_work_gbr2022.csv",
+    "work_max_dur": "08:00:00",
+    "departure_by_hour": {
+      "0": 7,
+      "1": 1,
+      "2": 3,
+      "3": 5,
+      "4": 2,
+      "5": 187,
+      "6": 551,
+      "7": 659,
+      "8": 312,
+      "9": 144,
+      "10": 46,
+      "11": 15,
+      "12": 40,
+      "13": 43,
+      "14": 6,
+      "15": 7,
+      "16": 5,
+      "17": 9,
+      "18": 2,
+      "19": 2,
+      "21": 1,
+      "22": 4,
+      "23": 3
+    }
+  },
+  "errands": {
+    "ok_chain": 937,
+    "bad_chain": 0,
+    "expected": 937
+  },
+  "ok": true
+}
