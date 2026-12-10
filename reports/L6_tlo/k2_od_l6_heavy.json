@@ -1,0 +1,2885 @@
+{
+ "runs": [
+  "output\\lodz_od_1pct_s4711",
+  "output\\lodz_od_1pct_s1",
+  "output\\lodz_od_1pct_s2"
+ ],
+ "cls": "heavy",
+ "routes": "None",
+ "init": null,
+ "pairs_with_route_incidence": 0,
+ "bound": null,
+ "tau_min": 30.0,
+ "iters": 300,
+ "dropped_counts": [],
+ "zone_cnt": false,
+ "zones": {
+  "gmina": 61,
+  "entry": 26,
+  "exit": 26
+ },
+ "border_weights": {
+  "entry 705 wsch": 0.05,
+  "entry 713 płd-wsch": 0.32,
+  "entry 72 zach": 0.11,
+  "entry 14 płn-wsch": 0.234,
+  "entry 469 płn-zach": 0.144,
+  "entry 473 płd": 0.116,
+  "entry 703 płn-zach": 0.159,
+  "entry 715 płd-wsch": 0.068,
+  "entry 72 wsch": 0.437,
+  "entry 473;482 płd-zach": 0.298,
+  "entry 716 płd-wsch": 0.139,
+  "entry 481 płd-zach": 0.05,
+  "entry 483 płd-zach": 0.163,
+  "entry 704 płn-wsch": 0.066,
+  "entry 91 płn-zach": 0.503,
+  "entry 473;485 płd": 0.194,
+  "entry A2 płn-wsch": 6.026,
+  "entry 485 płd": 0.194,
+  "entry A2 płn-zach": 3.751,
+  "entry 710 zach": 0.085,
+  "entry 702 płn": 0.175,
+  "entry A1 płn": 3.588,
+  "entry 12;91 płd-wsch": 0.803,
+  "entry S8;12 płd-zach": 3.152,
+  "entry 473 płd-zach": 0.215,
+  "entry A1;S8 płd": 5.053,
+  "exit 705 wsch": 0.05,
+  "exit 713 płd-wsch": 0.32,
+  "exit 72 zach": 0.11,
+  "exit 14 płn-wsch": 0.234,
+  "exit 469 płn-zach": 0.144,
+  "exit A1;S8 płd": 5.053,
+  "exit 473 płd": 0.116,
+  "exit 703 płn-zach": 0.159,
+  "exit 715 płd-wsch": 0.068,
+  "exit 72 wsch": 0.437,
+  "exit 473;482 płd-zach": 0.298,
+  "exit 716 płd-wsch": 0.139,
+  "exit 481 płd-zach": 0.05,
+  "exit 483 płd-zach": 0.163,
+  "exit 704 płn-wsch": 0.066,
+  "exit 91 płn-zach": 0.374,
+  "exit 473;485 płd": 0.194,
+  "exit A2 płn-wsch": 6.026,
+  "exit 485 płd": 0.194,
+  "exit 710 zach": 0.085,
+  "exit 702 płn": 0.175,
+  "exit A2 płn-zach": 3.693,
+  "exit 12;91 płd-wsch": 0.803,
+  "exit A1 płn": 3.588,
+  "exit S8;12 płd-zach": 3.152,
+  "exit 473 płd-zach": 0.215
+ },
+ "od_pairs_with_count": 7266,
+ "od_pairs_kept": 3634,
+ "trips_day_100pct": 97868,
+ "trips_by_type": {
+  "tranzyt_wjazd_wyjazd": 16277,
+  "granica_gmina": 32755,
+  "gmina_gmina": 48837,
+  "w_tym_wewnatrz_gminy": 398
+ },
+ "fit_links_rmse": 117.7,
+ "sections": [
+  {
+   "nr": "91822",
+   "droga": "A1",
+   "fit": false,
+   "gpr": 9815.0,
+   "model": 0.0,
+   "background": 10728.675,
+   "model_plus_bg": 10728.675,
+   "ratio_before": 0.0,
+   "ratio_after": 1.093,
+   "geh_hourly_mean": 1.84
+  },
+  {
+   "nr": "91893",
+   "droga": "A1",
+   "fit": true,
+   "gpr": 18743.0,
+   "model": 0.0,
+   "background": 18742.065,
+   "model_plus_bg": 18742.065,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "91894",
+   "droga": "A1",
+   "fit": false,
+   "gpr": 19015.0,
+   "model": 0.0,
+   "background": 19711.712,
+   "model_plus_bg": 19711.712,
+   "ratio_before": 0.0,
+   "ratio_after": 1.037,
+   "geh_hourly_mean": 1.022
+  },
+  {
+   "nr": "91895",
+   "droga": "A1",
+   "fit": true,
+   "gpr": 17799.0,
+   "model": 0.0,
+   "background": 17798.021,
+   "model_plus_bg": 17798.021,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "91896",
+   "droga": "A1",
+   "fit": true,
+   "gpr": 17627.0,
+   "model": 0.0,
+   "background": 17626.434,
+   "model_plus_bg": 17626.434,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "91897",
+   "droga": "A1",
+   "fit": false,
+   "gpr": 13974.0,
+   "model": 0.0,
+   "background": 10011.524,
+   "model_plus_bg": 10011.524,
+   "ratio_before": 0.0,
+   "ratio_after": 0.716,
+   "geh_hourly_mean": 7.386
+  },
+  {
+   "nr": "91118",
+   "droga": "A2",
+   "fit": true,
+   "gpr": 10260.0,
+   "model": 0.0,
+   "background": 11199.248,
+   "model_plus_bg": 11199.248,
+   "ratio_before": 0.0,
+   "ratio_after": 1.092,
+   "geh_hourly_mean": 1.851
+  },
+  {
+   "nr": "91613",
+   "droga": "A2",
+   "fit": true,
+   "gpr": 11220.0,
+   "model": 0.0,
+   "background": 10230.944,
+   "model_plus_bg": 10230.944,
+   "ratio_before": 0.0,
+   "ratio_after": 0.912,
+   "geh_hourly_mean": 1.949
+  },
+  {
+   "nr": "91614",
+   "droga": "A2",
+   "fit": true,
+   "gpr": 11469.0,
+   "model": 0.0,
+   "background": 11526.183,
+   "model_plus_bg": 11526.183,
+   "ratio_before": 0.0,
+   "ratio_after": 1.005,
+   "geh_hourly_mean": 0.109
+  },
+  {
+   "nr": "91823",
+   "droga": "A2",
+   "fit": false,
+   "gpr": 15147.0,
+   "model": 0.0,
+   "background": 14479.932,
+   "model_plus_bg": 14479.932,
+   "ratio_before": 0.0,
+   "ratio_after": 0.956,
+   "geh_hourly_mean": 1.119
+  },
+  {
+   "nr": "91824",
+   "droga": "A2",
+   "fit": true,
+   "gpr": 16483.0,
+   "model": 0.0,
+   "background": 16482.914,
+   "model_plus_bg": 16482.914,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "91834",
+   "droga": "S8e",
+   "fit": true,
+   "gpr": 8621.0,
+   "model": 0.0,
+   "background": 8615.705,
+   "model_plus_bg": 8615.705,
+   "ratio_before": 0.0,
+   "ratio_after": 0.999,
+   "geh_hourly_mean": 0.012
+  },
+  {
+   "nr": "91835",
+   "droga": "S8e",
+   "fit": false,
+   "gpr": 8742.0,
+   "model": 0.0,
+   "background": 9132.243,
+   "model_plus_bg": 9132.243,
+   "ratio_before": 0.0,
+   "ratio_after": 1.045,
+   "geh_hourly_mean": 0.843
+  },
+  {
+   "nr": "91836",
+   "droga": "S8e",
+   "fit": true,
+   "gpr": 8016.0,
+   "model": 0.0,
+   "background": 8020.009,
+   "model_plus_bg": 8020.009,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.009
+  },
+  {
+   "nr": "91837",
+   "droga": "S8e",
+   "fit": false,
+   "gpr": 7892.0,
+   "model": 0.0,
+   "background": 8407.829,
+   "model_plus_bg": 8407.829,
+   "ratio_before": 0.0,
+   "ratio_after": 1.065,
+   "geh_hourly_mean": 1.166
+  },
+  {
+   "nr": "91905",
+   "droga": "S8e",
+   "fit": true,
+   "gpr": 7615.0,
+   "model": 0.0,
+   "background": 7614.91,
+   "model_plus_bg": 7614.91,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "91402",
+   "droga": "12",
+   "fit": true,
+   "gpr": 2504.0,
+   "model": 0.0,
+   "background": 2504.011,
+   "model_plus_bg": 2504.011,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "91403",
+   "droga": "12",
+   "fit": false,
+   "gpr": 2115.0,
+   "model": 0.0,
+   "background": 1693.062,
+   "model_plus_bg": 1693.062,
+   "ratio_before": 0.0,
+   "ratio_after": 0.801,
+   "geh_hourly_mean": 1.974
+  },
+  {
+   "nr": "91206",
+   "droga": "14",
+   "fit": true,
+   "gpr": 641.0,
+   "model": 0.0,
+   "background": 640.971,
+   "model_plus_bg": 640.971,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "91615",
+   "droga": "14",
+   "fit": true,
+   "gpr": 933.0,
+   "model": 0.0,
+   "background": 1381.511,
+   "model_plus_bg": 1381.511,
+   "ratio_before": 0.0,
+   "ratio_after": 1.481,
+   "geh_hourly_mean": 2.691
+  },
+  {
+   "nr": "91205",
+   "droga": "14/14a",
+   "fit": true,
+   "gpr": 2046.0,
+   "model": 0.0,
+   "background": 1381.26,
+   "model_plus_bg": 1381.26,
+   "ratio_before": 0.0,
+   "ratio_after": 0.675,
+   "geh_hourly_mean": 3.278
+  },
+  {
+   "nr": "91204",
+   "droga": "14a/14",
+   "fit": true,
+   "gpr": 2157.0,
+   "model": 0.0,
+   "background": 2158.523,
+   "model_plus_bg": 2158.523,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.007
+  },
+  {
+   "nr": "91800",
+   "droga": "S14e/S14",
+   "fit": true,
+   "gpr": 2108.0,
+   "model": 0.0,
+   "background": 2008.683,
+   "model_plus_bg": 2008.683,
+   "ratio_before": 0.0,
+   "ratio_after": 0.953,
+   "geh_hourly_mean": 0.447
+  },
+  {
+   "nr": "91801",
+   "droga": "S14",
+   "fit": true,
+   "gpr": 2440.0,
+   "model": 0.0,
+   "background": 2340.559,
+   "model_plus_bg": 2340.559,
+   "ratio_before": 0.0,
+   "ratio_after": 0.959,
+   "geh_hourly_mean": 0.415
+  },
+  {
+   "nr": "91813",
+   "droga": "S14",
+   "fit": true,
+   "gpr": 2738.0,
+   "model": 0.0,
+   "background": 2743.034,
+   "model_plus_bg": 2743.034,
+   "ratio_before": 0.0,
+   "ratio_after": 1.002,
+   "geh_hourly_mean": 0.02
+  },
+  {
+   "nr": "91814",
+   "droga": "S14",
+   "fit": false,
+   "gpr": 2821.0,
+   "model": 0.0,
+   "background": 2515.939,
+   "model_plus_bg": 2515.939,
+   "ratio_before": 0.0,
+   "ratio_after": 0.892,
+   "geh_hourly_mean": 1.205
+  },
+  {
+   "nr": "91816",
+   "droga": "S14",
+   "fit": true,
+   "gpr": 2768.0,
+   "model": 0.0,
+   "background": 2779.032,
+   "model_plus_bg": 2779.032,
+   "ratio_before": 0.0,
+   "ratio_after": 1.004,
+   "geh_hourly_mean": 0.043
+  },
+  {
+   "nr": "91858",
+   "droga": "14",
+   "fit": true,
+   "gpr": 2658.0,
+   "model": 0.0,
+   "background": 1331.325,
+   "model_plus_bg": 1331.325,
+   "ratio_before": 0.0,
+   "ratio_after": 0.501,
+   "geh_hourly_mean": 6.064
+  },
+  {
+   "nr": "91827",
+   "droga": "S14/S14c",
+   "fit": false,
+   "gpr": 2593.0,
+   "model": 0.0,
+   "background": 3180.862,
+   "model_plus_bg": 3180.862,
+   "ratio_before": 0.0,
+   "ratio_after": 1.227,
+   "geh_hourly_mean": 2.233
+  },
+  {
+   "nr": "91859",
+   "droga": "S14c",
+   "fit": false,
+   "gpr": 2425.0,
+   "model": 0.0,
+   "background": 1480.081,
+   "model_plus_bg": 1480.081,
+   "ratio_before": 0.0,
+   "ratio_after": 0.61,
+   "geh_hourly_mean": 4.365
+  },
+  {
+   "nr": "91860",
+   "droga": "S14c",
+   "fit": false,
+   "gpr": 2169.0,
+   "model": 0.0,
+   "background": 1346.595,
+   "model_plus_bg": 1346.595,
+   "ratio_before": 0.0,
+   "ratio_after": 0.621,
+   "geh_hourly_mean": 4.004
+  },
+  {
+   "nr": "91208",
+   "droga": "71",
+   "fit": true,
+   "gpr": 871.0,
+   "model": 0.0,
+   "background": 1032.874,
+   "model_plus_bg": 1032.874,
+   "ratio_before": 0.0,
+   "ratio_after": 1.186,
+   "geh_hourly_mean": 1.071
+  },
+  {
+   "nr": "91212",
+   "droga": "71",
+   "fit": true,
+   "gpr": 1222.0,
+   "model": 0.0,
+   "background": 998.226,
+   "model_plus_bg": 998.226,
+   "ratio_before": 0.0,
+   "ratio_after": 0.817,
+   "geh_hourly_mean": 1.371
+  },
+  {
+   "nr": "91880",
+   "droga": "71",
+   "fit": true,
+   "gpr": 552.0,
+   "model": 0.0,
+   "background": 559.646,
+   "model_plus_bg": 559.646,
+   "ratio_before": 0.0,
+   "ratio_after": 1.014,
+   "geh_hourly_mean": 0.066
+  },
+  {
+   "nr": "91931",
+   "droga": "71",
+   "fit": true,
+   "gpr": 825.0,
+   "model": 0.0,
+   "background": 825.103,
+   "model_plus_bg": 825.103,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "91881",
+   "droga": "71",
+   "fit": false,
+   "gpr": 581.0,
+   "model": 0.0,
+   "background": 1981.784,
+   "model_plus_bg": 1981.784,
+   "ratio_before": 0.0,
+   "ratio_after": 3.411,
+   "geh_hourly_mean": 7.988
+  },
+  {
+   "nr": "91868",
+   "droga": "71",
+   "fit": true,
+   "gpr": 782.0,
+   "model": 0.0,
+   "background": 767.875,
+   "model_plus_bg": 767.875,
+   "ratio_before": 0.0,
+   "ratio_after": 0.982,
+   "geh_hourly_mean": 0.104
+  },
+  {
+   "nr": "91702",
+   "droga": "71",
+   "fit": true,
+   "gpr": 769.0,
+   "model": 0.0,
+   "background": 776.219,
+   "model_plus_bg": 776.219,
+   "ratio_before": 0.0,
+   "ratio_after": 1.009,
+   "geh_hourly_mean": 0.053
+  },
+  {
+   "nr": "91406",
+   "droga": "71",
+   "fit": false,
+   "gpr": 628.0,
+   "model": 0.0,
+   "background": 138.831,
+   "model_plus_bg": 138.831,
+   "ratio_before": 0.0,
+   "ratio_after": 0.221,
+   "geh_hourly_mean": 5.099
+  },
+  {
+   "nr": "91407",
+   "droga": "71",
+   "fit": true,
+   "gpr": 797.0,
+   "model": 0.0,
+   "background": 797.417,
+   "model_plus_bg": 797.417,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.003
+  },
+  {
+   "nr": "91718",
+   "droga": "72",
+   "fit": true,
+   "gpr": 302.0,
+   "model": 0.0,
+   "background": 319.101,
+   "model_plus_bg": 319.101,
+   "ratio_before": 0.0,
+   "ratio_after": 1.057,
+   "geh_hourly_mean": 0.198
+  },
+  {
+   "nr": "91717",
+   "droga": "72",
+   "fit": true,
+   "gpr": 513.0,
+   "model": 0.0,
+   "background": 483.304,
+   "model_plus_bg": 483.304,
+   "ratio_before": 0.0,
+   "ratio_after": 0.942,
+   "geh_hourly_mean": 0.272
+  },
+  {
+   "nr": "91716",
+   "droga": "72",
+   "fit": false,
+   "gpr": 809.0,
+   "model": 0.0,
+   "background": 302.981,
+   "model_plus_bg": 302.981,
+   "ratio_before": 0.0,
+   "ratio_after": 0.375,
+   "geh_hourly_mean": 4.381
+  },
+  {
+   "nr": "91603",
+   "droga": "72",
+   "fit": true,
+   "gpr": 2208.0,
+   "model": 0.0,
+   "background": 2208.208,
+   "model_plus_bg": 2208.208,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "91604",
+   "droga": "72",
+   "fit": true,
+   "gpr": 1966.0,
+   "model": 0.0,
+   "background": 1966.173,
+   "model_plus_bg": 1966.173,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "91605",
+   "droga": "72",
+   "fit": true,
+   "gpr": 1196.0,
+   "model": 0.0,
+   "background": 1195.871,
+   "model_plus_bg": 1195.871,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "91104",
+   "droga": "91",
+   "fit": false,
+   "gpr": 1375.0,
+   "model": 0.0,
+   "background": 616.147,
+   "model_plus_bg": 616.147,
+   "ratio_before": 0.0,
+   "ratio_after": 0.448,
+   "geh_hourly_mean": 4.909
+  },
+  {
+   "nr": "91105",
+   "droga": "91",
+   "fit": false,
+   "gpr": 1022.0,
+   "model": 0.0,
+   "background": 616.146,
+   "model_plus_bg": 616.146,
+   "ratio_before": 0.0,
+   "ratio_after": 0.603,
+   "geh_hourly_mean": 2.895
+  },
+  {
+   "nr": "91106",
+   "droga": "91",
+   "fit": true,
+   "gpr": 1151.0,
+   "model": 0.0,
+   "background": 1151.259,
+   "model_plus_bg": 1151.259,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.002
+  },
+  {
+   "nr": "91818",
+   "droga": "91",
+   "fit": true,
+   "gpr": 1655.0,
+   "model": 0.0,
+   "background": 1805.762,
+   "model_plus_bg": 1805.762,
+   "ratio_before": 0.0,
+   "ratio_after": 1.091,
+   "geh_hourly_mean": 0.74
+  },
+  {
+   "nr": "91213",
+   "droga": "91y",
+   "fit": false,
+   "gpr": 2072.0,
+   "model": 0.0,
+   "background": 2422.702,
+   "model_plus_bg": 2422.702,
+   "ratio_before": 0.0,
+   "ratio_after": 1.169,
+   "geh_hourly_mean": 1.51
+  },
+  {
+   "nr": "10005",
+   "droga": "469",
+   "fit": false,
+   "gpr": 226.0,
+   "model": 0.0,
+   "background": 382.996,
+   "model_plus_bg": 382.996,
+   "ratio_before": 0.0,
+   "ratio_after": 1.695,
+   "geh_hourly_mean": 1.837
+  },
+  {
+   "nr": "10172",
+   "droga": "473",
+   "fit": true,
+   "gpr": 589.0,
+   "model": 0.0,
+   "background": 588.895,
+   "model_plus_bg": 588.895,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "10173",
+   "droga": "473",
+   "fit": true,
+   "gpr": 317.0,
+   "model": 0.0,
+   "background": 317.124,
+   "model_plus_bg": 317.124,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "10154",
+   "droga": "475",
+   "fit": true,
+   "gpr": 427.0,
+   "model": 0.0,
+   "background": 455.449,
+   "model_plus_bg": 455.449,
+   "ratio_before": 0.0,
+   "ratio_after": 1.067,
+   "geh_hourly_mean": 0.276
+  },
+  {
+   "nr": "10155",
+   "droga": "475",
+   "fit": false,
+   "gpr": 242.0,
+   "model": 0.0,
+   "background": 28.718,
+   "model_plus_bg": 28.718,
+   "ratio_before": 0.0,
+   "ratio_after": 0.119,
+   "geh_hourly_mean": 3.742
+  },
+  {
+   "nr": "10156",
+   "droga": "475",
+   "fit": true,
+   "gpr": 199.0,
+   "model": 0.0,
+   "background": 202.129,
+   "model_plus_bg": 202.129,
+   "ratio_before": 0.0,
+   "ratio_after": 1.016,
+   "geh_hourly_mean": 0.045
+  },
+  {
+   "nr": "10170",
+   "droga": "475",
+   "fit": true,
+   "gpr": 344.0,
+   "model": 0.0,
+   "background": 345.197,
+   "model_plus_bg": 345.197,
+   "ratio_before": 0.0,
+   "ratio_after": 1.003,
+   "geh_hourly_mean": 0.013
+  },
+  {
+   "nr": "10019",
+   "droga": "481",
+   "fit": false,
+   "gpr": 137.0,
+   "model": 0.0,
+   "background": 184.193,
+   "model_plus_bg": 184.193,
+   "ratio_before": 0.0,
+   "ratio_after": 1.344,
+   "geh_hourly_mean": 0.76
+  },
+  {
+   "nr": "10122",
+   "droga": "482",
+   "fit": true,
+   "gpr": 324.0,
+   "model": 0.0,
+   "background": 324.423,
+   "model_plus_bg": 324.423,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.005
+  },
+  {
+   "nr": "10123",
+   "droga": "482",
+   "fit": true,
+   "gpr": 210.0,
+   "model": 0.0,
+   "background": 211.276,
+   "model_plus_bg": 211.276,
+   "ratio_before": 0.0,
+   "ratio_after": 1.006,
+   "geh_hourly_mean": 0.018
+  },
+  {
+   "nr": "10175",
+   "droga": "482",
+   "fit": false,
+   "gpr": 487.0,
+   "model": 0.0,
+   "background": 603.888,
+   "model_plus_bg": 603.888,
+   "ratio_before": 0.0,
+   "ratio_after": 1.24,
+   "geh_hourly_mean": 1.022
+  },
+  {
+   "nr": "10125",
+   "droga": "482",
+   "fit": true,
+   "gpr": 507.0,
+   "model": 0.0,
+   "background": 506.758,
+   "model_plus_bg": 506.758,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.002
+  },
+  {
+   "nr": "10112",
+   "droga": "482",
+   "fit": false,
+   "gpr": 815.0,
+   "model": 0.0,
+   "background": 934.238,
+   "model_plus_bg": 934.238,
+   "ratio_before": 0.0,
+   "ratio_after": 1.146,
+   "geh_hourly_mean": 0.823
+  },
+  {
+   "nr": "10022",
+   "droga": "483",
+   "fit": true,
+   "gpr": 445.0,
+   "model": 0.0,
+   "background": 444.998,
+   "model_plus_bg": 444.998,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "10033",
+   "droga": "485",
+   "fit": false,
+   "gpr": 446.0,
+   "model": 0.0,
+   "background": 587.547,
+   "model_plus_bg": 587.547,
+   "ratio_before": 0.0,
+   "ratio_after": 1.317,
+   "geh_hourly_mean": 1.271
+  },
+  {
+   "nr": "10138",
+   "droga": "485",
+   "fit": false,
+   "gpr": 300.0,
+   "model": 0.0,
+   "background": 448.687,
+   "model_plus_bg": 448.687,
+   "ratio_before": 0.0,
+   "ratio_after": 1.496,
+   "geh_hourly_mean": 1.569
+  },
+  {
+   "nr": "10034",
+   "droga": "485",
+   "fit": true,
+   "gpr": 356.0,
+   "model": 0.0,
+   "background": 356.096,
+   "model_plus_bg": 356.096,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "10050",
+   "droga": "702",
+   "fit": true,
+   "gpr": 538.0,
+   "model": 0.0,
+   "background": 537.21,
+   "model_plus_bg": 537.21,
+   "ratio_before": 0.0,
+   "ratio_after": 0.999,
+   "geh_hourly_mean": 0.007
+  },
+  {
+   "nr": "10051",
+   "droga": "702",
+   "fit": true,
+   "gpr": 911.0,
+   "model": 0.0,
+   "background": 910.533,
+   "model_plus_bg": 910.533,
+   "ratio_before": 0.0,
+   "ratio_after": 0.999,
+   "geh_hourly_mean": 0.003
+  },
+  {
+   "nr": "10107",
+   "droga": "702",
+   "fit": false,
+   "gpr": 1063.0,
+   "model": 0.0,
+   "background": 4370.253,
+   "model_plus_bg": 4370.253,
+   "ratio_before": 0.0,
+   "ratio_after": 4.111,
+   "geh_hourly_mean": 12.952
+  },
+  {
+   "nr": "10052",
+   "droga": "702",
+   "fit": true,
+   "gpr": 912.0,
+   "model": 0.0,
+   "background": 925.002,
+   "model_plus_bg": 925.002,
+   "ratio_before": 0.0,
+   "ratio_after": 1.014,
+   "geh_hourly_mean": 0.088
+  },
+  {
+   "nr": "10056",
+   "droga": "703",
+   "fit": true,
+   "gpr": 435.0,
+   "model": 0.0,
+   "background": 0.0,
+   "model_plus_bg": 0.0,
+   "ratio_before": 0.0,
+   "ratio_after": 0.0,
+   "geh_hourly_mean": 6.021
+  },
+  {
+   "nr": "10062",
+   "droga": "704",
+   "fit": true,
+   "gpr": 196.0,
+   "model": 0.0,
+   "background": 195.999,
+   "model_plus_bg": 195.999,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "10064",
+   "droga": "705",
+   "fit": false,
+   "gpr": 136.0,
+   "model": 0.0,
+   "background": 80.247,
+   "model_plus_bg": 80.247,
+   "ratio_before": 0.0,
+   "ratio_after": 0.59,
+   "geh_hourly_mean": 1.094
+  },
+  {
+   "nr": "10068",
+   "droga": "708",
+   "fit": true,
+   "gpr": 328.0,
+   "model": 0.0,
+   "background": 327.713,
+   "model_plus_bg": 327.713,
+   "ratio_before": 0.0,
+   "ratio_after": 0.999,
+   "geh_hourly_mean": 0.003
+  },
+  {
+   "nr": "10069",
+   "droga": "708",
+   "fit": false,
+   "gpr": 1175.0,
+   "model": 0.0,
+   "background": 439.623,
+   "model_plus_bg": 439.623,
+   "ratio_before": 0.0,
+   "ratio_after": 0.374,
+   "geh_hourly_mean": 5.283
+  },
+  {
+   "nr": "10169",
+   "droga": "708",
+   "fit": false,
+   "gpr": 1243.0,
+   "model": 0.0,
+   "background": 0.411,
+   "model_plus_bg": 0.411,
+   "ratio_before": 0.0,
+   "ratio_after": 0.0,
+   "geh_hourly_mean": 10.173
+  },
+  {
+   "nr": "10070",
+   "droga": "708",
+   "fit": true,
+   "gpr": 560.0,
+   "model": 0.0,
+   "background": 559.85,
+   "model_plus_bg": 559.85,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "10071",
+   "droga": "708",
+   "fit": true,
+   "gpr": 686.0,
+   "model": 0.0,
+   "background": 686.034,
+   "model_plus_bg": 686.034,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "10072",
+   "droga": "710",
+   "fit": true,
+   "gpr": 364.0,
+   "model": 0.0,
+   "background": 364.599,
+   "model_plus_bg": 364.599,
+   "ratio_before": 0.0,
+   "ratio_after": 1.002,
+   "geh_hourly_mean": 0.006
+  },
+  {
+   "nr": "10073",
+   "droga": "710",
+   "fit": false,
+   "gpr": 273.0,
+   "model": 0.0,
+   "background": 79.502,
+   "model_plus_bg": 79.502,
+   "ratio_before": 0.0,
+   "ratio_after": 0.291,
+   "geh_hourly_mean": 2.975
+  },
+  {
+   "nr": "10074",
+   "droga": "710",
+   "fit": true,
+   "gpr": 232.0,
+   "model": 0.0,
+   "background": 232.224,
+   "model_plus_bg": 232.224,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.003
+  },
+  {
+   "nr": "10078",
+   "droga": "713",
+   "fit": true,
+   "gpr": 325.0,
+   "model": 0.0,
+   "background": 325.017,
+   "model_plus_bg": 325.017,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "10084",
+   "droga": "714",
+   "fit": true,
+   "gpr": 1003.0,
+   "model": 0.0,
+   "background": 1003.793,
+   "model_plus_bg": 1003.793,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.005
+  },
+  {
+   "nr": "10085",
+   "droga": "715",
+   "fit": false,
+   "gpr": 868.0,
+   "model": 0.0,
+   "background": 828.403,
+   "model_plus_bg": 828.403,
+   "ratio_before": 0.0,
+   "ratio_after": 0.954,
+   "geh_hourly_mean": 0.278
+  },
+  {
+   "nr": "10087",
+   "droga": "715",
+   "fit": true,
+   "gpr": 383.0,
+   "model": 0.0,
+   "background": 382.9,
+   "model_plus_bg": 382.9,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "10089",
+   "droga": "716",
+   "fit": true,
+   "gpr": 380.0,
+   "model": 0.0,
+   "background": 379.915,
+   "model_plus_bg": 379.915,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "10149",
+   "droga": "488",
+   "fit": true,
+   "gpr": 911.0,
+   "model": 0.0,
+   "background": 807.781,
+   "model_plus_bg": 807.781,
+   "ratio_before": 0.0,
+   "ratio_after": 0.887,
+   "geh_hourly_mean": 0.719
+  },
+  {
+   "nr": "10150",
+   "droga": "488",
+   "fit": true,
+   "gpr": 556.0,
+   "model": 0.0,
+   "background": 580.011,
+   "model_plus_bg": 580.011,
+   "ratio_before": 0.0,
+   "ratio_after": 1.043,
+   "geh_hourly_mean": 0.206
+  },
+  {
+   "nr": "10151",
+   "droga": "488",
+   "fit": false,
+   "gpr": 1346.0,
+   "model": 0.0,
+   "background": 1406.711,
+   "model_plus_bg": 1406.711,
+   "ratio_before": 0.0,
+   "ratio_after": 1.045,
+   "geh_hourly_mean": 0.334
+  },
+  {
+   "nr": "10168",
+   "droga": "488",
+   "fit": true,
+   "gpr": 527.0,
+   "model": 0.0,
+   "background": 522.683,
+   "model_plus_bg": 522.683,
+   "ratio_before": 0.0,
+   "ratio_after": 0.992,
+   "geh_hourly_mean": 0.038
+  },
+  {
+   "nr": "10152",
+   "droga": "488",
+   "fit": true,
+   "gpr": 1477.0,
+   "model": 0.0,
+   "background": 1478.709,
+   "model_plus_bg": 1478.709,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.009
+  },
+  {
+   "nr": "10153",
+   "droga": "488",
+   "fit": true,
+   "gpr": 1532.0,
+   "model": 0.0,
+   "background": 1531.69,
+   "model_plus_bg": 1531.69,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.002
+  },
+  {
+   "nr": "PD1",
+   "droga": "SMH PD1",
+   "fit": false,
+   "gpr": 1128.0,
+   "model": 0.0,
+   "background": 356.616,
+   "model_plus_bg": 356.616,
+   "ratio_before": 0.0,
+   "ratio_after": 0.316,
+   "geh_hourly_mean": 5.779
+  },
+  {
+   "nr": "PD2",
+   "droga": "SMH PD2",
+   "fit": false,
+   "gpr": 1351.0,
+   "model": 0.0,
+   "background": 4.28,
+   "model_plus_bg": 4.28,
+   "ratio_before": 0.0,
+   "ratio_after": 0.003,
+   "geh_hourly_mean": 10.56
+  },
+  {
+   "nr": "PD3",
+   "droga": "SMH PD3",
+   "fit": true,
+   "gpr": 2640.0,
+   "model": 0.0,
+   "background": 2634.103,
+   "model_plus_bg": 2634.103,
+   "ratio_before": 0.0,
+   "ratio_after": 0.998,
+   "geh_hourly_mean": 0.023
+  },
+  {
+   "nr": "PD4",
+   "droga": "SMH PD4",
+   "fit": true,
+   "gpr": 3285.0,
+   "model": 0.0,
+   "background": 3286.097,
+   "model_plus_bg": 3286.097,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.004
+  },
+  {
+   "nr": "PD5",
+   "droga": "SMH PD5",
+   "fit": true,
+   "gpr": 1041.0,
+   "model": 0.0,
+   "background": 1037.834,
+   "model_plus_bg": 1037.834,
+   "ratio_before": 0.0,
+   "ratio_after": 0.997,
+   "geh_hourly_mean": 0.02
+  },
+  {
+   "nr": "PD6",
+   "droga": "SMH PD6",
+   "fit": false,
+   "gpr": 1144.0,
+   "model": 0.0,
+   "background": 536.5,
+   "model_plus_bg": 536.5,
+   "ratio_before": 0.0,
+   "ratio_after": 0.469,
+   "geh_hourly_mean": 4.278
+  },
+  {
+   "nr": "PD7",
+   "droga": "SMH PD7",
+   "fit": true,
+   "gpr": 387.0,
+   "model": 0.0,
+   "background": 386.971,
+   "model_plus_bg": 386.971,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.0
+  },
+  {
+   "nr": "PD8",
+   "droga": "SMH PD8",
+   "fit": true,
+   "gpr": 836.0,
+   "model": 0.0,
+   "background": 835.719,
+   "model_plus_bg": 835.719,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.002
+  },
+  {
+   "nr": "PD9",
+   "droga": "SMH PD9",
+   "fit": true,
+   "gpr": 1533.0,
+   "model": 0.0,
+   "background": 1532.624,
+   "model_plus_bg": 1532.624,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.002
+  },
+  {
+   "nr": "PD10",
+   "droga": "SMH PD10",
+   "fit": true,
+   "gpr": 1222.0,
+   "model": 0.0,
+   "background": 1220.805,
+   "model_plus_bg": 1220.805,
+   "ratio_before": 0.0,
+   "ratio_after": 0.999,
+   "geh_hourly_mean": 0.007
+  },
+  {
+   "nr": "PD11",
+   "droga": "SMH PD11",
+   "fit": true,
+   "gpr": 855.0,
+   "model": 0.0,
+   "background": 855.336,
+   "model_plus_bg": 855.336,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.002
+  },
+  {
+   "nr": "PD12",
+   "droga": "SMH PD12",
+   "fit": true,
+   "gpr": 1827.0,
+   "model": 0.0,
+   "background": 1827.551,
+   "model_plus_bg": 1827.551,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.003
+  },
+  {
+   "nr": "PD13",
+   "droga": "SMH PD13",
+   "fit": true,
+   "gpr": 672.0,
+   "model": 0.0,
+   "background": 672.711,
+   "model_plus_bg": 672.711,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.006
+  },
+  {
+   "nr": "PD14",
+   "droga": "SMH PD14",
+   "fit": false,
+   "gpr": 1277.0,
+   "model": 0.0,
+   "background": 3617.885,
+   "model_plus_bg": 3617.885,
+   "ratio_before": 0.0,
+   "ratio_after": 2.833,
+   "geh_hourly_mean": 9.659
+  },
+  {
+   "nr": "PD15",
+   "droga": "SMH PD15",
+   "fit": true,
+   "gpr": 1748.0,
+   "model": 0.0,
+   "background": 1760.886,
+   "model_plus_bg": 1760.886,
+   "ratio_before": 0.0,
+   "ratio_after": 1.007,
+   "geh_hourly_mean": 0.063
+  },
+  {
+   "nr": "PD16",
+   "droga": "SMH PD16",
+   "fit": true,
+   "gpr": 1317.0,
+   "model": 0.0,
+   "background": 1317.093,
+   "model_plus_bg": 1317.093,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "PD17",
+   "droga": "SMH PD17",
+   "fit": false,
+   "gpr": 851.0,
+   "model": 0.0,
+   "background": 1558.87,
+   "model_plus_bg": 1558.87,
+   "ratio_before": 0.0,
+   "ratio_after": 1.832,
+   "geh_hourly_mean": 4.163
+  },
+  {
+   "nr": "PD18",
+   "droga": "SMH PD18",
+   "fit": true,
+   "gpr": 976.0,
+   "model": 0.0,
+   "background": 977.095,
+   "model_plus_bg": 977.095,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.007
+  },
+  {
+   "nr": "PD19",
+   "droga": "SMH PD19",
+   "fit": true,
+   "gpr": 34.0,
+   "model": 0.0,
+   "background": 34.274,
+   "model_plus_bg": 34.274,
+   "ratio_before": 0.0,
+   "ratio_after": 1.008,
+   "geh_hourly_mean": 0.01
+  },
+  {
+   "nr": "PD20",
+   "droga": "SMH PD20",
+   "fit": false,
+   "gpr": 124.0,
+   "model": 0.0,
+   "background": 381.729,
+   "model_plus_bg": 381.729,
+   "ratio_before": 0.0,
+   "ratio_after": 3.078,
+   "geh_hourly_mean": 3.308
+  },
+  {
+   "nr": "PD21",
+   "droga": "SMH PD21",
+   "fit": true,
+   "gpr": 2803.0,
+   "model": 0.0,
+   "background": 2809.702,
+   "model_plus_bg": 2809.702,
+   "ratio_before": 0.0,
+   "ratio_after": 1.002,
+   "geh_hourly_mean": 0.026
+  },
+  {
+   "nr": "PD22",
+   "droga": "SMH PD22",
+   "fit": false,
+   "gpr": 523.0,
+   "model": 0.0,
+   "background": 184.904,
+   "model_plus_bg": 184.904,
+   "ratio_before": 0.0,
+   "ratio_after": 0.354,
+   "geh_hourly_mean": 3.668
+  },
+  {
+   "nr": "PD23",
+   "droga": "SMH PD23",
+   "fit": false,
+   "gpr": 240.0,
+   "model": 0.0,
+   "background": 370.054,
+   "model_plus_bg": 370.054,
+   "ratio_before": 0.0,
+   "ratio_after": 1.542,
+   "geh_hourly_mean": 1.52
+  },
+  {
+   "nr": "PD24",
+   "droga": "SMH PD24",
+   "fit": false,
+   "gpr": 126.0,
+   "model": 0.0,
+   "background": 318.52,
+   "model_plus_bg": 318.52,
+   "ratio_before": 0.0,
+   "ratio_after": 2.528,
+   "geh_hourly_mean": 2.636
+  },
+  {
+   "nr": "PD25",
+   "droga": "SMH PD25",
+   "fit": true,
+   "gpr": 24.0,
+   "model": 0.0,
+   "background": 23.856,
+   "model_plus_bg": 23.856,
+   "ratio_before": 0.0,
+   "ratio_after": 0.994,
+   "geh_hourly_mean": 0.006
+  },
+  {
+   "nr": "PD26",
+   "droga": "SMH PD26",
+   "fit": true,
+   "gpr": 3165.0,
+   "model": 0.0,
+   "background": 3139.42,
+   "model_plus_bg": 3139.42,
+   "ratio_before": 0.0,
+   "ratio_after": 0.992,
+   "geh_hourly_mean": 0.093
+  },
+  {
+   "nr": "PD27",
+   "droga": "SMH PD27",
+   "fit": true,
+   "gpr": 967.0,
+   "model": 0.0,
+   "background": 954.818,
+   "model_plus_bg": 954.818,
+   "ratio_before": 0.0,
+   "ratio_after": 0.987,
+   "geh_hourly_mean": 0.08
+  },
+  {
+   "nr": "PD28",
+   "droga": "SMH PD28",
+   "fit": true,
+   "gpr": 1834.0,
+   "model": 0.0,
+   "background": 1836.017,
+   "model_plus_bg": 1836.017,
+   "ratio_before": 0.0,
+   "ratio_after": 1.001,
+   "geh_hourly_mean": 0.01
+  },
+  {
+   "nr": "PD29",
+   "droga": "SMH PD29",
+   "fit": true,
+   "gpr": 2871.0,
+   "model": 0.0,
+   "background": 2870.807,
+   "model_plus_bg": 2870.807,
+   "ratio_before": 0.0,
+   "ratio_after": 1.0,
+   "geh_hourly_mean": 0.001
+  },
+  {
+   "nr": "PD30",
+   "droga": "SMH PD30",
+   "fit": false,
+   "gpr": 823.0,
+   "model": 0.0,
+   "background": 73.582,
+   "model_plus_bg": 73.582,
+   "ratio_before": 0.0,
+   "ratio_after": 0.089,
+   "geh_hourly_mean": 7.225
+  }
+ ],
+ "top_od": [
+  {
+   "o_kind": "gmina",
+   "o": "H22",
+   "d_kind": "gmina",
+   "d": "H14",
+   "tt_min": 6.6,
+   "trips_day": 7952.49
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H13",
+   "d_kind": "gmina",
+   "d": "H21",
+   "tt_min": 8.0,
+   "trips_day": 3439.11
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H14",
+   "d_kind": "gmina",
+   "d": "H37",
+   "tt_min": 14.9,
+   "trips_day": 2172.53
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H21",
+   "d_kind": "gmina",
+   "d": "H23",
+   "tt_min": 10.4,
+   "trips_day": 1939.78
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H14",
+   "d_kind": "gmina",
+   "d": "H30",
+   "tt_min": 10.4,
+   "trips_day": 1853.96
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H30",
+   "d_kind": "gmina",
+   "d": "H14",
+   "tt_min": 10.4,
+   "trips_day": 1726.03
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H40",
+   "d_kind": "gmina",
+   "d": "H14",
+   "tt_min": 17.4,
+   "trips_day": 1559.0
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H32",
+   "d_kind": "gmina",
+   "d": "H14",
+   "tt_min": 13.5,
+   "trips_day": 1448.03
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H39",
+   "d_kind": "gmina",
+   "d": "H14",
+   "tt_min": 15.5,
+   "trips_day": 1324.37
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H23",
+   "d_kind": "gmina",
+   "d": "H14",
+   "tt_min": 8.8,
+   "trips_day": 1251.14
+  },
+  {
+   "o_kind": "entry",
+   "o": "1757126680056f",
+   "d_kind": "exit",
+   "d": "1660729190008f",
+   "tt_min": 42.5,
+   "trips_day": 1181.88
+  },
+  {
+   "o_kind": "entry",
+   "o": "6570720210010f",
+   "d_kind": "exit",
+   "d": "3079077880052f",
+   "tt_min": 42.5,
+   "trips_day": 1041.26
+  },
+  {
+   "o_kind": "gmina",
+   "o": "1020092",
+   "d_kind": "exit",
+   "d": "3079077880052f",
+   "tt_min": 20.3,
+   "trips_day": 1013.2
+  },
+  {
+   "o_kind": "gmina",
+   "o": "H07",
+   "d_kind": "gmina",
+   "d": "H21",
+   "tt_min": 13.5,
+   "trips_day": 921.39
+  },
+  {
+   "o_kind": "entry",
+   "o": "2915830670013f",
+   "d_kind": "exit",
+   "d": "1660729190008f",
+   "tt_min": 29.4,
+   "trips_day": 915.79
+  }
+ ],
+ "top_od_via_validation": {
+  "10005": [
+   {
+    "o": "6570720210010f",
+    "d": "1020062",
+    "trips": 43,
+    "fit_counts": [
+     "10051",
+     "10068",
+     "91106",
+     "91613",
+     "91614",
+     "91818",
+     "91824"
+    ]
+   },
+   {
+    "o": "1020062",
+    "d": "1660729190008f",
+    "trips": 29,
+    "fit_counts": [
+     "10051",
+     "10068",
+     "91106",
+     "91613",
+     "91614",
+     "91818",
+     "91824"
+    ]
+   },
+   {
+    "o": "2915830670013f",
+    "d": "1020062",
+    "trips": 26,
+    "fit_counts": [
+     "10051",
+     "10068",
+     "91106",
+     "91613",
+     "91614",
+     "91818"
+    ]
+   },
+   {
+    "o": "1020085",
+    "d": "1020062",
+    "trips": 23,
+    "fit_counts": [
+     "10068",
+     "91106",
+     "91204",
+     "91613",
+     "91614",
+     "91818"
+    ]
+   },
+   {
+    "o": "6570720210010f",
+    "d": "1307421090021r",
+    "trips": 18,
+    "fit_counts": [
+     "91106",
+     "91613",
+     "91614",
+     "91818",
+     "91824"
+    ]
+   },
+   {
+    "o": "1307421090021f",
+    "d": "1020092",
+    "trips": 17,
+    "fit_counts": [
+     "10068",
+     "10149",
+     "91106",
+     "91613",
+     "91818"
+    ]
+   },
+   {
+    "o": "6570720210010f",
+    "d": "11647205540003r",
+    "trips": 17,
+    "fit_counts": [
+     "91106",
+     "91613",
+     "91614",
+     "91818",
+     "91824"
+    ]
+   },
+   {
+    "o": "1020062",
+    "d": "1020085",
+    "trips": 17,
+    "fit_counts": [
+     "10068",
+     "91106",
+     "91204",
+     "91613",
+     "91614",
+     "91818"
+    ]
+   }
+  ],
+  "10019": [
+   {
+    "o": "2240227960036f",
+    "d": "5542885740009f",
+    "trips": 32,
+    "fit_counts": [
+     "10022"
+    ]
+   },
+   {
+    "o": "5542885740009r",
+    "d": "2240227960036r",
+    "trips": 25,
+    "fit_counts": [
+     "10022"
+    ]
+   },
+   {
+    "o": "3762305170031f",
+    "d": "2240227960036r",
+    "trips": 10,
+    "fit_counts": [
+     "10022",
+     "10172",
+     "91834"
+    ]
+   },
+   {
+    "o": "6570720210010f",
+    "d": "2240227960036r",
+    "trips": 9,
+    "fit_counts": [
+     "10022",
+     "10172",
+     "91824",
+     "91836",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "2240227960036f",
+    "d": "1660729190008f",
+    "trips": 7,
+    "fit_counts": [
+     "10172",
+     "91824",
+     "91836",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "2915830670013f",
+    "d": "2240227960036r",
+    "trips": 6,
+    "fit_counts": [
+     "10022",
+     "10172",
+     "91836",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "6280168410042f",
+    "d": "2240227960036r",
+    "trips": 5,
+    "fit_counts": [
+     "10022",
+     "10172",
+     "91402",
+     "91836"
+    ]
+   },
+   {
+    "o": "2240227960036f",
+    "d": "410451680018f",
+    "trips": 4,
+    "fit_counts": [
+     "10172",
+     "91836",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   }
+  ],
+  "10033": [
+   {
+    "o": "H21",
+    "d": "1008072",
+    "trips": 458,
+    "fit_counts": [
+     "10072",
+     "91816",
+     "PD15",
+     "PD26",
+     "PD27"
+    ]
+   },
+   {
+    "o": "1008021",
+    "d": "H21",
+    "trips": 418,
+    "fit_counts": [
+     "91702",
+     "91816",
+     "91858",
+     "91868",
+     "PD26",
+     "PD27"
+    ]
+   },
+   {
+    "o": "H21",
+    "d": "1008021",
+    "trips": 213,
+    "fit_counts": [
+     "10122",
+     "91702",
+     "91816",
+     "91858",
+     "91868",
+     "PD15",
+     "PD26",
+     "PD27"
+    ]
+   },
+   {
+    "o": "1008072",
+    "d": "H21",
+    "trips": 121,
+    "fit_counts": [
+     "10072",
+     "91816",
+     "PD26",
+     "PD27"
+    ]
+   },
+   {
+    "o": "1757126680056f",
+    "d": "1008021",
+    "trips": 117,
+    "fit_counts": [
+     "91118",
+     "91702",
+     "91800",
+     "91801",
+     "91813",
+     "91816",
+     "91858",
+     "91868"
+    ]
+   },
+   {
+    "o": "1008021",
+    "d": "3079077880052f",
+    "trips": 105,
+    "fit_counts": [
+     "91118",
+     "91702",
+     "91800",
+     "91801",
+     "91813",
+     "91816",
+     "91858",
+     "91868"
+    ]
+   },
+   {
+    "o": "1008021",
+    "d": "H14",
+    "trips": 84,
+    "fit_counts": [
+     "10122",
+     "91702",
+     "91816",
+     "91858",
+     "91868",
+     "PD12",
+     "PD26"
+    ]
+   },
+   {
+    "o": "1008021",
+    "d": "1008011",
+    "trips": 55,
+    "fit_counts": [
+     "10170",
+     "91702",
+     "91816",
+     "91868"
+    ]
+   }
+  ],
+  "10064": [
+   {
+    "o": "3762305170031f",
+    "d": "3422779080031r",
+    "trips": 5,
+    "fit_counts": [
+     "91604",
+     "91605",
+     "91834",
+     "91836",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "3422779080031f",
+    "d": "H08",
+    "trips": 4,
+    "fit_counts": [
+     "91604",
+     "91605",
+     "PD11",
+     "PD29"
+    ]
+   },
+   {
+    "o": "3422779080031f",
+    "d": "H17",
+    "trips": 4,
+    "fit_counts": [
+     "91603",
+     "91604",
+     "91605",
+     "PD21",
+     "PD29",
+     "PD3"
+    ]
+   },
+   {
+    "o": "3422779080031f",
+    "d": "H18",
+    "trips": 4,
+    "fit_counts": [
+     "91603",
+     "91604",
+     "91605",
+     "PD29"
+    ]
+   },
+   {
+    "o": "6280168410042f",
+    "d": "3422779080031r",
+    "trips": 4,
+    "fit_counts": [
+     "91604",
+     "91605",
+     "91896"
+    ]
+   },
+   {
+    "o": "3422779080031f",
+    "d": "5467642930041f",
+    "trips": 3,
+    "fit_counts": [
+     "91603",
+     "91605",
+     "91834",
+     "91836",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "H17",
+    "d": "3422779080031r",
+    "trips": 3,
+    "fit_counts": [
+     "91604",
+     "91605",
+     "PD21",
+     "PD29",
+     "PD3",
+     "PD9"
+    ]
+   },
+   {
+    "o": "3422779080031f",
+    "d": "1122881600047f",
+    "trips": 2,
+    "fit_counts": [
+     "91603",
+     "91605",
+     "91895",
+     "91896"
+    ]
+   }
+  ],
+  "10069": [
+   {
+    "o": "1757126680056f",
+    "d": "1020085",
+    "trips": 618,
+    "fit_counts": [
+     "10051",
+     "91118",
+     "91204",
+     "91613",
+     "91614"
+    ]
+   },
+   {
+    "o": "1020085",
+    "d": "3079077880052f",
+    "trips": 562,
+    "fit_counts": [
+     "10051",
+     "91118",
+     "91204",
+     "91613",
+     "91614"
+    ]
+   },
+   {
+    "o": "1020085",
+    "d": "1020092",
+    "trips": 110,
+    "fit_counts": [
+     "10051",
+     "91204",
+     "91613",
+     "91614"
+    ]
+   },
+   {
+    "o": "1020092",
+    "d": "1020085",
+    "trips": 83,
+    "fit_counts": [
+     "10051",
+     "91204",
+     "91613",
+     "91614"
+    ]
+   },
+   {
+    "o": "1020031",
+    "d": "1020085",
+    "trips": 50,
+    "fit_counts": [
+     "91204",
+     "91208",
+     "91212",
+     "91614"
+    ]
+   },
+   {
+    "o": "1006074",
+    "d": "1020085",
+    "trips": 48,
+    "fit_counts": [
+     "10070",
+     "10071",
+     "10087",
+     "91604"
+    ]
+   },
+   {
+    "o": "1020085",
+    "d": "7777603210003r",
+    "trips": 43,
+    "fit_counts": [
+     "10068",
+     "91106",
+     "91204",
+     "91613",
+     "91614",
+     "91818"
+    ]
+   },
+   {
+    "o": "1020085",
+    "d": "1020031",
+    "trips": 39,
+    "fit_counts": [
+     "10154",
+     "91204",
+     "91208",
+     "91212"
+    ]
+   }
+  ],
+  "10073": [
+   {
+    "o": "H37",
+    "d": "1008062",
+    "trips": 22,
+    "fit_counts": [
+     "91880",
+     "PD5"
+    ]
+   },
+   {
+    "o": "H38",
+    "d": "1008062",
+    "trips": 21,
+    "fit_counts": [
+     "PD5"
+    ]
+   },
+   {
+    "o": "1008011",
+    "d": "1093164680011r",
+    "trips": 16,
+    "fit_counts": [
+     "10072",
+     "10156",
+     "91717",
+     "91718",
+     "91813",
+     "91931"
+    ]
+   },
+   {
+    "o": "H37",
+    "d": "2234546270032f",
+    "trips": 16,
+    "fit_counts": [
+     "10074",
+     "91880",
+     "PD5"
+    ]
+   },
+   {
+    "o": "1020045",
+    "d": "2234546270032f",
+    "trips": 15,
+    "fit_counts": [
+     "10074",
+     "10156",
+     "91717",
+     "91931"
+    ]
+   },
+   {
+    "o": "2234546270032r",
+    "d": "H14",
+    "trips": 12,
+    "fit_counts": [
+     "10072",
+     "10074",
+     "10170",
+     "91858",
+     "PD26"
+    ]
+   },
+   {
+    "o": "H38",
+    "d": "2234546270032f",
+    "trips": 11,
+    "fit_counts": [
+     "10074",
+     "PD5"
+    ]
+   },
+   {
+    "o": "1093164680011f",
+    "d": "1008011",
+    "trips": 7,
+    "fit_counts": [
+     "10072",
+     "10156",
+     "91717",
+     "91718",
+     "91813",
+     "91931"
+    ]
+   }
+  ],
+  "10085": [
+   {
+    "o": "3762305170031f",
+    "d": "1021011",
+    "trips": 83,
+    "fit_counts": [
+     "91603",
+     "91604",
+     "91834",
+     "91836",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "1021011",
+    "d": "5467642930041f",
+    "trips": 70,
+    "fit_counts": [
+     "10071",
+     "91603",
+     "91604",
+     "91834",
+     "91836",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "1006074",
+    "d": "1020085",
+    "trips": 48,
+    "fit_counts": [
+     "10070",
+     "10071",
+     "10087",
+     "91604"
+    ]
+   },
+   {
+    "o": "6570720210010f",
+    "d": "1021011",
+    "trips": 45,
+    "fit_counts": [
+     "91603",
+     "91604",
+     "91824",
+     "91893"
+    ]
+   },
+   {
+    "o": "1006074",
+    "d": "1020011",
+    "trips": 43,
+    "fit_counts": [
+     "10071",
+     "10087",
+     "91604"
+    ]
+   },
+   {
+    "o": "1021011",
+    "d": "1660729190008f",
+    "trips": 40,
+    "fit_counts": [
+     "10071",
+     "91603",
+     "91604",
+     "91824",
+     "91893"
+    ]
+   },
+   {
+    "o": "1006074",
+    "d": "1660729190008f",
+    "trips": 39,
+    "fit_counts": [
+     "10087",
+     "91603",
+     "91604",
+     "91824",
+     "91893"
+    ]
+   },
+   {
+    "o": "6280168410042f",
+    "d": "1021011",
+    "trips": 37,
+    "fit_counts": [
+     "91603",
+     "91604",
+     "91895",
+     "91896"
+    ]
+   }
+  ],
+  "10107": [
+   {
+    "o": "1020092",
+    "d": "3079077880052f",
+    "trips": 1013,
+    "fit_counts": [
+     "10051",
+     "10149",
+     "91118",
+     "91613"
+    ]
+   },
+   {
+    "o": "1020031",
+    "d": "1020092",
+    "trips": 872,
+    "fit_counts": [
+     "10051",
+     "10052",
+     "10149",
+     "10150",
+     "91212"
+    ]
+   },
+   {
+    "o": "6570720210010f",
+    "d": "1020092",
+    "trips": 779,
+    "fit_counts": [
+     "91613",
+     "91614",
+     "91824"
+    ]
+   },
+   {
+    "o": "2915830670013f",
+    "d": "1020092",
+    "trips": 731,
+    "fit_counts": [
+     "91613",
+     "91614"
+    ]
+   },
+   {
+    "o": "1020092",
+    "d": "1660729190008f",
+    "trips": 694,
+    "fit_counts": [
+     "91613",
+     "91614",
+     "91824"
+    ]
+   },
+   {
+    "o": "1757126680056f",
+    "d": "1020092",
+    "trips": 687,
+    "fit_counts": [
+     "10051",
+     "10149",
+     "91118",
+     "91613"
+    ]
+   },
+   {
+    "o": "1020085",
+    "d": "3079077880052f",
+    "trips": 562,
+    "fit_counts": [
+     "10051",
+     "91118",
+     "91204",
+     "91613",
+     "91614"
+    ]
+   },
+   {
+    "o": "1020092",
+    "d": "410451680018f",
+    "trips": 521,
+    "fit_counts": [
+     "91613",
+     "91614"
+    ]
+   }
+  ],
+  "10112": [
+   {
+    "o": "3691215690003r",
+    "d": "5542885740009f",
+    "trips": 191,
+    "fit_counts": [
+     "10022"
+    ]
+   },
+   {
+    "o": "5542885740009r",
+    "d": "3691215690003f",
+    "trips": 146,
+    "fit_counts": [
+     "10022"
+    ]
+   },
+   {
+    "o": "3691215690003r",
+    "d": "1660729190008f",
+    "trips": 41,
+    "fit_counts": [
+     "10172",
+     "91824",
+     "91836",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "6570720210010f",
+    "d": "3691215690003f",
+    "trips": 36,
+    "fit_counts": [
+     "10172",
+     "91824",
+     "91836",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "3691215690003r",
+    "d": "410451680018f",
+    "trips": 27,
+    "fit_counts": [
+     "10172",
+     "91836",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "3691215690003r",
+    "d": "1008042",
+    "trips": 26,
+    "fit_counts": [
+     "10125",
+     "10172"
+    ]
+   },
+   {
+    "o": "2915830670013f",
+    "d": "3691215690003f",
+    "trips": 24,
+    "fit_counts": [
+     "10172",
+     "91836",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "1008042",
+    "d": "3691215690003f",
+    "trips": 23,
+    "fit_counts": [
+     "10125",
+     "10172"
+    ]
+   }
+  ],
+  "10138": [
+   {
+    "o": "H21",
+    "d": "1008072",
+    "trips": 458,
+    "fit_counts": [
+     "10072",
+     "91816",
+     "PD15",
+     "PD26",
+     "PD27"
+    ]
+   },
+   {
+    "o": "1008072",
+    "d": "H21",
+    "trips": 121,
+    "fit_counts": [
+     "10072",
+     "91816",
+     "PD26",
+     "PD27"
+    ]
+   },
+   {
+    "o": "1008021",
+    "d": "5467642930041f",
+    "trips": 94,
+    "fit_counts": [
+     "10123",
+     "91702",
+     "91834",
+     "91836",
+     "91868"
+    ]
+   },
+   {
+    "o": "3762305170031f",
+    "d": "1008021",
+    "trips": 93,
+    "fit_counts": [
+     "10123",
+     "91702",
+     "91834",
+     "91836",
+     "91868"
+    ]
+   },
+   {
+    "o": "1008052",
+    "d": "5467642930041f",
+    "trips": 29,
+    "fit_counts": [
+     "10122",
+     "10123",
+     "91702",
+     "91834",
+     "91836",
+     "91858",
+     "91868"
+    ]
+   },
+   {
+    "o": "1008072",
+    "d": "1020085",
+    "trips": 21,
+    "fit_counts": [
+     "10154",
+     "91204",
+     "91208",
+     "91212",
+     "91801",
+     "91813",
+     "91816",
+     "91893",
+     "91895",
+     "91896",
+     "91905"
+    ]
+   },
+   {
+    "o": "3762305170031f",
+    "d": "1006105",
+    "trips": 20,
+    "fit_counts": [
+     "10153",
+     "91402",
+     "91407",
+     "91834",
+     "91836"
+    ]
+   },
+   {
+    "o": "1008072",
+    "d": "H14",
+    "trips": 16,
+    "fit_counts": [
+     "10122",
+     "10170",
+     "91816",
+     "91858",
+     "PD12",
+     "PD26"
+    ]
+   }
+  ],
+  "10151": [
+   {
+    "o": "1020031",
+    "d": "1020092",
+    "trips": 872,
+    "fit_counts": [
+     "10051",
+     "10052",
+     "10149",
+     "10150",
+     "91212"
+    ]
+   },
+   {
+    "o": "1020092",
+    "d": "1020031",
+    "trips": 340,
+    "fit_counts": [
+     "10051",
+     "10052",
+     "10149",
+     "10150",
+     "10154",
+     "91212"
+    ]
+   },
+   {
+    "o": "1020092",
+    "d": "H37",
+    "trips": 229,
+    "fit_counts": [
+     "10051",
+     "10052",
+     "10150",
+     "91800",
+     "91801",
+     "PD5"
+    ]
+   },
+   {
+    "o": "H30",
+    "d": "3079077880052f",
+    "trips": 130,
+    "fit_counts": [
+     "10149",
+     "10150",
+     "10168",
+     "91118",
+     "91800",
+     "91801",
+     "PD5"
+    ]
+   },
+   {
+    "o": "1020092",
+    "d": "1122881600047f",
+    "trips": 64,
+    "fit_counts": [
+     "10150",
+     "10152",
+     "10153",
+     "10168",
+     "91402",
+     "91613",
+     "91614",
+     "91893",
+     "91895",
+     "91896",
+     "PD4"
+    ]
+   },
+   {
+    "o": "1757126680056f",
+    "d": "H30",
+    "trips": 59,
+    "fit_counts": [
+     "10149",
+     "10150",
+     "10168",
+     "91118",
+     "91800",
+     "91801",
+     "PD4",
+     "PD5"
+    ]
+   },
+   {
+    "o": "1020085",
+    "d": "1020031",
+    "trips": 39,
+    "fit_counts": [
+     "10154",
+     "91204",
+     "91208",
+     "91212"
+    ]
+   },
+   {
+    "o": "2902468300009r",
+    "d": "H37",
+    "trips": 35,
+    "fit_counts": [
+     "10050",
+     "10051",
+     "10052"
+    ]
+   }
+  ],
+  "10155": [
+   {
+    "o": "1757126680056f",
+    "d": "1020045",
+    "trips": 16,
+    "fit_counts": [
+     "10156",
+     "91118",
+     "91717",
+     "91800",
+     "91801"
+    ]
+   },
+   {
+    "o": "1020045",
+    "d": "1660729190008f",
+    "trips": 12,
+    "fit_counts": [
+     "10154",
+     "10156",
+     "91208",
+     "91212",
+     "91717",
+     "91801",
+     "91824"
+    ]
+   },
+   {
+    "o": "1020045",
+    "d": "1020085",
+    "trips": 6,
+    "fit_counts": [
+     "10154",
+     "10156",
+     "91204",
+     "91208",
+     "91212",
+     "91717",
+     "91801"
+    ]
+   },
+   {
+    "o": "6570720210010f",
+    "d": "1020045",
+    "trips": 5,
+    "fit_counts": [
+     "10154",
+     "10156",
+     "91208",
+     "91212",
+     "91717",
+     "91801",
+     "91824"
+    ]
+   },
+   {
+    "o": "1020045",
+    "d": "410451680018f",
+    "trips": 4,
+    "fit_counts": [
+     "10154",
+     "10156",
+     "91208",
+     "91212",
+     "91717",
+     "91801"
+    ]
+   },
+   {
+    "o": "1020085",
+    "d": "1020045",
+    "trips": 3,
+    "fit_counts": [
+     "10154",
+     "10156",
+     "91204",
+     "91208",
+     "91212",
+     "91717",
+     "91801"
+    ]
+   },
+   {
+    "o": "1020044",
+    "d": "1660729190008f",
+    "trips": 2,
+    "fit_counts": [
+     "10154",
+     "91208",
+     "91212",
+     "91717",
+     "91824",
+     "91880"
+    ]
+   },
+   {
+    "o": "1020045",
+    "d": "1020011",
+    "trips": 2,
+    "fit_counts": [
+     "10154",
+     "10156",
+     "91205",
+     "91208",
+     "91212",
+     "91615",
+     "91717",
+     "91801"
+    ]
+   }
+  ]
+ }
+}

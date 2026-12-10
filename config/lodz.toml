@@ -28,9 +28,9 @@ jobs_total = 0              # Kutno D17/C: 0 = bez skalowania; wariant P4508 202
 car_share = 0.65
 work_from_home = 0.073      # Kutno D19: łódzkie, praca wyłącznie z domu 7,3% (GUS Mobilność 2024, tabl. 1)
 # Ruch tła (Kutno D19–D21): macierze O-D z pipeline/background_od.py (L6). "" = bez tła (plany do estymacji).
-background_od = ""
+background_od = "scenarios/lodz/demand/background_od_l6f_lcv.csv"   # L6 (D9): estymacja 50 iteracji (wczesne zatrzymanie); "" = bez tła
 background_profile = "config/hourly_profile_lisica2025.csv"   # ZAŁOŻENIE (D7): profil SCPR 14005 Lisica z Kutna
-heavy_od = ""
+heavy_od = "scenarios/lodz/demand/background_od_l6f_heavy.csv"   # L6 (D9); "" = bez ciężkich
 heavy_pce = 2.5             # Kutno D20: WR-D-13-01 tab. 4.3.1
 heavy_ends = "work"         # Kutno D21 krok 4
 departure_profile = "config/departure_home_work_gbr2022.csv"   # Kutno D14: GBR Gdańsk 2022 (ZAŁOŻENIE: Gdańsk != Łódź)
@@ -96,3 +96,5 @@ parallel_deg = 30
 # D5: 1/3 odcinków GPR i 1/3 punktów SMH 2022 losowo do walidacji (osobno dla każdego źródła), seed
 split_seed = 5
 validation_share = 0.3333
+# D6: Łódź w estymacji O-D tła jako heksy, odległość środków [m] (decyzja użytkownika: 3 km)
+hex_m = 3000

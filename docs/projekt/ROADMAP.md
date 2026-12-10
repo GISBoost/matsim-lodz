@@ -14,7 +14,7 @@ Każdy etap: test skryptem, raport w `reports/L*/` (wykres z „Jak czytać” n
 | L3 | popyt (BREC, macierz, BDL) i atrybuty | sumy = GUS/BDL, złączenie obwodów tabela ↔ geometria | ✅ |
 | L4 | pomiary na linkach: GPR 2025, SMH 2022, mapa 2018; podział dopasowanie/walidacja (D5) | mapa przypięć, każdy punkt z linkiem lub powodem odrzucenia | ✅ |
 | L5 | plany 1% bez tła (praca + wyjścia), `validate_plans` | determinizm sha256, top-10 celów to realne obiekty, `endTime` | ✅ |
-| L6 | run bez tła 1% → estymacja O-D (lekkie, ciężkie) z heksami w Łodzi (D6), `od_warnings` | brak flag S1–S4 albo opisane | |
+| L6 | run bez tła 1% → estymacja O-D (lekkie, ciężkie) z heksami w Łodzi (D6), `od_warnings` | brak flag S1–S4 albo opisane | ✅ S1 opisane (D9) |
 | L7 | plany z tłem, run bazowy 1% × 50 it., walidacja (D5) | 0 stuck, `queues.py`, %RMSE/MAPE/GEH na dopasowaniu i walidacji | |
 
 ## Po MVP 0.1

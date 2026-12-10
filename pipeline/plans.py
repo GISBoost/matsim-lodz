@@ -370,6 +370,7 @@ meta["start_s"] = meta.dep_s
 # background_od ich plany są identyczne jak bez ciężkich.
 BG_COLS = ["person", "o", "d", "o_link", "o_x", "o_y", "d_link", "d_x", "d_y", "start_s"]
 border = pd.concat([entry, exits]).drop_duplicates("link").set_index("link")
+HEX = gpd.read_file("scenarios/lodz/demand/hex_zones.geojson").set_index("zone").geometry if Path("scenarios/lodz/demand/hex_zones.geojson").exists() else {}
 _bld = {}
 
 
@@ -378,7 +379,8 @@ def ends(kind, zone, n, pool=b):
     if kind != "gmina":
         return [zone] * n, [border.x[zone]] * n, [border.y[zone]] * n
     if (zone, len(pool)) not in _bld:
-        _bld[(zone, len(pool))] = pool[pool.pt.within(gmina_geom(zone))].set_geometry("pt")
+        geom = HEX[zone] if str(zone).startswith("H") else gmina_geom(zone)  # D6: heksy Łodzi z background_od.py
+        _bld[(zone, len(pool))] = pool[pool.pt.within(geom)].set_geometry("pt")
     h = pick_buildings(_bld[(zone, len(pool))], n)
     return [None] * n, h.pt.x.tolist(), h.pt.y.tolist()
 

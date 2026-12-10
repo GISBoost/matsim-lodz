@@ -55,10 +55,10 @@ g = g[g.hw.isin(MAJOR)].reset_index(drop=True)
 tree = STRtree(list(g.geometry))
 
 
-def transect(x, y, bearing):
+def transect(x, y, bearing, half=None):
     """Linki przecinające przekrój: dict kierunek (+1 zgodny z bearing, -1 przeciwny) -> link najwyższej klasy, potem najbliższy."""
     b = math.radians(bearing + 90)
-    dx, dy = math.sin(b) * HALF, math.cos(b) * HALF
+    dx, dy = math.sin(b) * (half or HALF), math.cos(b) * (half or HALF)
     line = LineString([(x - dx, y - dy), (x + dx, y + dy)])
     out = {}
     for i in tree.query(line, predicate="intersects"):
@@ -117,8 +117,11 @@ for r in t18.itertuples():
     i = tree.query_nearest(Point(r.x, r.y))[0]
     p = g.geometry.iloc[i].interpolate(g.geometry.iloc[i].project(Point(r.x, r.y)))
     ls = transect(p.x, p.y, br)
+    if len(ls) == 1:  # druga jezdnia dalej niż HALF (PD18 Retkińska: 81 m): przekrój 2 × HALF
+        ls = transect(p.x, p.y, br, 2 * HALF)
     smh_info.append(dict(pkt=r.pkt, dist_m=round(dist, 1), links=len(ls)))
-    share = 0.5 if len(ls) == 2 else 1.0
+    # pomiar SMH obejmuje oba kierunki; bez drugiego kierunku w sieci zostaje połowa pomiaru na znalezionym linku (ZAŁOŻENIE)
+    share = 0.5
     for s, l in ls.items():
         row = dict(nr=r.pkt, klasa="SMH", strona="P", link=l, droga=f"SMH {r.pkt}", udzial_kier=share, E=round(r.x), N=round(r.y),
                    sdr=r.lekkie + r.ciezkie, sdrdr=r.lekkie + r.ciezkie)
