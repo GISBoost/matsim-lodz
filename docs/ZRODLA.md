@@ -19,3 +19,4 @@ Pliki i sumy SHA-256: `data/manifest.csv`. Opis źródeł wspólnych z Kutnem (o
 | SMH 2022 Łódź, część opisowa + REST warstwa 26 | `halas/smh2022_lodz_czesc_opisowa.pdf`, `halas/smh2022_punkty_drogi.json` | Tab. 3 (79 ulic, SDR), tab. 18 (30 punktów, kategorie, dzień/noc) | Pomiar 24 h w maju–czerwcu 2022 | kalibracja (tab. 18) i walidacja (tab. 3), D5 |
 | Raport „Mapy hałasu jako źródło natężeń ruchu” (użytkownik, 2026-12-08) | `halas/mapy_halasu_natezenia_ruchu_md.zip` | Przegląd źródeł; liczby sprawdzane u źródła | Raport pomocniczy, nie źródło liczb | plan D5 |
 | SUMP ŁOM 2024, MGR 2023 (Łódź 2021) | `badania_ruchu/sump_lodzkie/` | Skład ŁOM, udział kierowcy 65,18% | Ankiety, okres COVID | D2, D4 |
+| GTFS ZDiT Łódź 2026-12-08 (archiwum easy-GTFS-RT, D8) | `gtfs/lodz_static_gtfs_2026-12-08.zip` | 129 linii, 10 235 kursów w dniu, 3 przystanki z (0, 0) | Licencja źródła (otwarte.miasto.lodz.pl) do potwierdzenia | `scenarios/lodz_pt/` (import techniczny) |
