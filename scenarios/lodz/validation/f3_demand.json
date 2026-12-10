@@ -1,0 +1,68 @@
+{
+  "population_gmina_row": 670642,
+  "population_sum_obwody": 670642,
+  "obwody_table": 3839,
+  "obwody_geometry": 3854,
+  "obwody_geometry_only": [
+    4900812,
+    4919303,
+    4925701,
+    4925702,
+    4939907,
+    4946605,
+    4946734,
+    4946735,
+    4946901,
+    4947504,
+    4948306,
+    4949505,
+    4950904,
+    4951402,
+    4951604,
+    4958472,
+    4959601,
+    4961508
+  ],
+  "obwody_table_only_rejon_geometry": [
+    4931604,
+    4933234
+  ],
+  "join_rule": "obwod_id = rejon_id * 10 + nr_obwodu",
+  "rates_source": "NSP 2021 Ludność na rynku pracy, TABL. 5, Miasta ogółem, Łódzkie (przed.: woj. 15-17 / 0-17)",
+  "rates": {
+    "prod": {
+      "low": 0.7227,
+      "base": 0.7802
+    },
+    "poprod": {
+      "low": 0.1358,
+      "base": 0.137
+    },
+    "przed": {
+      "low": 0.0088,
+      "base": 0.0088
+    }
+  },
+  "employed_residents": {
+    "low": 303102,
+    "base": 325327
+  },
+  "outgoing_employees": 26304,
+  "residents_working_in_city": {
+    "low": 276798,
+    "base": 299023
+  },
+  "inbound_total": 63622,
+  "inbound_gminy": 891,
+  "inbound_in_powiat": 39601,
+  "inbound_outside_powiat_in_lodzkie": 16686,
+  "inbound_outside_lodzkie": 7335,
+  "agents_100pct": {
+    "low": 340420,
+    "base": 362645,
+    "reg": 321747
+  },
+  "employed_residents_reg_p4507": 284429,
+  "outbound_gminy": 352,
+  "ok": true
+}

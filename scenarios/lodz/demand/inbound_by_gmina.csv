@@ -1,0 +1,892 @@
+home,home_name,n,in_powiat,in_lodzkie
+1020031,Zgierz,6428,True,True
+1008021,Pabianice,4489,True,True
+1020044,Aleksandrów Łódzki - miasto,3223,True,True
+1006022,Andrespol,2809,True,True
+1008011,Konstantynów Łódzki,2571,True,True
+1020045,Aleksandrów Łódzki - obszar wiejski,2102,True,True
+1020092,Zgierz,1848,True,True
+1006075,Koluszki - obszar wiejski,1262,True,True
+1006105,Rzgów - obszar wiejski,1178,True,True
+1006032,Brójce,1163,True,True
+1006082,Nowosolna,1077,True,True
+1008062,Lutomiersk,1069,True,True
+1062011,Piotrków Trybunalski,1023,False,True
+1020085,Stryków - obszar wiejski,997,True,True
+1006074,Koluszki - miasto,974,True,True
+1021011,Brzeziny,947,True,True
+1020021,Ozorków,925,True,True
+1008052,Ksawerów,904,True,True
+1019011,Zduńska Wola,794,False,True
+1465011,M.st.Warszawa,793,False,False
+1003024,Łask - miasto,773,False,True
+1008072,Pabianice,670,True,True
+1006114,Tuszyn - miasto,654,True,True
+1020011,Głowno,623,True,True
+1016072,Rokiciny,600,False,True
+1021022,Brzeziny,590,True,True
+1014011,Sieradz,532,False,True
+1016011,Tomaszów Mazowiecki,507,False,True
+1001011,Bełchatów,478,False,True
+1006104,Rzgów - miasto,469,True,True
+1008042,Dobroń,459,True,True
+1006115,Tuszyn - obszar wiejski,452,True,True
+1063011,Skierniewice,427,False,True
+1011034,Poddębice - miasto,410,False,True
+1003025,Łask - obszar wiejski,406,False,True
+1002011,Kutno,374,False,True
+1020062,Ozorków,369,True,True
+1004011,Łęczyca,348,False,True
+1010062,Moszczenica,327,False,True
+1011035,Poddębice - obszar wiejski,295,False,True
+1005011,Łowicz,293,False,True
+1021052,Rogów,284,True,True
+1020072,Parzęczew,283,True,True
+1003052,Wodzierady,280,False,True
+1011012,Dalików,275,False,True
+1020084,Stryków - miasto,255,True,True
+1008032,Dłutów,240,True,True
+1019042,Zduńska Wola,205,False,True
+0264011,Wrocław,184,False,False
+1005042,Domaniewice,178,False,True
+1010022,Czarnocin,177,False,True
+1012011,Radomsko,177,False,True
+1003032,Sędziejowice,176,False,True
+1019025,Szadek - obszar wiejski,176,False,True
+1011062,Zadzim,175,False,True
+1261011,Kraków,166,False,False
+1004052,Łęczyca,165,False,True
+1007044,Opoczno - miasto,163,False,True
+2261011,Gdańsk,154,False,False
+3064011,Poznań,152,False,False
+1016102,Ujazd,149,False,True
+1020052,Głowno,146,True,True
+1021032,Dmosin,141,True,True
+1010102,Wola Krzysztoporska,134,False,True
+1001084,Zelów - miasto,128,False,True
+2464011,Częstochowa,127,False,False
+1011052,Wartkowice,127,False,True
+1016022,Będków,127,False,True
+1003042,Widawa,124,False,True
+1010082,Rozprza,124,False,True
+1011022,Pęczniew,120,False,True
+1007045,Opoczno - obszar wiejski,119,False,True
+1010095,Sulejów - obszar wiejski,118,False,True
+1001032,Drużbice,117,False,True
+1001022,Bełchatów,117,False,True
+1016092,Tomaszów Mazowiecki,114,False,True
+1003012,Buczek,114,False,True
+1021042,Jeżów,112,False,True
+1001085,Zelów - obszar wiejski,110,False,True
+1004065,Piątek - obszar wiejski,110,False,True
+1014095,Warta - obszar wiejski,110,False,True
+1005022,Bielawy,106,False,True
+1013011,Rawa Mazowiecka,105,False,True
+1014082,Sieradz,99,False,True
+3061011,Kalisz,98,False,False
+1015052,Lipce Reymontowskie,95,False,True
+1005092,Nieborów,89,False,True
+1004042,Grabów,89,False,True
+0461011,Bydgoszcz,89,False,False
+1005082,Łyszkowice,88,False,True
+1015092,Słupia,86,False,True
+1462011,Płock,85,False,False
+1015062,Maków,85,False,True
+1005072,Łowicz,84,False,True
+1463011,Radom,84,False,False
+1010042,Grabica,81,False,True
+1004072,Świnice Warckie,80,False,True
+1015022,Głuchów,80,False,True
+1010032,Gorzkowice,80,False,True
+1001072,Szczerców,80,False,True
+1010115,Wolbórz - obszar wiejski,79,False,True
+1010094,Sulejów - miasto,72,False,True
+1019032,Zapolice,72,False,True
+1014025,Błaszki - obszar wiejski,71,False,True
+1019024,Szadek - miasto,69,False,True
+1004022,Daszyna,69,False,True
+2661011,Kielce,68,False,False
+1007025,Drzewica - obszar wiejski,67,False,True
+1002114,Żychlin - miasto,67,False,True
+0464011,Włocławek,67,False,False
+1438011,Żyrardów,66,False,False
+1007072,Sławno,65,False,True
+2469011,Katowice,64,False,False
+1002062,Kutno,63,False,True
+0463011,Toruń,62,False,False
+1011045,Uniejów - obszar wiejski,62,False,True
+3262011,Szczecin,61,False,False
+1002022,Bedlno,61,False,True
+1011044,Uniejów - miasto,61,False,True
+1017094,Wieluń - miasto,61,False,True
+0663011,Lublin,59,False,False
+1016062,Lubochnia,59,False,True
+1007082,Żarnów,58,False,True
+2262011,Gdynia,57,False,False
+1005102,Zduny,57,False,True
+1004032,Góra Świętej Małgorzaty,57,False,True
+1013042,Rawa Mazowiecka,57,False,True
+1016032,Budziszewice,56,False,True
+1007012,Białaczów,54,False,True
+1010012,Aleksandrów,53,False,True
+1014042,Brzeźnio,52,False,True
+1404011,Gostynin,52,False,False
+1004082,Witonia,52,False,True
+1007032,Mniszków,51,False,True
+1015082,Skierniewice,49,False,True
+1001042,Kleszczów,49,False,True
+1012042,Gomunice,48,False,True
+3062011,Konin,47,False,False
+1016112,Żelechlinek,45,False,True
+2862011,Olsztyn,45,False,False
+1002044,Krośniewice - miasto,44,False,True
+1001052,Kluki,43,False,True
+2605035,Końskie - obszar wiejski,42,False,False
+1404022,Gostynin,42,False,False
+1014102,Wróblew,41,False,True
+1004064,Piątek - miasto,41,False,True
+1015032,Godzianów,40,False,True
+3027011,Turek,39,False,False
+2061011,Białystok,38,False,False
+2461011,Bielsko-Biała,38,False,False
+1863011,Rzeszów,37,False,False
+1016052,Inowłódz,37,False,True
+1016042,Czerniewice,37,False,True
+1010114,Wolbórz - miasto,37,False,True
+1014052,Burzenin,37,False,True
+1014094,Warta - miasto,37,False,True
+1007062,Poświętne,36,False,True
+2466011,Gliwice,34,False,False
+2462011,Bytom,34,False,False
+1007052,Paradyż,34,False,True
+2478011,Zabrze,33,False,False
+1017032,Konopnica,33,False,True
+0862011,Zielona Góra,32,False,False
+1002052,Krzyżanów,32,False,True
+1428011,Sochaczew,31,False,False
+2475011,Sosnowiec,31,False,False
+2605034,Końskie - miasto,31,False,False
+2607011,Ostrowiec Świętokrzyski,31,False,False
+1002115,Żychlin - obszar wiejski,30,False,True
+1014114,Złoczew - miasto,30,False,True
+1007024,Drzewica - miasto,30,False,True
+1005032,Chąśno,30,False,True
+1012114,Przedbórz - miasto,29,False,True
+1013062,Sadkowice,29,False,True
+0265011,Wałbrzych,28,False,False
+3027035,Dobra - obszar wiejski,28,False,False
+1009022,Kiełczygłów,28,False,True
+1010072,Ręczno,28,False,True
+0661011,Biała Podlaska,28,False,False
+1016082,Rzeczyca,28,False,True
+0262011,Legnica,28,False,False
+3009011,Koło,26,False,False
+1434031,Ząbki,26,False,False
+1002045,Krośniewice - obszar wiejski,26,False,True
+3009032,Chodów,26,False,False
+1013025,Biała Rawska - obszar wiejski,24,False,True
+1009044,Pajęczno - miasto,24,False,True
+3009045,Dąbie - obszar wiejski,24,False,False
+1010052,Łęki Szlacheckie,24,False,True
+1014032,Brąszewice,24,False,True
+1014062,Goszczanów,24,False,True
+1001062,Rusiec,24,False,True
+1002102,Strzelce,24,False,True
+1015012,Bolimów,24,False,True
+1017052,Osjaków,23,False,True
+1002082,Nowe Ostrowy,23,False,True
+1005052,Kiernozia,23,False,True
+1012102,Masłowice,23,False,True
+1009015,Działoszyn - obszar wiejski,23,False,True
+1438032,Puszcza Mariańska,23,False,False
+2477011,Tychy,22,False,False
+1811011,Mielec,22,False,False
+1661011,Opole,22,False,False
+2465011,Dąbrowa Górnicza,22,False,False
+3019011,Piła,22,False,False
+1012082,Lgota Wielka,21,False,True
+1421021,Pruszków,21,False,False
+1009072,Strzelce Wielkie,21,False,True
+1012055,Kamieńsk - obszar wiejski,21,False,True
+3017011,Ostrów Wielkopolski,20,False,False
+1005062,Kocierzew Południowy,20,False,True
+1012132,Wielgomłyny,20,False,True
+2605052,Ruda Maleniecka,20,False,False
+1418045,Piaseczno - obszar wiejski,20,False,False
+3027062,Przykona,20,False,False
+0418052,Choceń,20,False,False
+1423022,Gielniów,20,False,False
+0462011,Grudziądz,19,False,False
+1423072,Rusinów,19,False,False
+2472011,Ruda Śląska,19,False,False
+1017095,Wieluń - obszar wiejski,19,False,True
+1015072,Nowy Kawęczyn,19,False,True
+2605022,Gowarczów,18,False,False
+2473011,Rybnik,18,False,False
+2463011,Chorzów,18,False,False
+1405044,Grodzisk Mazowiecki - miasto,18,False,False
+1423042,Odrzywół,18,False,False
+2404052,Kłomnice,18,False,False
+1014115,Złoczew - obszar wiejski,18,False,True
+1012115,Przedbórz - obszar wiejski,18,False,True
+1012122,Radomsko,18,False,True
+1012022,Dobryszyce,18,False,True
+1009052,Rząśnia,18,False,True
+1012054,Kamieńsk - miasto,17,False,True
+3009065,Kłodawa - obszar wiejski,17,False,False
+0261011,Jelenia Góra,17,False,False
+1406054,Grójec - miasto,17,False,False
+2263011,Słupsk,17,False,False
+2401011,Będzin,17,False,False
+1864011,Tarnobrzeg,17,False,False
+3027082,Turek,16,False,False
+0861011,Gorzów Wielkopolski,16,False,False
+1017102,Wierzchlas,16,False,True
+1418032,Lesznowola,16,False,False
+2805011,Ełk,16,False,False
+3003011,Gniezno,16,False,False
+1009082,Sulmierzyce,16,False,True
+3261011,Koszalin,16,False,False
+0418115,Lubień Kujawski - obszar wiejski,16,False,False
+3006024,Jarocin - miasto,16,False,False
+1017062,Ostrówek,16,False,True
+2611011,Starachowice,15,False,False
+2063011,Suwałki,15,False,False
+1427011,Sierpc,15,False,False
+2215021,Rumia,15,False,False
+1464011,Siedlce,15,False,False
+2264011,Sopot,15,False,False
+2215031,Wejherowo,15,False,False
+1009062,Siemkowice,15,False,True
+0201011,Bolesławiec,15,False,False
+3021172,Tarnowo Podgórne,15,False,False
+1434021,Marki,15,False,False
+1423065,Przysucha - obszar wiejski,15,False,False
+3009064,Kłodawa - miasto,15,False,False
+1017022,Czarnożyły,15,False,True
+2470011,Mysłowice,14,False,False
+3009092,Olszówka,14,False,False
+3009072,Koło,14,False,False
+1607054,Nysa - miasto,14,False,False
+2613012,Kluczewsko,14,False,False
+2605012,Fałków,14,False,False
+0203011,Głogów,14,False,False
+3021042,Czerwonak,14,False,False
+2605044,Radoszyce - miasto,14,False,False
+0223022,Długołęka,14,False,False
+1861011,Krosno,14,False,False
+1012072,Kodrąb,13,False,True
+1017072,Pątnów,13,False,True
+1406084,Nowe Miasto nad Pilicą - miasto,13,False,False
+1009045,Pajęczno - obszar wiejski,13,False,True
+1206162,Zabierzów,13,False,False
+3208011,Kołobrzeg,13,False,False
+1002092,Oporów,13,False,True
+1002032,Dąbrowice,13,False,True
+1013032,Cielądz,13,False,True
+1405045,Grodzisk Mazowiecki - obszar wiejski,12,False,False
+2215011,Reda,12,False,False
+1404045,Sanniki - obszar wiejski,12,False,False
+1408011,Legionowo,12,False,False
+1009032,Nowa Brzeźnica,12,False,True
+1419132,Stara Biała,12,False,False
+1438025,Mszczonów - obszar wiejski,12,False,False
+3007085,Opatówek - obszar wiejski,12,False,False
+3011011,Kościan,12,False,False
+3009022,Babiak,12,False,False
+1207102,Niedźwiedź,12,False,False
+2204042,Pruszcz Gdański,12,False,False
+1406085,Nowe Miasto nad Pilicą - obszar wiejski,12,False,False
+1423082,Wieniawa,12,False,False
+1014072,Klonowa,12,False,True
+1434124,Wołomin - miasto,12,False,False
+1418044,Piaseczno - miasto,12,False,False
+1432072,Stare Babice,11,False,False
+1423064,Przysucha - miasto,11,False,False
+1002072,Łanięta,11,False,True
+1012092,Ładzice,11,False,True
+2474011,Siemianowice Śląskie,11,False,False
+1603011,Kędzierzyn-Koźle,11,False,False
+3007062,Lisków,11,False,False
+2002064,Łapy - miasto,11,False,False
+1423012,Borkowice,11,False,False
+1862011,Przemyśl,11,False,False
+1263011,Tarnów,11,False,False
+2416021,Zawiercie,11,False,False
+1014024,Błaszki - miasto,11,False,True
+3263011,Świnoujście,11,False,False
+1404052,Szczawin Kościelny,11,False,False
+1428072,Sochaczew,10,False,False
+0606052,Krasnystaw,10,False,False
+1817011,Sanok,10,False,False
+0418022,Baruchowo,10,False,False
+1419102,Radzanowo,10,False,False
+0662011,Chełm,10,False,False
+3021072,Komorniki,10,False,False
+1012062,Kobiele Wielkie,10,False,True
+0664011,Zamość,10,False,False
+1407054,Kozienice - miasto,10,False,False
+1408022,Jabłonna,10,False,False
+0223045,Kąty Wrocławskie - obszar wiejski,10,False,False
+2214011,Tczew,10,False,False
+1217011,Zakopane,10,False,False
+1412151,Sulejówek,10,False,False
+2605084,Stąporków - miasto,10,False,False
+1207092,Mszana Dolna,10,False,False
+3006025,Jarocin - obszar wiejski,10,False,False
+1418024,Konstancin-Jeziorna - miasto,10,False,False
+1432065,Ożarów Mazowiecki - obszar wiejski,9,False,False
+3007032,Ceków-Kolonia,9,False,False
+1012032,Gidle,9,False,True
+1405052,Jaktorów,9,False,False
+1262011,Nowy Sącz,9,False,False
+1412011,Mińsk Mazowiecki,9,False,False
+2202011,Chojnice,9,False,False
+1419064,Gąbin - miasto,9,False,False
+3009082,Kościelec,9,False,False
+3018074,Ostrzeszów - miasto,9,False,False
+1009014,Działoszyn - miasto,9,False,True
+3018075,Ostrzeszów - obszar wiejski,9,False,False
+0216044,Polkowice - miasto,9,False,False
+1013024,Biała Rawska - miasto,9,False,True
+3027042,Kawęczyn,9,False,False
+1434011,Kobyłka,9,False,False
+1203034,Chrzanów - miasto,9,False,False
+2468011,Jaworzno,9,False,False
+2861011,Elbląg,9,False,False
+1419012,Bielsk,9,False,False
+1015042,Kowiesy,9,False,True
+1018074,Wieruszów - miasto,9,False,True
+1419065,Gąbin - obszar wiejski,9,False,False
+2209011,Malbork,9,False,False
+2604035,Chęciny - obszar wiejski,9,False,False
+1601011,Brzeg,9,False,False
+2471011,Piekary Śląskie,9,False,False
+1018045,Lututów - obszar wiejski,9,False,True
+2807011,Iława,9,False,False
+3002044,Krzyż Wielkopolski - miasto,9,False,False
+2467011,Jastrzębie-Zdrój,9,False,False
+1212054,Olkusz - miasto,9,False,False
+1432064,Ożarów Mazowiecki - miasto,8,False,False
+1425082,Pionki,8,False,False
+0806024,Drezdenko - miasto,8,False,False
+3016014,Oborniki - miasto,8,False,False
+0219011,Świdnica,8,False,False
+0810021,Żagań,8,False,False
+1421062,Raszyn,8,False,False
+2003011,Bielsk Podlaski,8,False,False
+1417021,Otwock,8,False,False
+1417011,Józefów,8,False,False
+1203022,Babice,8,False,False
+2815011,Ostróda,8,False,False
+1421035,Brwinów - obszar wiejski,8,False,False
+3007012,Blizanów,8,False,False
+1419022,Bodzanów,8,False,False
+1419122,Słupno,8,False,False
+1461011,Ostrołęka,8,False,False
+3007102,Szczytniki,8,False,False
+2476011,Świętochłowice,8,False,False
+2806011,Giżycko,8,False,False
+2605045,Radoszyce - obszar wiejski,8,False,False
+2605085,Stąporków - obszar wiejski,8,False,False
+2610011,Skarżysko-Kamienna,8,False,False
+2604102,Miedziana Góra,8,False,False
+2604082,Łopuszno,8,False,False
+2205085,Żukowo - obszar wiejski,8,False,False
+2401021,Czeladź,8,False,False
+1414011,Nowy Dwór Mazowiecki,8,False,False
+2406092,Wręczyca Wielka,8,False,False
+2404082,Kruszyna,8,False,False
+3027092,Władysławów,8,False,False
+1428082,Teresin,8,False,False
+0211011,Lubin,8,False,False
+3204024,Goleniów - miasto,8,False,False
+3217035,Mirosławiec - obszar wiejski,7,False,False
+3217052,Wałcz,7,False,False
+1421011,Piastów,7,False,False
+1428052,Nowa Sucha,7,False,False
+1405021,Podkowa Leśna,7,False,False
+2404112,Mykanów,7,False,False
+2415041,Wodzisław Śląski,7,False,False
+1404032,Pacyna,7,False,False
+3026044,Śrem - miasto,7,False,False
+0214011,Oleśnica,7,False,False
+3002032,Drawsko,7,False,False
+2612054,Połaniec - miasto,7,False,False
+1017042,Mokrsko,7,False,True
+1018044,Lututów - miasto,7,False,True
+1432055,Łomianki - obszar wiejski,7,False,False
+1608044,Praszka - miasto,7,False,False
+0602011,Biłgoraj,7,False,False
+1438042,Radziejowice,7,False,False
+2601014,Busko-Zdrój - miasto,7,False,False
+2801011,Bartoszyce,7,False,False
+2211052,Kosakowo,7,False,False
+2207011,Kwidzyn,7,False,False
+2413092,Zbrosławice,7,False,False
+2213031,Starogard Gdański,7,False,False
+0225021,Zgorzelec,7,False,False
+2602082,Sobków,7,False,False
+1012142,Żytno,7,False,True
+3009102,Osiek Mały,7,False,False
+3010062,Krzymów,7,False,False
+3007042,Godziesze Wielkie,7,False,False
+0804011,Nowa Sól,7,False,False
+1425072,Kowala,7,False,False
+1434094,Radzymin - miasto,7,False,False
+3015054,Opalenica - miasto,7,False,False
+0418065,Chodecz - obszar wiejski,7,False,False
+3010015,Golina - obszar wiejski,7,False,False
+3215011,Szczecinek,6,False,False
+3211044,Police - miasto,6,False,False
+3023072,Strzałkowo,6,False,False
+3214011,Stargard,6,False,False
+0208021,Kłodzko,6,False,False
+0210011,Lubań,6,False,False
+2602042,Nagłowice,6,False,False
+2402044,Czechowice-Dziedzice - miasto,6,False,False
+1408052,Wieliszew,6,False,False
+1407055,Kozienice - obszar wiejski,6,False,False
+2404014,Blachownia - miasto,6,False,False
+1405062,Żabia Wola,6,False,False
+1402011,Ciechanów,6,False,False
+1404044,Sanniki - miasto,6,False,False
+0223044,Kąty Wrocławskie - miasto,6,False,False
+3025045,Środa Wielkopolska - obszar wiejski,6,False,False
+0415072,Obrowo,6,False,False
+2409011,Myszków,6,False,False
+2413041,Tarnowskie Góry,6,False,False
+2413031,Radzionków,6,False,False
+1219044,Niepołomice - miasto,6,False,False
+0401042,Aleksandrów Kujawski,6,False,False
+1438055,Wiskitki - obszar wiejski,6,False,False
+1211124,Rabka-Zdrój - miasto,6,False,False
+0418092,Kowal,6,False,False
+0418102,Lubanie,6,False,False
+2607055,Kunów - obszar wiejski,6,False,False
+1018075,Wieruszów - obszar wiejski,6,False,True
+2605072,Smyków,6,False,False
+2607032,Bodzechów,6,False,False
+2602025,Jędrzejów - obszar wiejski,6,False,False
+2604092,Masłów,6,False,False
+1206152,Wielka Wieś,6,False,False
+0403012,Białe Błota,6,False,False
+0411072,Topólka,6,False,False
+1413011,Mława,6,False,False
+0408074,Skępe - miasto,6,False,False
+3002084,Wieleń - miasto,6,False,False
+1419072,Łąck,6,False,False
+0612064,Poniatowa - miasto,6,False,False
+0614011,Puławy,6,False,False
+1018032,Galewice,6,False,True
+2613022,Krasocin,6,False,False
+2613065,Włoszczowa - obszar wiejski,6,False,False
+3007084,Opatówek - miasto,6,False,False
+3009044,Dąbie - miasto,6,False,False
+2611042,Pawłów,6,False,False
+3021125,Pobiedziska - obszar wiejski,6,False,False
+3010032,Kazimierz Biskupi,6,False,False
+3020064,Pleszew - miasto,6,False,False
+0218032,Miękinia,6,False,False
+3025044,Środa Wielkopolska - miasto,6,False,False
+3024084,Wronki - miasto,6,False,False
+1434095,Radzymin - obszar wiejski,6,False,False
+0202021,Dzierżoniów,5,False,False
+3217045,Tuczno - obszar wiejski,5,False,False
+3063011,Leszno,5,False,False
+3027022,Brudzew,5,False,False
+0811102,Żary,5,False,False
+1013052,Regnów,5,False,True
+0618011,Tomaszów Lubelski,5,False,False
+3021052,Dopiewo,5,False,False
+1435054,Wyszków - miasto,5,False,False
+1425122,Wolanów,5,False,False
+1432054,Łomianki - miasto,5,False,False
+0204014,Góra - miasto,5,False,False
+3021104,Mosina - miasto,5,False,False
+3021124,Pobiedziska - miasto,5,False,False
+3021132,Rokietnica,5,False,False
+3021152,Suchy Las,5,False,False
+3011032,Kościan,5,False,False
+3013022,Lipno,5,False,False
+1017012,Biała,5,False,True
+1017082,Skomlin,5,False,True
+0609142,Wólka,5,False,False
+0610034,Łęczna - miasto,5,False,False
+0611011,Łuków,5,False,False
+1419112,Słubice,5,False,False
+1421042,Michałowice,5,False,False
+1422011,Przasnysz,5,False,False
+1425112,Wierzbica,5,False,False
+1433055,Łochów - obszar wiejski,5,False,False
+1434041,Zielonka,5,False,False
+3010125,Ślesin - obszar wiejski,5,False,False
+3007055,Koźminek - obszar wiejski,5,False,False
+3007112,Żelazków,5,False,False
+0616011,Dęblin,5,False,False
+1018012,Bolesławiec,5,False,True
+1018052,Łubnice,5,False,True
+0418132,Włocławek,5,False,False
+1201011,Bochnia,5,False,False
+1202042,Dębno,5,False,False
+1803042,Dębica,5,False,False
+1804011,Jarosław,5,False,False
+1604024,Kluczbork - miasto,5,False,False
+1607042,Łambinowice,5,False,False
+1419032,Brudzeń Duży,5,False,False
+0611072,Stanin,5,False,False
+3002011,Czarnków,5,False,False
+3002085,Wieleń - obszar wiejski,5,False,False
+2807075,Zalewo - obszar wiejski,5,False,False
+2817011,Szczytno,5,False,False
+2613064,Włoszczowa - miasto,5,False,False
+1203054,Trzebinia - miasto,5,False,False
+1206072,Liszki,5,False,False
+2604062,Górno,5,False,False
+2602035,Małogoszcz - obszar wiejski,5,False,False
+1820015,Baranów Sandomierski - obszar wiejski,5,False,False
+1803011,Dębica,5,False,False
+1216092,Tarnów,5,False,False
+1218094,Wadowice - miasto,5,False,False
+1219054,Wieliczka - miasto,5,False,False
+0401021,Ciechocinek,5,False,False
+0403084,Solec Kujawski - miasto,5,False,False
+2407011,Lubliniec,5,False,False
+2410055,Pszczyna - obszar wiejski,5,False,False
+1405011,Milanówek,5,False,False
+2404072,Konopiska,5,False,False
+2404152,Rędziny,5,False,False
+2405011,Knurów,5,False,False
+0409045,Strzelno - obszar wiejski,5,False,False
+1412075,Halinów - obszar wiejski,5,False,False
+0410034,Nakło nad Notecią - miasto,5,False,False
+0418072,Fabianki,5,False,False
+0418085,Izbica Kujawska - obszar wiejski,5,False,False
+1810042,Łańcut,5,False,False
+1811052,Mielec,5,False,False
+2402052,Jasienica,5,False,False
+2215102,Wejherowo,5,False,False
+0407011,Inowrocław,5,False,False
+0407064,Kruszwica - miasto,5,False,False
+1415092,Olszewo-Borki,5,False,False
+1416011,Ostrów Mazowiecka,5,False,False
+1416052,Małkinia Górna,5,False,False
+2204011,Pruszcz Gdański,5,False,False
+2062011,Łomża,5,False,False
+0208065,Bystrzyca Kłodzka - obszar wiejski,5,False,False
+0209062,Miłkowice,5,False,False
+3031011,Złotów,5,False,False
+0223012,Czernica,5,False,False
+3030055,Września - obszar wiejski,4,False,False
+3026012,Brodnica,4,False,False
+3217025,Człopa - obszar wiejski,4,False,False
+1434115,Tłuszcz - obszar wiejski,4,False,False
+1428032,Iłów,4,False,False
+1430054,Szydłowiec - miasto,4,False,False
+1430055,Szydłowiec - obszar wiejski,4,False,False
+1432015,Błonie - obszar wiejski,4,False,False
+1432022,Izabelin,4,False,False
+1432042,Leszno,4,False,False
+3021084,Kostrzyn - miasto,4,False,False
+3021095,Kórnik - obszar wiejski,4,False,False
+2002095,Supraśl - obszar wiejski,4,False,False
+2002134,Wasilków - miasto,4,False,False
+3202024,Choszczno - miasto,4,False,False
+3021165,Swarzędz - obszar wiejski,4,False,False
+3012044,Krotoszyn - miasto,4,False,False
+3012052,Rozdrażew,4,False,False
+3016015,Oborniki - obszar wiejski,4,False,False
+3017025,Nowe Skalmierzyce - obszar wiejski,4,False,False
+3018035,Grabów nad Prosną - obszar wiejski,4,False,False
+0608092,Niedźwiada,4,False,False
+0418064,Chodecz - miasto,4,False,False
+1406055,Grójec - obszar wiejski,4,False,False
+2203011,Człuchów,4,False,False
+2204032,Kolbudy,4,False,False
+2207044,Prabuty - miasto,4,False,False
+2208011,Lębork,4,False,False
+2212102,Ustka,4,False,False
+1820045,Nowa Dęba - obszar wiejski,4,False,False
+1419054,Drobin - miasto,4,False,False
+1419055,Drobin - obszar wiejski,4,False,False
+1421034,Brwinów - miasto,4,False,False
+1421052,Nadarzyn,4,False,False
+1424044,Pułtusk - miasto,4,False,False
+1425022,Gózd,4,False,False
+1434114,Tłuszcz - miasto,4,False,False
+3010092,Skulsk,4,False,False
+2401081,Sławków,4,False,False
+2402062,Jaworze,4,False,False
+2216022,Mikołajki Pomorskie,4,False,False
+0408062,Lipno,4,False,False
+0408082,Tłuchowo,4,False,False
+3010112,Stare Miasto,4,False,False
+3007072,Mycielin,4,False,False
+3009052,Grzegorzew,4,False,False
+1018022,Czastary,4,False,True
+1018062,Sokolniki,4,False,True
+0601011,Międzyrzec Podlaski,4,False,False
+0601162,Terespol,4,False,False
+0603032,Chełm,4,False,False
+0604082,Werbkowice,4,False,False
+0605032,Dzwola,4,False,False
+0410035,Nakło nad Notecią - obszar wiejski,4,False,False
+0410055,Szubin - obszar wiejski,4,False,False
+0418114,Lubień Kujawski - miasto,4,False,False
+1418025,Konstancin-Jeziorna - obszar wiejski,4,False,False
+0606011,Krasnystaw,4,False,False
+0606042,Izbica,4,False,False
+0607011,Kraśnik,4,False,False
+1601022,Skarbimierz,4,False,False
+1608024,Gorzów Śląski - miasto,4,False,False
+3002022,Czarnków,4,False,False
+2807032,Iława,4,False,False
+2810011,Mrągowo,4,False,False
+2811044,Nidzica - miasto,4,False,False
+2812052,Nowe Miasto Lubawskie,4,False,False
+2814072,Jonkowo,4,False,False
+2819034,Węgorzewo - miasto,4,False,False
+1406022,Błędów,4,False,False
+2404132,Poczesna,4,False,False
+2406024,Krzepice - miasto,4,False,False
+1407012,Garbatka-Letnisko,4,False,False
+1408032,Nieporęt,4,False,False
+2819035,Węgorzewo - obszar wiejski,4,False,False
+2612045,Osiek - obszar wiejski,4,False,False
+2613042,Radków,4,False,False
+2801032,Bartoszyce,4,False,False
+2806084,Ryn - miasto,4,False,False
+1203055,Trzebinia - obszar wiejski,4,False,False
+1205011,Gorlice,4,False,False
+1205042,Gorlice,4,False,False
+1205082,Ropa,4,False,False
+1206042,Jerzmanowice-Przeginia,4,False,False
+1206052,Kocmyrzów-Luborzyca,4,False,False
+0403062,Osielsko,4,False,False
+2408011,Łaziska Górne,4,False,False
+2408021,Mikołów,4,False,False
+2410054,Pszczyna - miasto,4,False,False
+2413021,Miasteczko Śląskie,4,False,False
+2415031,Rydułtowy,4,False,False
+1206114,Skawina - miasto,4,False,False
+2605062,Słupia Konecka,4,False,False
+2606044,Opatów - miasto,4,False,False
+2606045,Opatów - obszar wiejski,4,False,False
+2608044,Pińczów - miasto,4,False,False
+2609052,Łoniów,4,False,False
+2604012,Bieliny,4,False,False
+1210022,Chełmiec,4,False,False
+1210042,Grybów,4,False,False
+1218014,Andrychów - miasto,4,False,False
+1219055,Wieliczka - obszar wiejski,4,False,False
+2416055,Łazy - obszar wiejski,4,False,False
+1213011,Oświęcim,4,False,False
+1213034,Chełmek - miasto,4,False,False
+2604125,Morawica - obszar wiejski,4,False,False
+2604182,Strawczyn,4,False,False
+2604192,Zagnańsk,4,False,False
+2479011,Żory,4,False,False
+2601065,Stopnica - obszar wiejski,4,False,False
+1818011,Stalowa Wola,4,False,False
+1818022,Bojanów,4,False,False
+1819044,Strzyżów - miasto,4,False,False
+1608062,Rudniki,4,False,False
+1609075,Niemodlin - obszar wiejski,4,False,False
+1610044,Prudnik - miasto,4,False,False
+3217044,Tuczno - miasto,4,False,False
+3027034,Dobra - miasto,4,False,False
+3021164,Swarzędz - miasto,4,False,False
+0616022,Kłoczew,4,False,False
+0803012,Bledzew,4,False,False
+0803024,Międzyrzecz - miasto,4,False,False
+3020052,Gołuchów,4,False,False
+0220014,Oborniki Śląskie - miasto,4,False,False
+0220035,Trzebnica - obszar wiejski,4,False,False
+0208112,Nowa Ruda,4,False,False
+0214074,Syców - miasto,4,False,False
+3027052,Malanów,4,False,False
+0223052,Kobierzyce,4,False,False
+0223084,Siechnice - miasto,3,False,False
+3031024,Jastrowie - miasto,3,False,False
+0208072,Kłodzko,3,False,False
+0206082,Podgórzyn,3,False,False
+0205011,Jawor,3,False,False
+0811021,Żary,3,False,False
+3019062,Szydłowo,3,False,False
+0219084,Żarów - miasto,3,False,False
+0215035,Jelcz-Laskowice - obszar wiejski,3,False,False
+3023062,Słupca,3,False,False
+0806025,Drezdenko - obszar wiejski,3,False,False
+0803065,Trzciel - obszar wiejski,3,False,False
+0620062,Miączyn,3,False,False
+0619082,Wyryki,3,False,False
+0617022,Mełgiew,3,False,False
+0617011,Świdnik,3,False,False
+3031055,Okonek - obszar wiejski,3,False,False
+3026045,Śrem - obszar wiejski,3,False,False
+0202011,Bielawa,3,False,False
+1801052,Lutowiska,3,False,False
+1611054,Strzelce Opolskie - miasto,3,False,False
+1609012,Chrząstowice,3,False,False
+1820022,Gorzyce,3,False,False
+1819032,Niebylec,3,False,False
+1816114,Sokołów Małopolski - miasto,3,False,False
+2602012,Imielno,3,False,False
+2601015,Busko-Zdrój - obszar wiejski,3,False,False
+2604172,Nowiny,3,False,False
+2604135,Nowa Słupia - obszar wiejski,3,False,False
+2604112,Mniów,3,False,False
+2604034,Chęciny - miasto,3,False,False
+2604025,Bodzentyn - obszar wiejski,3,False,False
+1213082,Przeciszów,3,False,False
+1213044,Kęty - miasto,3,False,False
+1212075,Wolbrom - obszar wiejski,3,False,False
+1211082,Łapsze Niżne,3,False,False
+1211011,Nowy Targ,3,False,False
+1210074,Krynica-Zdrój - miasto,3,False,False
+0401082,Waganiec,3,False,False
+0226021,Złotoryja,3,False,False
+0225034,Bogatynia - miasto,3,False,False
+2417011,Żywiec,3,False,False
+1219045,Niepołomice - obszar wiejski,3,False,False
+1218095,Wadowice - obszar wiejski,3,False,False
+1218082,Tomice,3,False,False
+1218022,Brzeźnica,3,False,False
+1216145,Zakliczyn - obszar wiejski,3,False,False
+1216082,Skrzyszów,3,False,False
+2603054,Skalbmierz - miasto,3,False,False
+1802042,Haczów,3,False,False
+1802015,Brzozów - obszar wiejski,3,False,False
+1210052,Kamionka Wielka,3,False,False
+1209035,Myślenice - obszar wiejski,3,False,False
+1209015,Dobczyce - obszar wiejski,3,False,False
+2610022,Bliżyn,3,False,False
+2609011,Sandomierz,3,False,False
+2608022,Kije,3,False,False
+1206172,Zielonki,3,False,False
+1405032,Baranów,3,False,False
+1403011,Garwolin,3,False,False
+2402095,Wilamowice - obszar wiejski,3,False,False
+2416011,Poręba,3,False,False
+2415062,Gorzyce,3,False,False
+2411011,Racibórz,3,False,False
+2408031,Orzesze,3,False,False
+0404072,Unisław,3,False,False
+0404011,Chełmno,3,False,False
+0402011,Brodnica,3,False,False
+1206065,Krzeszowice - obszar wiejski,3,False,False
+1204075,Szczucin - obszar wiejski,3,False,False
+2804052,Milejewo,3,False,False
+2613052,Secemin,3,False,False
+2612075,Staszów - obszar wiejski,3,False,False
+1412052,Dębe Wielkie,3,False,False
+1410024,Łosice - miasto,3,False,False
+1409022,Ciepielów,3,False,False
+2406032,Lipie,3,False,False
+2406025,Krzepice - obszar wiejski,3,False,False
+2405075,Toszek - obszar wiejski,3,False,False
+2403122,Zebrzydowice,3,False,False
+2403042,Brenna,3,False,False
+2403031,Wisła,3,False,False
+1216032,Lisia Góra,3,False,False
+1406032,Chynów,3,False,False
+2818034,Gołdap - miasto,3,False,False
+2815084,Morąg - miasto,3,False,False
+2815052,Małdyty,3,False,False
+2814025,Biskupiec - obszar wiejski,3,False,False
+2812032,Grodziczno,3,False,False
+3005024,Grodzisk Wielkopolski - miasto,3,False,False
+3003042,Kiszkowo,3,False,False
+3003025,Czerniejewo - obszar wiejski,3,False,False
+3002075,Trzcianka - obszar wiejski,3,False,False
+3002062,Połajewo,3,False,False
+3001032,Chodzież,3,False,False
+1418064,Tarczyn - miasto,3,False,False
+1608034,Olesno - miasto,3,False,False
+1606024,Namysłów - miasto,3,False,False
+1602034,Głubczyce - miasto,3,False,False
+1602022,Branice,3,False,False
+1806042,Niwiska,3,False,False
+1806024,Kolbuszowa - miasto,3,False,False
+1805092,Skołyszyn,3,False,False
+1805032,Dębowiec,3,False,False
+1814062,Przeworsk,3,False,False
+1811062,Padew Narodowa,3,False,False
+1811022,Borowa,3,False,False
+1809011,Lubaczów,3,False,False
+1807085,Rymanów - obszar wiejski,3,False,False
+1412125,Mrozy - obszar wiejski,3,False,False
+1418015,Góra Kalwaria - obszar wiejski,3,False,False
+1417082,Wiązowna,3,False,False
+1417052,Kołbiel,3,False,False
+1416072,Ostrów Mazowiecka,3,False,False
+1401032,Radzanów,3,False,False
+1412074,Halinów - miasto,3,False,False
+0601032,Biała Podlaska,3,False,False
+0614084,Nałęczów - miasto,3,False,False
+0614052,Końskowola,3,False,False
+0611092,Trzebieszów,3,False,False
+3008035,Kępno - obszar wiejski,3,False,False
+3008034,Kępno - miasto,3,False,False
+1414045,Nasielsk - obszar wiejski,3,False,False
+2201052,Lipnica,3,False,False
+0408092,Wielgie,3,False,False
+0408022,Bobrowniki,3,False,False
+0407055,Janikowo - obszar wiejski,3,False,False
+0406012,Grudziądz,3,False,False
+2214062,Tczew,3,False,False
+2402082,Porąbka,3,False,False
+0411054,Piotrków Kujawski - miasto,3,False,False
+0411042,Osięciny,3,False,False
+0411011,Radziejów,3,False,False
+3010052,Kramsk,3,False,False
+3010014,Golina - miasto,3,False,False
+3009115,Przedecz - obszar wiejski,3,False,False
+1434072,Klembów,3,False,False
+1420011,Płońsk,3,False,False
+1419142,Staroźreby,3,False,False
+3009114,Przedecz - miasto,3,False,False
+0611052,Łuków,3,False,False
+1821052,Solina,3,False,False
+1820032,Grębów,3,False,False
+2210052,Sztutowo,3,False,False
+2203025,Czarne - obszar wiejski,3,False,False
+0418045,Brześć Kujawski - obszar wiejski,3,False,False
+0414112,Warlubie,3,False,False
+0413025,Sępólno Krajeńskie - obszar wiejski,3,False,False
+0412052,Skrwilno,3,False,False
+0609102,Niedrzwica Duża,3,False,False
+0609072,Jastków,3,False,False
+0609042,Garbów,3,False,False
+0607042,Gościeradów,3,False,False
+3018034,Grabów nad Prosną - miasto,3,False,False
+3017065,Raszków - obszar wiejski,3,False,False
+3017042,Ostrów Wielkopolski,3,False,False
+3015044,Nowy Tomyśl - miasto,3,False,False
+3012034,Koźmin Wielkopolski - miasto,3,False,False
+3021115,Murowana Goślina - obszar wiejski,3,False,False
+3023042,Ostrowite,3,False,False
+3023011,Słupca,3,False,False
+0221031,Szczawno-Zdrój,3,False,False
+3207065,Wolin - obszar wiejski,3,False,False
+3204035,Maszewo - obszar wiejski,3,False,False
+3203064,Złocieniec - miasto,3,False,False
+3201011,Białogard,3,False,False
+1807012,Chorkówka,3,False,False
+2005011,Hajnówka,3,False,False
+2004011,Grajewo,3,False,False
+2002065,Łapy - obszar wiejski,3,False,False
+2001011,Augustów,3,False,False
+3021105,Mosina - obszar wiejski,3,False,False
+1430022,Jastrząb,3,False,False
+1430012,Chlewiska,3,False,False
+1429011,Sokołów Podlaski,3,False,False
+1425132,Zakrzew,3,False,False
+1436032,Przyłęk,3,False,False
+3021011,Luboń,3,False,False
+0223085,Siechnice - obszar wiejski,3,False,False
+3216011,Świdwin,3,False,False
+0223092,Żórawina,3,False,False
+3028011,Wągrowiec,3,False,False
+3027075,Tuliszków - obszar wiejski,3,False,False
+0201022,Bolesławiec,3,False,False

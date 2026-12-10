@@ -1,0 +1,353 @@
+work,work_name,n
+1465011,M.st.Warszawa,4978
+1020031,Zgierz,2507
+1008011,Konstantynów Łódzki,1802
+1008021,Pabianice,1363
+1006104,Rzgów - miasto,1285
+1020085,Stryków - obszar wiejski,1073
+1020044,Aleksandrów Łódzki - miasto,1041
+1020084,Stryków - miasto,798
+0264011,Wrocław,740
+1008052,Ksawerów,482
+1006105,Rzgów - obszar wiejski,449
+1006022,Andrespol,393
+3064011,Poznań,362
+1006082,Nowosolna,347
+1261011,Kraków,334
+1020045,Aleksandrów Łódzki - obszar wiejski,331
+1020092,Zgierz,300
+1062011,Piotrków Trybunalski,292
+1008072,Pabianice,249
+1006032,Brójce,209
+1006115,Tuszyn - obszar wiejski,204
+1002011,Kutno,202
+1020021,Ozorków,197
+1006114,Tuszyn - miasto,186
+1016011,Tomaszów Mazowiecki,180
+1021011,Brzeziny,174
+1011052,Wartkowice,170
+2261011,Gdańsk,158
+1063011,Skierniewice,153
+1019011,Zduńska Wola,150
+1006074,Koluszki - miasto,141
+2469011,Katowice,134
+1003024,Łask - miasto,124
+1008042,Dobroń,119
+1001011,Bełchatów,113
+1014011,Sieradz,110
+1020011,Głowno,108
+1005011,Łowicz,103
+1008062,Lutomiersk,102
+3021172,Tarnowo Podgórne,97
+1006075,Koluszki - obszar wiejski,93
+0663011,Lublin,91
+1004011,Łęczyca,86
+0461011,Bydgoszcz,81
+1004042,Grabów,80
+2464011,Częstochowa,75
+1011034,Poddębice - miasto,68
+3021084,Kostrzyn - miasto,65
+1021022,Brzeziny,65
+2661011,Kielce,63
+1020062,Ozorków,61
+1016102,Ujazd,61
+3262011,Szczecin,58
+1462011,Płock,56
+1001042,Kleszczów,51
+3031011,Złotów,51
+1012011,Radomsko,49
+2061011,Białystok,47
+0463011,Toruń,46
+2461011,Bielsko-Biała,46
+3021072,Komorniki,44
+1010022,Czarnocin,41
+0464011,Włocławek,40
+1016072,Rokiciny,39
+3061011,Kalisz,39
+1463011,Radom,39
+1421062,Raszyn,38
+2262011,Gdynia,37
+2463011,Chorzów,36
+1421052,Nadarzyn,36
+1021032,Dmosin,35
+1013011,Rawa Mazowiecka,35
+1421021,Pruszków,35
+1004052,Łęczyca,35
+1438011,Żyrardów,34
+1661011,Opole,30
+2466011,Gliwice,30
+1010102,Wola Krzysztoporska,30
+1005082,Łyszkowice,30
+1008032,Dłutów,28
+2264011,Sopot,27
+1003052,Wodzierady,26
+1010062,Moszczenica,25
+1405044,Grodzisk Mazowiecki - miasto,25
+1432065,Ożarów Mazowiecki - obszar wiejski,25
+1863011,Rzeszów,24
+1017094,Wieluń - miasto,23
+1428011,Sochaczew,23
+1421042,Michałowice,22
+3204044,Nowogard - miasto,22
+1007044,Opoczno - miasto,22
+2475011,Sosnowiec,22
+1010042,Grabica,21
+1434021,Marki,21
+3021095,Kórnik - obszar wiejski,21
+3062011,Konin,20
+1002045,Krośniewice - obszar wiejski,20
+1021052,Rogów,20
+1003025,Łask - obszar wiejski,20
+1418044,Piaseczno - miasto,20
+1004064,Piątek - miasto,20
+2478011,Zabrze,20
+3027011,Turek,19
+1016032,Budziszewice,19
+0262011,Legnica,18
+1021042,Jeżów,17
+1019042,Zduńska Wola,17
+1001084,Zelów - miasto,17
+1020072,Parzęczew,17
+1002022,Bedlno,16
+1464011,Siedlce,16
+1016092,Tomaszów Mazowiecki,16
+1438024,Mszczonów - miasto,15
+3009011,Koło,15
+1011035,Poddębice - obszar wiejski,15
+0462011,Grudziądz,15
+1611054,Strzelce Opolskie - miasto,15
+1010012,Aleksandrów,15
+0223052,Kobierzyce,15
+1004022,Daszyna,14
+1414011,Nowy Dwór Mazowiecki,14
+3002074,Trzcianka - miasto,14
+1011012,Dalików,14
+2862011,Olsztyn,13
+1003032,Sędziejowice,13
+1005022,Bielawy,13
+1417082,Wiązowna,12
+1414022,Czosnów,12
+1432064,Ożarów Mazowiecki - miasto,12
+1017072,Pątnów,12
+1011045,Uniejów - obszar wiejski,12
+1418045,Piaseczno - obszar wiejski,11
+1003042,Widawa,11
+2465011,Dąbrowa Górnicza,11
+2861011,Elbląg,11
+0861011,Gorzów Wielkopolski,11
+1418052,Prażmów,11
+3261011,Koszalin,10
+2477011,Tychy,10
+1014082,Sieradz,10
+1263011,Tarnów,10
+1206162,Zabierzów,10
+1002114,Żychlin - miasto,10
+0612054,Opole Lubelskie - miasto,10
+0203011,Głogów,10
+1016052,Inowłódz,9
+2203024,Czarne - miasto,9
+2401011,Będzin,9
+3004052,Piaski,9
+2462011,Bytom,9
+2604125,Morawica - obszar wiejski,9
+2801011,Bartoszyce,9
+1001062,Rusiec,9
+1010095,Sulejów - obszar wiejski,9
+1418032,Lesznowola,9
+1461011,Ostrołęka,9
+1432014,Błonie - miasto,9
+1434041,Zielonka,9
+1418024,Konstancin-Jeziorna - miasto,9
+1404011,Gostynin,8
+1005062,Kocierzew Południowy,8
+1005042,Domaniewice,8
+1011044,Uniejów - miasto,8
+1016062,Lubochnia,8
+1002062,Kutno,8
+1002115,Żychlin - obszar wiejski,8
+1019025,Szadek - obszar wiejski,8
+0219011,Świdnica,7
+1015082,Skierniewice,7
+1004065,Piątek - obszar wiejski,7
+3010082,Rzgów,7
+1417044,Karczew - miasto,7
+1607054,Nysa - miasto,7
+2611011,Starachowice,7
+2473011,Rybnik,7
+2263011,Słupsk,7
+1405062,Żabia Wola,7
+1014094,Warta - miasto,7
+1406054,Grójec - miasto,7
+1013042,Rawa Mazowiecka,6
+1218014,Andrychów - miasto,6
+1262011,Nowy Sącz,6
+1014102,Wróblew,6
+0602011,Biłgoraj,6
+1020052,Głowno,6
+1016082,Rzeczyca,6
+0616011,Dęblin,6
+1004032,Góra Świętej Małgorzaty,6
+1019032,Zapolice,6
+1014052,Burzenin,6
+3021132,Rokietnica,6
+2413041,Tarnowskie Góry,6
+1417021,Otwock,6
+0862011,Zielona Góra,6
+1432015,Błonie - obszar wiejski,6
+1421035,Brwinów - obszar wiejski,6
+1432054,Łomianki - miasto,6
+1011022,Pęczniew,6
+1001085,Zelów - obszar wiejski,6
+1010094,Sulejów - miasto,6
+0662011,Chełm,6
+2204011,Pruszcz Gdański,6
+1009045,Pajęczno - obszar wiejski,6
+3008042,Łęka Opatowska,6
+1019024,Szadek - miasto,6
+0223022,Długołęka,5
+1018074,Wieruszów - miasto,5
+0265011,Wałbrzych,5
+1011062,Zadzim,5
+1003012,Buczek,5
+1013024,Biała Rawska - miasto,5
+1408011,Legionowo,5
+1015092,Słupia,5
+1016022,Będków,5
+0418125,Lubraniec - obszar wiejski,5
+1432072,Stare Babice,5
+1603011,Kędzierzyn-Koźle,5
+2605034,Końskie - miasto,5
+2417011,Żywiec,5
+3063011,Leszno,5
+3214062,Kobylanka,5
+2607011,Ostrowiec Świętokrzyski,5
+0261011,Jelenia Góra,5
+1406075,Mogielnica - obszar wiejski,5
+1001072,Szczerców,5
+1418015,Góra Kalwaria - obszar wiejski,5
+1420011,Płońsk,5
+1007072,Sławno,5
+1005052,Kiernozia,5
+3003011,Gniezno,5
+2801052,Górowo Iławeckie,5
+2804012,Elbląg,5
+3027035,Dobra - obszar wiejski,5
+1010114,Wolbórz - miasto,5
+1010115,Wolbórz - obszar wiejski,5
+3021152,Suchy Las,5
+1010072,Ręczno,4
+3020064,Pleszew - miasto,4
+2814042,Dywity,4
+3019011,Piła,4
+3004024,Gostyń - miasto,4
+3018074,Ostrzeszów - miasto,4
+3215011,Szczecinek,4
+2807011,Iława,4
+2472011,Ruda Śląska,4
+2213031,Starogard Gdański,4
+2207011,Kwidzyn,4
+2208011,Lębork,4
+1428082,Teresin,4
+1402011,Ciechanów,4
+0410035,Nakło nad Notecią - obszar wiejski,4
+1206092,Mogilany,4
+1017032,Konopnica,4
+1017012,Biała,4
+1015052,Lipce Reymontowskie,4
+1015062,Maków,4
+0401021,Ciechocinek,4
+0223044,Kąty Wrocławskie - miasto,4
+0216044,Polkowice - miasto,4
+0601072,Konstantynów,4
+1406084,Nowe Miasto nad Pilicą - miasto,4
+1014025,Błaszki - obszar wiejski,4
+1014024,Błaszki - miasto,4
+0215034,Jelcz-Laskowice - miasto,4
+1014095,Warta - obszar wiejski,4
+1010082,Rozprza,4
+3029034,Wolsztyn - miasto,4
+3021042,Czerwonak,4
+2403011,Cieszyn,4
+1001032,Drużbice,4
+1423064,Przysucha - miasto,4
+1009044,Pajęczno - miasto,4
+1604024,Kluczbork - miasto,4
+1434094,Radzymin - miasto,4
+1418065,Tarczyn - obszar wiejski,4
+1818011,Stalowa Wola,4
+1005102,Zduny,3
+0403044,Koronowo - miasto,3
+3026044,Śrem - miasto,3
+3009082,Kościelec,3
+0201052,Osiecznica,3
+0410034,Nakło nad Notecią - miasto,3
+0418092,Kowal,3
+3012044,Krotoszyn - miasto,3
+0225034,Bogatynia - miasto,3
+0410055,Szubin - obszar wiejski,3
+1018052,Łubnice,3
+1017022,Czarnożyły,3
+1412151,Sulejówek,3
+1406085,Nowe Miasto nad Pilicą - obszar wiejski,3
+1413011,Mława,3
+1206152,Wielka Wieś,3
+1218094,Wadowice - miasto,3
+1219044,Niepołomice - miasto,3
+1403011,Garwolin,3
+1206072,Liszki,3
+1217011,Zakopane,3
+1213044,Kęty - miasto,3
+1213034,Chełmek - miasto,3
+1405052,Jaktorów,3
+0410054,Szubin - miasto,3
+1009082,Sulmierzyce,3
+1002052,Krzyżanów,3
+1804011,Jarosław,3
+1428032,Iłów,3
+1432022,Izabelin,3
+1423065,Przysucha - obszar wiejski,3
+1004072,Świnice Warckie,3
+1427011,Sierpc,3
+1007045,Opoczno - obszar wiejski,3
+1007082,Żarnów,3
+1009022,Kiełczygłów,3
+1001022,Bełchatów,3
+1001052,Kluki,3
+1428072,Sochaczew,3
+1428052,Nowa Sucha,3
+1434124,Wołomin - miasto,3
+1434011,Kobyłka,3
+1438025,Mszczonów - obszar wiejski,3
+0811021,Żary,3
+2209011,Malbork,3
+1864011,Tarnobrzeg,3
+2604142,Piekoszów,3
+2471011,Piekary Śląskie,3
+2470011,Mysłowice,3
+2474011,Siemianowice Śląskie,3
+2602024,Jędrzejów - miasto,3
+2215021,Rumia,3
+2404112,Mykanów,3
+2403031,Wisła,3
+2401031,Wojkowice,3
+2408021,Mikołów,3
+2412014,Czerwionka-Leszczyny - miasto,3
+2410054,Pszczyna - miasto,3
+2416021,Zawiercie,3
+2414011,Bieruń,3
+2214011,Tczew,3
+3027034,Dobra - miasto,3
+2479011,Żory,3
+2808011,Kętrzyn,3
+1010032,Gorzkowice,3
+3263011,Świnoujście,3
+2610011,Skarżysko-Kamienna,3
+2613022,Krasocin,3
+2817011,Szczytno,3
+3017011,Ostrów Wielkopolski,3
+3017042,Ostrów Wielkopolski,3
+3021011,Luboń,3
+0201011,Bolesławiec,3
+3021052,Dopiewo,3
+3024084,Wronki - miasto,3
+3025044,Środa Wielkopolska - miasto,3
