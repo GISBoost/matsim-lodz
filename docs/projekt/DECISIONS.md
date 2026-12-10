@@ -18,6 +18,8 @@ Decyzje Kutna (`../matsim-kutno/docs/projekt/DECISIONS.md`, D1–D37) obowiązuj
 
 ## Otwarte
 
+- **Próbka 1% (D3) zawyża opóźnienia przez ziarnistość przepustowości.** Przy `flowCapacityFactor = 0,01` link tertiary (600 poj./h) przepuszcza 6 pojazdów próbki na godzinę, czyli jeden na 10 min; dwa pojazdy w tym oknie dają drugiemu do 10 min czekania. Run bez tła (L6, seed 4711, 6–9 h): 61% czasu jazdy w opóźnieniu, 5,2% przejazdów z opóźnieniem > 60 s, 61% opóźnień na linkach o przepustowości próbki ≤ 10 poj./h (Kutno 25%: 5,8% i 0,4%). Natężenia na drogach głównych są mniej czułe niż opóźnienia. Opóźnień i czasów podróży z 1% nie interpretujemy; decyzja o próbce 10–25% należy do użytkownika.
+
 - Car share i udział wyjść autem dla Łodzi z badania 2026–2027 (Łódzkie Badanie Ruchu, w realizacji).
 - Profil godzinowy tła ze stacji SCPR w ŁOM zamiast Lisicy (D7).
 - `f_g` prędkości dla Łodzi bez TomTom: walidacja czasów przejazdu do decyzji.
