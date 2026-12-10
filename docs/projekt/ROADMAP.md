@@ -1,6 +1,6 @@
 # Mapa projektu MATSim Łódź
 
-Stan: 2026-12-10 (MVP 0.1 gotowe: L0–L7 i import PT; D9 czeka na akceptację). Zacznij od tego pliku. Decyzje: [DECISIONS.md](DECISIONS.md), dziennik: [PROGRESS.md](PROGRESS.md), błędy: [ERRORS.md](ERRORS.md), fakty: [FACT_CHECK.md](FACT_CHECK.md), źródła: [../ZRODLA.md](../ZRODLA.md).
+Stan: 2026-12-10 (MVP 0.1 gotowe: L0–L7 i import PT; L8 kalibracja 10%: runda 1 przerwana, plan w [l8.md](../../reports/L8_kalibracja/l8.md); D11/D12 do akceptacji). Zacznij od tego pliku. Decyzje: [DECISIONS.md](DECISIONS.md), dziennik: [PROGRESS.md](PROGRESS.md), błędy: [ERRORS.md](ERRORS.md), fakty: [FACT_CHECK.md](FACT_CHECK.md), źródła: [../ZRODLA.md](../ZRODLA.md).
 
 ## Etapy MVP 0.1 (kontrakty)
 
@@ -22,7 +22,8 @@ Każdy etap: test skryptem, raport w `reports/L*/` (wykres z „Jak czytać” n
 | Krok | Co |
 |---|---|
 | PT | ✅ import techniczny GTFS z easy-GTFS-RT (D8), bez agentów PT ([pt_import.md](../../reports/PT_import/pt_import.md)); dalej: agenci PT i wybór trybu |
-| skala | runy 10–25%: próbka 1% zawyża kongestię (DECISIONS „Otwarte”); GitHub Actions po założeniu remote, decyzja użytkownika |
+| L8 kalibracja | 🔄 runda 1: run 10% (D10) zrobiony, sieć N1 (D11) i estymacja tła z CV (D12) do akceptacji; plan kroków 0–7 w [l8.md](../../reports/L8_kalibracja/l8.md) |
+| skala | 25% dla wyniku końcowego (L8 krok 7); GitHub Actions po założeniu remote, decyzja użytkownika |
 | tło | heksy brzegowe H20/H21 (S1, D9), przekroje SMH do sprawdzenia w QGIS (PD18, PD26), PD17 2,3× bez tła |
 | profil tła | SCPR z ŁOM zamiast Lisicy (D7) |
 | dane | Łódzkie Badanie Ruchu 2026–2027: car share, cele, czasy |

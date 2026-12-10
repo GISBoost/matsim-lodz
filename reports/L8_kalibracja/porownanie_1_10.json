@@ -1,0 +1,80 @@
+{
+ "L7 1% (3 seedy)": {
+  "zbiory": {
+   "walidacja GPR lekkie": {
+    "n": 31,
+    "pct_rmse_fhwa": 36.7,
+    "median_ratio": 0.972
+   },
+   "walidacja SMH lekkie": {
+    "n": 10,
+    "pct_rmse_fhwa": 86.0,
+    "median_ratio": 1.094
+   },
+   "walidacja ciężkie": {
+    "n": 41,
+    "pct_rmse_fhwa": 33.5,
+    "median_ratio": 0.773
+   },
+   "dopasowanie lekkie": {
+    "n": 83,
+    "pct_rmse_fhwa": 38.9,
+    "median_ratio": 0.903
+   },
+   "SMH tab. 3 (mediana)": {
+    "n": 74,
+    "pct_rmse_fhwa": 56.3,
+    "median_ratio": 0.468
+   },
+   "mapa 2018": {
+    "n": 3030,
+    "pct_rmse_fhwa": 55.6,
+    "median_ratio": 0.847
+   }
+  },
+  "klasy_2018_suma_model_do_pomiaru": {
+   "primary": 1.284,
+   "secondary": 0.837,
+   "tertiary": 0.673
+  }
+ },
+ "L7 10% (seed 4711)": {
+  "zbiory": {
+   "walidacja GPR lekkie": {
+    "n": 31,
+    "pct_rmse_fhwa": 34.4,
+    "median_ratio": 1.065
+   },
+   "walidacja SMH lekkie": {
+    "n": 10,
+    "pct_rmse_fhwa": 78.1,
+    "median_ratio": 1.012
+   },
+   "walidacja ciężkie": {
+    "n": 41,
+    "pct_rmse_fhwa": 33.9,
+    "median_ratio": 0.876
+   },
+   "dopasowanie lekkie": {
+    "n": 83,
+    "pct_rmse_fhwa": 37.1,
+    "median_ratio": 0.945
+   },
+   "SMH tab. 3 (mediana)": {
+    "n": 74,
+    "pct_rmse_fhwa": 57.6,
+    "median_ratio": 0.458
+   },
+   "mapa 2018": {
+    "n": 3030,
+    "pct_rmse_fhwa": 58.0,
+    "median_ratio": 0.842
+   }
+  },
+  "klasy_2018_suma_model_do_pomiaru": {
+   "primary": 1.322,
+   "secondary": 0.832,
+   "tertiary": 0.634
+  }
+ }
+}

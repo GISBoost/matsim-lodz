@@ -40,7 +40,8 @@ startowego), dla par bez agentów w runie incydencja z tras swobodnych. Start z 
 dla lcv = pracujący (r/c/o) z eventów tego runu, czyli w stanie z kongestią.
 bound=F (tylko z init): każda para w przedziale [T_init / F, T_init · F]. Bez tego para będąca jedynym nośnikiem licznika
 rosła bez ograniczeń (Kutno -> Krośniewice-miasto 1 415 -> 13 257 podróży/dobę, Objazdowa 211%; reports/etap2/g5_kalibracja/g5_r5.md).
-Wyjście: scenarios/lodz/demand/background_od_<tag>.csv (o_kind, o, d_kind, d, tt_min, trips_day), reports/L6_tlo/k2_od_<tag>.{json,png}.
+Wyjście: scenarios/lodz/demand/background_od_<tag>.csv (o_kind, o, d_kind, d, tt_min, trips_day), <rep>/k2_od_<tag>.{json,png} (rep= katalog, domyślnie reports/L6_tlo).
+L8: prior=all (wszystkie pary, skala grup NNLS), cv=K taus=a,b (wybór tau i liczby iteracji z CV na licznikach dopasowania).
 """
 import gzip
 import io
@@ -256,29 +257,82 @@ if ROUTES is not None:  # E1: incydencja z tras runu
             p = (p[0], p[1], p[2], {h: c / agents[key] for h, c in hits_r[key].items()})
         new.append(p)
     pairs = new
-F = [p for p in pairs if any(g.fit[h] for h in p[3])]
-T = np.array([O.w[p[0]] * D.w[p[1]] * np.exp(-p[2] / TAU) for p in F])
-if INIT is not None:  # E1: start z macierzy runu, tylko jej pary
-    t0 = {(r.o, r.d): r.trips_day for r in INIT.itertuples()}
-    T = np.array([t0.get((str(O.id[p[0]]), str(D.id[p[1]])), 0.0) for p in F])
-T_init, BOUND = T.copy(), float(OPT.get("bound", "inf"))
+# L8 (prior=all): wszystkie pary wzorca grawitacyjnego, skala osobno dla 4 grup par (NNLS na licznikach dopasowania), potem korekta
+# komórek tylko par z licznikiem na trasie. Bez prior=all: tylko pary z licznikiem (Kutno D19), skala z samej korekty.
+# Powód (L8): liczniki dopasowania stoją głównie na drogach GPR, więc tło „tylko tam, gdzie zmierzone” trafia na arterie
+# (mapa 2018, run L7: primary 1,28×, tertiary 0,67× pomiaru). Mniej niewiadomych niż komórek: Marzano i in. 2009 (docs/research/lit_odme.md).
+PRIOR_ALL = OPT.get("prior") == "all"
+F = pairs if PRIOR_ALL else [p for p in pairs if any(g.fit[h] for h in p[3])]
+GRP_NAMES = ["tranzyt", "granica", "gmina_LOM", "lodz_heks_heks"]
+GRP = np.array([0 if O.kind[p[0]] == "entry" and D.kind[p[1]] == "exit" else 1 if O.kind[p[0]] == "entry" or D.kind[p[1]] == "exit"
+                else 3 if str(O.id[p[0]]).startswith("H") and str(D.id[p[1]]).startswith("H") else 2 for p in F], dtype=int)
+TT, WOD = np.array([p[2] for p in F]), np.array([O.w[p[0]] * D.w[p[1]] for p in F])
+BOUND = float(OPT.get("bound", "inf"))
 BOUND0 = float(OPT.get("bound0", "inf"))  # Łódź (D9): ograniczenie względem a priori; bez init
 fit = g.fit.to_numpy()
+gpr_, model_, target_ = g.gpr.to_numpy(), g.model.to_numpy(), g.target.to_numpy()
 idx = [np.array(list(p[3].keys()), dtype=int) for p in F]
 frac = [np.array(list(p[3].values())) for p in F]
-for it in range(ITERS):
-    assigned = np.zeros(len(g))
-    for t, i, f in zip(T, idx, frac):
-        assigned[i] += t * f
-    ratio = np.clip(np.where(assigned > 0, np.maximum(g.target, 1) / np.maximum(assigned, 1e-9), 1), 0.05, 20)
-    for k, (i, f) in enumerate(zip(idx, frac)):
-        m = fit[i]
-        T[k] *= np.exp(np.sum(f[m] * np.log(ratio[i[m]])) / max(1.0, np.sum(f[m])))  # krok ∝ udział: para rzadko przez licznik prawie się nie zmienia
-    if INIT is not None and np.isfinite(BOUND):
-        T = np.clip(T, T_init / BOUND, T_init * BOUND)
-    if np.isfinite(BOUND0):  # Łódź L6 (D9): para najwyżej BOUND0 × od wzorca grawitacyjnego przy wspólnej skali (mediana T / T0)
-        sc = float(np.median(T / T_init))
-        T = np.clip(T, T_init * sc / BOUND0, T_init * sc * BOUND0)
+# incydencja licznik x para (udział tras pary przez licznik) jako macierz rzadka: ta sama arytmetyka co pętle po parach, szybciej (CV)
+from scipy.sparse import diags
+M = csr_matrix((np.concatenate(frac + [np.zeros(0)]), (np.concatenate(idx + [np.zeros(0, dtype=int)]),
+                np.repeat(np.arange(len(F)), [len(i) for i in idx]))), shape=(len(g), len(F)))
+
+
+def assign(T):
+    return M @ T
+
+
+def estimate(tau, fitm, iters, evalm=None):
+    """Macierz po `iters` iteracjach korekty na licznikach fitm; evalm: suma kwadratów błędu na tych linkach po każdej iteracji."""
+    T = WOD * np.exp(-TT / tau)
+    if INIT is not None:  # E1: start z macierzy runu, tylko jej pary
+        t0 = {(r.o, r.d): r.trips_day for r in INIT.itertuples()}
+        T = np.array([t0.get((str(O.id[p[0]]), str(D.id[p[1]])), 0.0) for p in F])
+    alpha = np.ones(len(GRP_NAMES))
+    if PRIOR_ALL:
+        from scipy.optimize import nnls
+        A = (M @ csr_matrix((T, (np.arange(len(F)), GRP)), shape=(len(F), len(GRP_NAMES)))).toarray()
+        cols = np.flatnonzero(A[fitm].sum(axis=0) > 0)
+        alpha = np.zeros(len(GRP_NAMES))
+        alpha[cols] = nnls(A[fitm][:, cols], target_[fitm])[0]
+        T = T * alpha[GRP]
+    T_init, curve = T.copy(), []
+    for it in range(iters + 1):
+        assigned = assign(T)
+        if evalm is not None:
+            curve.append(float(((model_ + assigned - gpr_)[evalm] ** 2).sum()))
+        if it == iters:
+            break
+        ratio = np.clip(np.where(assigned > 0, np.maximum(target_, 1) / np.maximum(assigned, 1e-9), 1), 0.05, 20)
+        Mf = (diags(fitm.astype(float)) @ M).T  # tylko liczniki fitm
+        T = T * np.exp((Mf @ np.log(ratio)) / np.maximum(1.0, Mf @ np.ones(len(g))))  # krok ∝ udział: para rzadko przez licznik prawie się nie zmienia
+        if INIT is not None and np.isfinite(BOUND):
+            T = np.clip(T, T_init / BOUND, T_init * BOUND)
+        if np.isfinite(BOUND0):  # Łódź L6 (D9): para najwyżej BOUND0 × od wzorca grawitacyjnego przy wspólnej skali (mediana T / T0)
+            sc = float(np.median(T / T_init))
+            T = np.clip(T, T_init * sc / BOUND0, T_init * sc * BOUND0)
+    return T, curve, alpha
+
+
+# L8 (cv=K): liczba iteracji i tau z walidacji krzyżowej K-krotnej na odcinkach dopasowania (podział po nr odcinka, seed 5);
+# punkty walidacji D5 nie biorą udziału w wyborze (lit_odme.md, zalecenie 1: TAG M3.1 wymaga niezależnego zbioru walidacji).
+CVK, CV_REP = int(OPT.get("cv", 0)), None
+if CVK:
+    TAUS = [float(x) for x in OPT.get("taus", str(TAU)).split(",")]
+    perm = np.random.default_rng(5).permutation(sorted(g[fit].nr.unique()))
+    n_fit, mean_fit = int(fit.sum()), float(gpr_[fit].mean())
+    CV_REP = {}
+    for tau in TAUS:
+        sse = np.zeros(ITERS + 1)
+        for k in range(CVK):
+            hold = g.nr.isin(set(perm[k::CVK])).to_numpy() & fit
+            sse += np.array(estimate(tau, fit & ~hold, ITERS, hold)[1])
+        CV_REP[tau] = np.sqrt(sse / n_fit) / mean_fit * 100  # %RMSE (FHWA) na odłożonych linkach, po iteracjach
+        print(f"cv tau={tau:g}: %RMSE it0={CV_REP[tau][0]:.1f} min={CV_REP[tau].min():.1f} przy it={int(CV_REP[tau].argmin())}")
+    TAU, ITERS = min(((t, int(c.argmin())) for t, c in CV_REP.items()), key=lambda x: CV_REP[x[0]][x[1]])
+    print(f"cv wybór: tau={TAU:g}, iters={ITERS}")
+T, _, ALPHA = estimate(TAU, fit, ITERS)
 assigned = np.zeros(len(g))
 for t, i, f in zip(T, idx, frac):
     assigned[i] += t * f
@@ -287,7 +341,8 @@ g["model_plus_bg"] = g.model + g.background
 
 od = pd.DataFrame([dict(o_kind=O.kind[p[0]], o=O.id[p[0]], d_kind=D.kind[p[1]], d=D.id[p[1]], tt_min=round(p[2], 1),
                         trips_day=round(t, 2)) for t, p in zip(T, F)])
-od = od[od.trips_day >= 0.5].sort_values("trips_day", ascending=False)
+od_all = float(od.trips_day.sum())
+od = od[od.trips_day >= (0.05 if PRIOR_ALL else 0.5)].sort_values("trips_day", ascending=False)  # L8: przy wszystkich parach próg niższy, bo pary są małe
 od.to_csv(f"scenarios/lodz/demand/background_od_{TAG}.csv", index=False, lineterminator="\n")
 
 sec = g.groupby("nr", sort=False).agg(droga=("droga", "first"), fit=("fit", "first"), gpr=("gpr", "sum"), model=("model", "sum"),
@@ -297,7 +352,10 @@ sec["ratio_before"], sec["ratio_after"] = sec.model / sec.gpr, sec.model_plus_bg
 geh = lambda m, c: np.sqrt(2 * (m - c) ** 2 / (m + c)) / np.sqrt(24)  # GEH godzinowy ze średniej godziny doby (orientacyjnie)
 sec["geh_hourly_mean"] = geh(sec.model_plus_bg, sec.gpr)
 kz = lambda k: od[(od.o_kind == k) | (od.d_kind == k)].trips_day.sum()
-rep = {"runs": [str(d) for d in runs], "cls": CLS, "routes": str(ROUTES), "init": OPT.get("init"), "pairs_with_route_incidence": route_pairs, "bound": OPT.get("bound"), "bound0": OPT.get("bound0"), "tau_min": TAU, "iters": ITERS, "dropped_counts": DROP, "zone_cnt": ZONE_CNT, "zones": Z.kind.value_counts().to_dict(),
+rep = {"prior": "all" if PRIOR_ALL else "pary_z_licznikiem", "alpha_grup": dict(zip(GRP_NAMES, [round(float(a), 6) for a in ALPHA])),
+       "podroze_przed_progiem": round(od_all), "cv_k": CVK,
+       "cv_pct_rmse": {str(t): [round(float(c[i]), 2) for i in range(len(c))] for t, c in CV_REP.items()} if CV_REP else None,
+       "runs": [str(d) for d in runs], "cls": CLS, "routes": str(ROUTES), "init": OPT.get("init"), "pairs_with_route_incidence": route_pairs, "bound": OPT.get("bound"), "bound0": OPT.get("bound0"), "tau_min": TAU, "iters": ITERS, "dropped_counts": DROP, "zone_cnt": ZONE_CNT, "zones": Z.kind.value_counts().to_dict(),
        "border_weights": {f"{r.kind} {r.road}": round(float(r.w), 3) for r in Z[Z.kind != "gmina"].itertuples()}, "od_pairs_with_count": len(F),
        "od_pairs_kept": len(od), "trips_day_100pct": round(float(od.trips_day.sum())),
        "trips_by_type": {"tranzyt_wjazd_wyjazd": round(float(od[(od.o_kind == "entry") & (od.d_kind == "exit")].trips_day.sum())),
@@ -312,7 +370,7 @@ rep = {"runs": [str(d) for d in runs], "cls": CLS, "routes": str(ROUTES), "init"
                                                  fit_counts=sorted({str(g.nr[h]) for h in p[3] if g.fit[h]}))
                                             for t, p in zip(T, F) if any(g.nr[h] == nr for h in p[3])],
                                            key=lambda r: -r["trips"])[:8] for nr in sorted(g[~g.fit].nr.unique())[:12]}}
-json.dump(rep, open(f"reports/L6_tlo/k2_od_{TAG}.json", "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
+json.dump(rep, open(f"{OPT.get('rep', 'reports/L6_tlo')}/k2_od_{TAG}.json", "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
 
 fig, axs = plt.subplots(1, 2, figsize=(15, 6.5), gridspec_kw={"width_ratios": [1.3, 1]})
 ax = axs[0]  # Łódź: 124 liczniki, więc scatter zamiast słupków (Kutno: 15)
@@ -335,6 +393,6 @@ ax.set_title(f"60 największych relacji tła ({rep['trips_day_100pct']} podróż
 fig.text(0.01, 0.005, "Jak czytać: lewy = liczniki GPR 2025 i SMH 2022 (oś Y: pomiar klasy pojazdów; oś X: model bez tła = niebieskie, model + tło na trasach swobodnych = "
          "pomarańczowe; kółka = dopasowanie, kwadraty = walidacja D5; przerywana = 1:1); prawy = 60 największych relacji tła (grubość ∝ podróże/dobę). "
          "Źródła: GDDKiA GPR 2025, SMH 2022 Łódź, runy bez tła. Skrypt: pipeline/background_od.py", fontsize=7, wrap=True)
-fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(f"reports/L6_tlo/k2_od_{TAG}.png", dpi=120)
+fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(f"{OPT.get('rep', 'reports/L6_tlo')}/k2_od_{TAG}.png", dpi=120)
 print(json.dumps({k: v for k, v in rep.items() if k not in ("sections", "top_od")}, ensure_ascii=False, indent=1))
 print(sec[["nr", "droga", "fit", "gpr", "model", "background", "model_plus_bg", "ratio_before", "ratio_after"]].round(2).to_string())

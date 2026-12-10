@@ -330,6 +330,11 @@ public final class CreateNetwork {
 		String group = speedGroup(highway, contains(towns, midOf(link)));
 		double f = speeds.containsKey("factor." + group) ? Double.parseDouble(speeds.getProperty("factor." + group)) : factor;
 		link.setFreespeed(kmh * f / 3.6);
+		// L8 (D11): przepustowość na pas wg grupy i typu, klucz capacity_lane.<grupa>.<typ bez _link> (bez klucza: domyślne Supersonic).
+		// Reguła Supersonic dla linków < 50 m (2x, odcinek skrzyżowania) zostaje.
+		String capKey = "capacity_lane." + group + "." + highway;
+		if (speeds.containsKey(capKey))
+			link.setCapacity(link.getNumberOfLanes() * Double.parseDouble(speeds.getProperty(capKey)) * (link.getLength() < 50 ? 2 : 1));
 		link.getAttributes().putAttribute("speed_group", group);
 		link.getAttributes().putAttribute(NetworkUtils.ALLOWED_SPEED, kmh / 3.6);
 		link.getAttributes().putAttribute("speed_source", source);

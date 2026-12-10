@@ -1,0 +1,34 @@
+{
+ "primary": {
+  "n": 46,
+  "cap_na_pas_model": 1500.0,
+  "natezenie_6_18_na_kier_pas_mediana": 514,
+  "p90": 732,
+  "max": 988,
+  "udzial_powyzej_cap": 0.0
+ },
+ "secondary": {
+  "n": 194,
+  "cap_na_pas_model": 800.0,
+  "natezenie_6_18_na_kier_pas_mediana": 496,
+  "p90": 700,
+  "max": 944,
+  "udzial_powyzej_cap": 0.057
+ },
+ "tertiary": {
+  "n": 779,
+  "cap_na_pas_model": 600.0,
+  "natezenie_6_18_na_kier_pas_mediana": 280,
+  "p90": 522,
+  "max": 1257,
+  "udzial_powyzej_cap": 0.044
+ },
+ "unclassified": {
+  "n": 6,
+  "cap_na_pas_model": 600.0,
+  "natezenie_6_18_na_kier_pas_mediana": 8,
+  "p90": 90,
+  "max": 90,
+  "udzial_powyzej_cap": 0.0
+ }
+}
