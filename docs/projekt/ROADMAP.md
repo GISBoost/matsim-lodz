@@ -1,6 +1,6 @@
 # Mapa projektu MATSim Łódź
 
-Stan: 2026-12-10 (MVP 0.1 w budowie). Zacznij od tego pliku. Decyzje: [DECISIONS.md](DECISIONS.md), dziennik: [PROGRESS.md](PROGRESS.md), błędy: [ERRORS.md](ERRORS.md), fakty: [FACT_CHECK.md](FACT_CHECK.md), źródła: [../ZRODLA.md](../ZRODLA.md).
+Stan: 2026-12-10 (MVP 0.1 gotowe: L0–L7 i import PT; D9 czeka na akceptację). Zacznij od tego pliku. Decyzje: [DECISIONS.md](DECISIONS.md), dziennik: [PROGRESS.md](PROGRESS.md), błędy: [ERRORS.md](ERRORS.md), fakty: [FACT_CHECK.md](FACT_CHECK.md), źródła: [../ZRODLA.md](../ZRODLA.md).
 
 ## Etapy MVP 0.1 (kontrakty)
 
@@ -15,13 +15,14 @@ Każdy etap: test skryptem, raport w `reports/L*/` (wykres z „Jak czytać” n
 | L4 | pomiary na linkach: GPR 2025, SMH 2022, mapa 2018; podział dopasowanie/walidacja (D5) | mapa przypięć, każdy punkt z linkiem lub powodem odrzucenia | ✅ |
 | L5 | plany 1% bez tła (praca + wyjścia), `validate_plans` | determinizm sha256, top-10 celów to realne obiekty, `endTime` | ✅ |
 | L6 | run bez tła 1% → estymacja O-D (lekkie, ciężkie) z heksami w Łodzi (D6), `od_warnings` | brak flag S1–S4 albo opisane | ✅ S1 opisane (D9) |
-| L7 | plany z tłem, run bazowy 1% × 50 it., walidacja (D5) | 0 stuck, `queues.py`, %RMSE/MAPE/GEH na dopasowaniu i walidacji | |
+| L7 | plany z tłem, run bazowy 1% × 50 it., walidacja (D5) | 0 stuck, `queues.py`, %RMSE/MAPE/GEH na dopasowaniu i walidacji | ✅ ([l7.md](../../reports/L7_baza/l7.md)) |
 
 ## Po MVP 0.1
 
 | Krok | Co |
 |---|---|
 | PT | ✅ import techniczny GTFS z easy-GTFS-RT (D8), bez agentów PT ([pt_import.md](../../reports/PT_import/pt_import.md)); dalej: agenci PT i wybór trybu |
-| skala | runy 10–25% (GitHub Actions po założeniu remote; decyzja użytkownika) |
+| skala | runy 10–25%: próbka 1% zawyża kongestię (DECISIONS „Otwarte”); GitHub Actions po założeniu remote, decyzja użytkownika |
+| tło | heksy brzegowe H20/H21 (S1, D9), przekroje SMH do sprawdzenia w QGIS (PD18, PD26), PD17 2,3× bez tła |
 | profil tła | SCPR z ŁOM zamiast Lisicy (D7) |
 | dane | Łódzkie Badanie Ruchu 2026–2027: car share, cele, czasy |

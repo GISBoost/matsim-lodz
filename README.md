@@ -14,7 +14,7 @@ Agentowa symulacja ruchu samochodowego MATSim 2026.0 dla Łodzi i Łódzkiego Ob
 | Ruch tła lekki i ciężki | estymacja O-D z GPR 2025 i SMH 2022 | strefy: wjazdy graniczne, gminy ŁOM, heksy 3 km w Łodzi (D6) |
 | Walidacja | 1/3 punktów GPR i SMH, SMH 2022 tab. 3, Mapa akustyczna 2018 | D5 |
 
-Próbka 1% (D3), 50 iteracji, tylko samochód. Model nie ma transportu publicznego, roweru, pieszych ani wyboru trybu.
+Próbka 1% (D3), 50 iteracji, tylko samochód. Wyniki walidacji: [reports/L7_baza/l7.md](reports/L7_baza/l7.md) (drogi GPR: %RMSE walidacji 37%; ulice Łodzi: model ok. 0,5–0,85 pomiaru; kongestia z próbki 1% zawyżona i nieinterpretowalna). Model nie ma transportu publicznego, roweru, pieszych ani wyboru trybu.
 
 ## Jak odtworzyć
 
@@ -46,8 +46,9 @@ uv run python -W ignore pipeline/plans.py scenarios/lodz/plans_l5_1pct.xml.gz
 uv run python -W ignore pipeline/border_zones.py
 uv run python -W ignore pipeline/plans.py scenarios/lodz/plans_l5_1pct.xml.gz
 uv run python -W ignore pipeline/validate_plans.py scenarios/lodz/plans_l5_1pct.xml.gz 0.01 reports/L5_plany
-# 6. runy bez tła i estymacja O-D: reports/L6_tlo/README.md
-# 7. plany z tłem i run bazowy: reports/L7_baza/README.md
+# 6. runy bez tła i estymacja O-D (50 iteracji, D9): reports/L6_tlo/README.md
+# 7. plany z tłem, run bazowy 1% x 50 it. x 3 seedy, walidacja: reports/L7_baza/l7.md
+# PT (import techniczny GTFS ZDiT z easy-GTFS-RT): sh pipeline/build_lodz_pt.sh, reports/PT_import/pt_import.md
 ```
 
 ## Licencje
