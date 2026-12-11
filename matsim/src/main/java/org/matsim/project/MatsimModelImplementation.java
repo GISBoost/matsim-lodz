@@ -25,6 +25,22 @@ import org.matsim.core.config.Config;
 import org.matsim.core.controler.Controler;
 import org.matsim.core.controler.OutputDirectoryHierarchy.OverwriteFileSetting;
 import org.matsim.simwrapper.SimWrapperModule;
+import com.google.inject.Inject;
+import org.matsim.api.core.v01.network.Link;
+import org.matsim.api.core.v01.population.Person;
+import org.matsim.contrib.cadyts.car.CadytsCarModule;
+import org.matsim.contrib.cadyts.car.CadytsContext;
+import org.matsim.contrib.cadyts.general.CadytsConfigGroup;
+import org.matsim.contrib.cadyts.general.CadytsScoring;
+import org.matsim.core.scoring.ScoringFunction;
+import org.matsim.core.scoring.ScoringFunctionFactory;
+import org.matsim.core.scoring.SumScoringFunction;
+import org.matsim.core.scoring.functions.CharyparNagelActivityScoring;
+import org.matsim.core.scoring.functions.CharyparNagelAgentStuckScoring;
+import org.matsim.core.scoring.functions.CharyparNagelLegScoring;
+import org.matsim.core.scoring.functions.CharyparNagelMoneyScoring;
+import org.matsim.core.scoring.functions.ScoringParameters;
+import org.matsim.core.scoring.functions.ScoringParametersForPerson;
 
 /**
  * @author nagel
@@ -70,6 +86,31 @@ public class MatsimModelImplementation extends MATSimApplication {
 //		controler.addOverridingModule( new OTFVisLiveModule() ) ;
 		// R3: dashboardy SimWrapper (TripDashboard, TrafficDashboard...) liczone po ostatniej iteracji
 		controler.addOverridingModule( new SimWrapperModule() ) ;
+
+		// L8 M3: Cadyts only when the config has a cadytsCar module (e.g. --config:cadytsCar.calibratedLinks=...); otherwise
+		// the run is unchanged. Weight 30 x brainExpBeta as in the MATSim cadyts examples (Flötteröd et al. 2011).
+		if ( controler.getConfig().getModules().containsKey( CadytsConfigGroup.GROUP_NAME ) ) {
+			controler.addOverridingModule( new CadytsCarModule() ) ;
+			controler.setScoringFunctionFactory( new ScoringFunctionFactory() {
+				@Inject ScoringParametersForPerson parameters;
+				@Inject CadytsContext cadytsContext;
+				@Inject Config config;
+
+				@Override
+				public ScoringFunction createNewScoringFunction( Person person ) {
+					SumScoringFunction sum = new SumScoringFunction();
+					ScoringParameters params = parameters.getScoringParameters( person );
+					sum.addScoringFunction( new CharyparNagelLegScoring( params, config.transit().getTransitModes() ) );
+					sum.addScoringFunction( new CharyparNagelActivityScoring( params ) );
+					sum.addScoringFunction( new CharyparNagelAgentStuckScoring( params ) );
+					sum.addScoringFunction( new CharyparNagelMoneyScoring( params ) );
+					CadytsScoring<Link> cadyts = new CadytsScoring<>( person.getSelectedPlan(), config, cadytsContext );
+					cadyts.setWeightOfCadytsCorrection( 30. * config.scoring().getBrainExpBeta() );
+					sum.addScoringFunction( cadyts );
+					return sum;
+				}
+			} );
+		}
 
 
 		// ---

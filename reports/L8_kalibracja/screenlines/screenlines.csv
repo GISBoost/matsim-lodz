@@ -1,0 +1,13 @@
+run,line,src,n,obs_sum,model_sum,ratio,err_pct,pct_rmse_sections,n_fit
+walidacja_base10,kordon_miasta,2018,39,638264,712470,1.116,11.6,65.9,0
+walidacja_base10,kordon_centrum,2018,42,1331248,1503700,1.13,13.0,45.1,0
+walidacja_base10,przekroj_NS,2018,36,806768,844280,1.046,4.6,57.0,0
+walidacja_base10,przekroj_EW,2018,46,1164436,1208380,1.038,3.8,68.1,0
+walidacja_l7_s1,kordon_miasta,2018,39,638264,716680,1.123,12.3,67.7,0
+walidacja_l7_s1,kordon_centrum,2018,42,1331248,1478660,1.111,11.1,45.9,0
+walidacja_l7_s1,przekroj_NS,2018,36,806768,822760,1.02,2.0,60.1,0
+walidacja_l7_s1,przekroj_EW,2018,46,1164436,1208390,1.038,3.8,67.9,0
+walidacja_N1cv_s4711,kordon_miasta,2018,39,638264,626440,0.981,-1.9,49.0,0
+walidacja_N1cv_s4711,kordon_centrum,2018,42,1331248,1280060,0.962,-3.8,26.5,0
+walidacja_N1cv_s4711,przekroj_NS,2018,36,806768,754340,0.935,-6.5,40.9,0
+walidacja_N1cv_s4711,przekroj_EW,2018,46,1164436,1020200,0.876,-12.4,71.5,0

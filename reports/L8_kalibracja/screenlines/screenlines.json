@@ -1,0 +1,128 @@
+{
+ "lines": "ZAŁOŻENIE: see module docstring",
+ "runs": {
+  "walidacja_base10": {
+   "lines": {
+    "kordon_miasta|2018": {
+     "n": 39,
+     "obs_sum": 638264,
+     "model_sum": 712470,
+     "ratio": 1.116,
+     "err_pct": 11.6,
+     "pct_rmse_sections": 65.9,
+     "n_fit": 0
+    },
+    "kordon_centrum|2018": {
+     "n": 42,
+     "obs_sum": 1331248,
+     "model_sum": 1503700,
+     "ratio": 1.13,
+     "err_pct": 13.0,
+     "pct_rmse_sections": 45.1,
+     "n_fit": 0
+    },
+    "przekroj_NS|2018": {
+     "n": 36,
+     "obs_sum": 806768,
+     "model_sum": 844280,
+     "ratio": 1.046,
+     "err_pct": 4.6,
+     "pct_rmse_sections": 57.0,
+     "n_fit": 0
+    },
+    "przekroj_EW|2018": {
+     "n": 46,
+     "obs_sum": 1164436,
+     "model_sum": 1208380,
+     "ratio": 1.038,
+     "err_pct": 3.8,
+     "pct_rmse_sections": 68.1,
+     "n_fit": 0
+    }
+   },
+   "mean_abs_err_pct": 8.2
+  },
+  "walidacja_l7_s1": {
+   "lines": {
+    "kordon_miasta|2018": {
+     "n": 39,
+     "obs_sum": 638264,
+     "model_sum": 716680,
+     "ratio": 1.123,
+     "err_pct": 12.3,
+     "pct_rmse_sections": 67.7,
+     "n_fit": 0
+    },
+    "kordon_centrum|2018": {
+     "n": 42,
+     "obs_sum": 1331248,
+     "model_sum": 1478660,
+     "ratio": 1.111,
+     "err_pct": 11.1,
+     "pct_rmse_sections": 45.9,
+     "n_fit": 0
+    },
+    "przekroj_NS|2018": {
+     "n": 36,
+     "obs_sum": 806768,
+     "model_sum": 822760,
+     "ratio": 1.02,
+     "err_pct": 2.0,
+     "pct_rmse_sections": 60.1,
+     "n_fit": 0
+    },
+    "przekroj_EW|2018": {
+     "n": 46,
+     "obs_sum": 1164436,
+     "model_sum": 1208390,
+     "ratio": 1.038,
+     "err_pct": 3.8,
+     "pct_rmse_sections": 67.9,
+     "n_fit": 0
+    }
+   },
+   "mean_abs_err_pct": 7.3
+  },
+  "walidacja_N1cv_s4711": {
+   "lines": {
+    "kordon_miasta|2018": {
+     "n": 39,
+     "obs_sum": 638264,
+     "model_sum": 626440,
+     "ratio": 0.981,
+     "err_pct": -1.9,
+     "pct_rmse_sections": 49.0,
+     "n_fit": 0
+    },
+    "kordon_centrum|2018": {
+     "n": 42,
+     "obs_sum": 1331248,
+     "model_sum": 1280060,
+     "ratio": 0.962,
+     "err_pct": -3.8,
+     "pct_rmse_sections": 26.5,
+     "n_fit": 0
+    },
+    "przekroj_NS|2018": {
+     "n": 36,
+     "obs_sum": 806768,
+     "model_sum": 754340,
+     "ratio": 0.935,
+     "err_pct": -6.5,
+     "pct_rmse_sections": 40.9,
+     "n_fit": 0
+    },
+    "przekroj_EW|2018": {
+     "n": 46,
+     "obs_sum": 1164436,
+     "model_sum": 1020200,
+     "ratio": 0.876,
+     "err_pct": -12.4,
+     "pct_rmse_sections": 71.5,
+     "n_fit": 0
+    }
+   },
+   "mean_abs_err_pct": 6.2
+  }
+ }
+}

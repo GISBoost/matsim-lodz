@@ -1,0 +1,169 @@
+# L8 M2 (SPSA capacity, He et al. 2020) and M3 (Cadyts, Flötteröd et al. 2011) for Lodz 10%. Manual only.
+# Inputs not in git come from the release `l8-inputs-v1` (network N1, plans/vehicles N1 + CV background, warm-start plans
+# from the local run output/lodz_10pct_l8_N1_s4711, Cadyts counts, city polygon). Commands: reports/L8_kalibracja/run_m2_m3.sh.
+# mode=test: SPSA one evaluation with 2 iterations + Cadyts 2 iterations (config check). mode=full: the night run.
+name: l8-night
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test | full"
+        default: "test"
+      spsa_k:
+        description: "SPSA iterations in total (job 1 does half)"
+        default: "8"
+      spsa_iters:
+        description: "MATSim iterations per SPSA evaluation (warm start)"
+        default: "20"
+      threads:
+        description: "MATSim threads (global + qsim); runner has 4 vCPU"
+        default: "4"
+env:
+  JAVA: java
+  THREADS: ${{ inputs.threads }}
+  PYTHONIOENCODING: utf-8
+  GH_TOKEN: ${{ github.token }}
+  JAR: matsim/matsim-example-project-0.0.1-SNAPSHOT.jar
+
+jobs:
+  spsa1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inputs from release
+        run: |
+          gh release download l8-inputs-v1 -D in
+          mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz in/counts_fit_10pct.xml.gz scenarios/lodz/
+          cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz   # link geometry for screenlines / diag_klasy (same links as L7)
+          mv in/gmina.geojson scenarios/lodz/area/
+          mkdir -p warm && mv in/output_plans_N1_s4711.xml.zst warm/output_plans.xml.zst
+          sha256sum scenarios/lodz/*.gz warm/* scenarios/lodz/area/gmina.geojson
+      - name: Build jar and Python env
+        run: |
+          (cd matsim && bash ./mvnw -B -q package -DskipTests)
+          python -m pip install -q uv && uv sync --frozen
+      - name: SPSA part 1 (or test)
+        run: |
+          mkdir -p output/spsa
+          if [ "${{ inputs.mode }}" = test ]; then
+            uv run python -W ignore pipeline/spsa_capacity.py reports/L8_kalibracja/spsa warm test=1
+          else
+            uv run python -W ignore pipeline/spsa_capacity.py reports/L8_kalibracja/spsa warm K=$(( ${{ inputs.spsa_k }} / 2 )) ITERS=${{ inputs.spsa_iters }} final=0
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: spsa-part1, path: "reports/L8_kalibracja/spsa\noutput/spsa/*.log", retention-days: 14 }
+
+  spsa2:
+    needs: spsa1
+    if: ${{ inputs.mode == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inputs from release
+        run: |
+          gh release download l8-inputs-v1 -D in
+          mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz scenarios/lodz/
+          mkdir -p warm && mv in/output_plans_N1_s4711.xml.zst warm/output_plans.xml.zst
+      - name: Build jar and Python env
+        run: |
+          (cd matsim && bash ./mvnw -B -q package -DskipTests)
+          python -m pip install -q uv && uv sync --frozen
+      - uses: actions/download-artifact@v4
+        with: { name: spsa-part1, path: . }
+      - name: SPSA part 2 (resumes from evals.csv) + final theta
+        run: |
+          mkdir -p output/spsa
+          uv run python -W ignore pipeline/spsa_capacity.py reports/L8_kalibracja/spsa warm K=${{ inputs.spsa_k }} ITERS=${{ inputs.spsa_iters }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: spsa-part2, path: "reports/L8_kalibracja/spsa\noutput/spsa/*.log", retention-days: 14 }
+
+  spsa_runs:
+    needs: spsa2
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix: { seed: [4711, 1] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inputs from release
+        run: |
+          gh release download l8-inputs-v1 -D in
+          mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz scenarios/lodz/
+          cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz
+          mv in/gmina.geojson scenarios/lodz/area/
+      - name: Build jar and Python env
+        run: |
+          (cd matsim && bash ./mvnw -B -q package -DskipTests)
+          python -m pip install -q uv && uv sync --frozen
+      - uses: actions/download-artifact@v4
+        with: { name: spsa-part2, path: . }
+      - name: Run 10% x 50 it. with the SPSA network
+        run: |
+          read p s t < <(uv run python -c "import json;print(*json.load(open('reports/L8_kalibracja/spsa/spsa.json'))['hist'][-1]['theta'])")
+          uv run python pipeline/net_capacity.py scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network_l8_spsa.xml.gz $p $s $t
+          O=output/lodz_10pct_l8_spsa_s${{ matrix.seed }}
+          java -Xmx10g -jar $JAR run --config scenarios/lodz/config_10pct.xml --output $O --iterations 50 \
+            --config:global.randomSeed=${{ matrix.seed }} --config:global.numberOfThreads=$THREADS --config:qsim.numberOfThreads=$THREADS \
+            --config:network.inputNetworkFile=network_l8_spsa.xml.gz --config:plans.inputPlansFile=plans_l8_N1_10pct.xml.gz \
+            --config:vehicles.vehiclesFile=plans_l8_N1_10pct_vehicles.xml.gz > $O.log 2>&1
+          bash reports/L8_kalibracja/waliduj_run.sh $O spsa_s${{ matrix.seed }}
+          uv run python -W ignore pipeline/screenlines.py reports/L8_kalibracja/walidacja_spsa_s${{ matrix.seed }}/screenlines reports/L8_kalibracja/walidacja_spsa_s${{ matrix.seed }}
+          mkdir -p pakiet && cp -r reports/L8_kalibracja/walidacja_spsa_s${{ matrix.seed }} pakiet/ && cp $O.log $O/logfile.log $O/scorestats.csv $O/output_config.xml pakiet/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "spsa-run-s${{ matrix.seed }}", path: "pakiet\noutput/*.log", retention-days: 14 }
+
+  cadyts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inputs from release
+        run: |
+          gh release download l8-inputs-v1 -D in
+          mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz in/counts_fit_10pct.xml.gz scenarios/lodz/
+          cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz
+          mv in/gmina.geojson scenarios/lodz/area/
+      - name: Build jar and Python env
+        run: |
+          (cd matsim && bash ./mvnw -B -q package -DskipTests)
+          python -m pip install -q uv && uv sync --frozen
+      - name: Cadyts run on fit counts (N1 + CV background)
+        run: |
+          IT=$([ "${{ inputs.mode }}" = test ] && echo 2 || echo 50)
+          O=output/lodz_10pct_l8_cadyts_N1_s4711
+          java -Xmx10g -jar $JAR run --config scenarios/lodz/config_10pct.xml --output $O --iterations $IT \
+            --config:global.randomSeed=4711 --config:global.numberOfThreads=$THREADS --config:qsim.numberOfThreads=$THREADS \
+            --config:network.inputNetworkFile=network_l8_n1.xml.gz --config:plans.inputPlansFile=plans_l8_N1_10pct.xml.gz \
+            --config:vehicles.vehiclesFile=plans_l8_N1_10pct_vehicles.xml.gz \
+            --config:counts.inputCountsFile=counts_fit_10pct.xml.gz --config:counts.countsScaleFactor=1 \
+            --config:cadytsCar.startTime=0 --config:cadytsCar.endTime=86399 --config:cadytsCar.writeAnalysisFile=true > $O.log 2>&1
+          grep -i -m5 "cadyts" $O/logfile.log || (echo "Cadyts not active" && exit 1)
+          bash reports/L8_kalibracja/waliduj_run.sh $O cadyts_s4711
+          uv run python -W ignore pipeline/screenlines.py reports/L8_kalibracja/walidacja_cadyts_s4711/screenlines reports/L8_kalibracja/walidacja_cadyts_s4711
+          mkdir -p pakiet && cp -r reports/L8_kalibracja/walidacja_cadyts_s4711 pakiet/ && cp $O.log $O/logfile.log $O/scorestats.csv $O/output_config.xml pakiet/
+          find $O -iname "*cadyts*" -o -iname "*offset*" | head -50 | xargs -I{} cp {} pakiet/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cadyts-s4711, path: "pakiet\noutput/*.log", retention-days: 14 }
