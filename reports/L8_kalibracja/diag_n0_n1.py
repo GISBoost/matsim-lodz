@@ -1,7 +1,8 @@
 """L8: wpływ przepustowości HCM (N1) na rozkład ruchu samych agentów (runy bez tła 10%, iteracja 30, linkstats HRS0-24avg).
 Suma natężeń na przekrojach mapy 2018 w Łodzi wg klasy OSM: N1/N0 i udział w pomiarze. Runy przerwane w it. 35 (decyzja użytkownika).
-Użycie: uv run python -W ignore reports/L8_kalibracja/diag_n0_n1.py <out.json>"""
+Użycie: uv run python -W ignore reports/L8_kalibracja/diag_n0_n1.py <out.json> [iteracja=30]"""
 import gzip, json, sys
+IT = int(sys.argv[2]) if len(sys.argv) > 2 else 30
 import pandas as pd
 from lxml import etree
 
@@ -11,7 +12,7 @@ for _, el in etree.iterparse(gzip.open("scenarios/lodz/network.xml.gz"), tag="li
     el.clear()
 vol = {}
 for n in ("N0", "N1"):
-    ls = pd.read_csv(f"output/lodz_od_10pct_{n}/ITERS/it.30/30.linkstats.txt.zst", sep="\t", usecols=["LINK", "HRS0-24avg"], dtype={"LINK": str})
+    ls = pd.read_csv(f"output/lodz_od_10pct_{n}/ITERS/it.{IT}/{IT}.linkstats.txt.zst", sep="\t", usecols=["LINK", "HRS0-24avg"], dtype={"LINK": str})
     vol[n] = ls.set_index("LINK")["HRS0-24avg"] / 0.1
 v = pd.read_csv("scenarios/lodz/validation/walidacja_2018.csv", keep_default_na=False)
 v = v[(v.in_city.astype(str) == "True") & (v.links != "")]

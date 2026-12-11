@@ -12,7 +12,7 @@
 	</module>
 	<module name="plans">
 		<!-- L8: próbka 10%, plany i pojazdy z pipeline/plans.py (config/lodz.toml) -->
-		<param name="inputPlansFile" value="plans_l7_10pct.xml.gz" />
+		<param name="inputPlansFile" value="plans_l8_N1_10pct.xml.gz" />
 	</module>
 	<module name="controller">
 		<!-- UWAGA: MATSim rozwiązuje outputDirectory względem katalogu roboczego, nie configu. Uruchamiaj z katalogu projektu. -->
@@ -51,7 +51,7 @@
 		<param name="numberOfThreads" value="8" />
 	</module>
 	<module name="vehicles">
-		<param name="vehiclesFile" value="plans_l7_10pct_vehicles.xml.gz" />
+		<param name="vehiclesFile" value="plans_l8_N1_10pct_vehicles.xml.gz" />
 	</module>
 	<module name="scoring">
 		<!-- ZAŁOŻENIE: domyślne MATSim, bez openingTime (są zmiany nocne). Score tylko diagnostyczny (DECISIONS: otwarte). -->

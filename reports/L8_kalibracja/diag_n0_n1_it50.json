@@ -1,0 +1,20 @@
+{
+ "primary": {
+  "n": 646,
+  "agenci_N0_do_pomiaru": 0.987,
+  "agenci_N1_do_pomiaru": 0.793,
+  "N1_do_N0": 0.804
+ },
+ "secondary": {
+  "n": 864,
+  "agenci_N0_do_pomiaru": 0.7,
+  "agenci_N1_do_pomiaru": 0.732,
+  "N1_do_N0": 1.046
+ },
+ "tertiary": {
+  "n": 1368,
+  "agenci_N0_do_pomiaru": 0.469,
+  "agenci_N1_do_pomiaru": 0.548,
+  "N1_do_N0": 1.168
+ }
+}

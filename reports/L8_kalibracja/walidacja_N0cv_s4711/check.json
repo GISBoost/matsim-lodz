@@ -1,0 +1,26 @@
+{
+  "events_file": "output/lodz_10pct_l8_N0_s4711/output_events.xml.zst",
+  "event_types": {
+    "actend": 332565,
+    "departure": 332565,
+    "travelled": 221710,
+    "arrival": 332565,
+    "actstart": 332565,
+    "PersonEntersVehicle": 110855,
+    "vehicle enters traffic": 110855,
+    "left link": 10950595,
+    "entered link": 10950595,
+    "vehicle leaves traffic": 110855,
+    "PersonLeavesVehicle": 110855
+  },
+  "persons_departing": 80957,
+  "departures": 332565,
+  "departures_by_mode": {
+    "walk": 221710,
+    "car": 110855
+  },
+  "arrivals": 332565,
+  "stuck": 0,
+  "persons_dep_ne_arr": [],
+  "ok": true
+}
