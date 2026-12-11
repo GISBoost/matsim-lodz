@@ -45,7 +45,8 @@ jobs:
           sha256sum scenarios/lodz/*.gz warm/* scenarios/lodz/area/gmina.geojson
       - name: Build jar and Python env
         run: |
-          (cd matsim && bash ./mvnw -B -q package -DskipTests)
+          for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done; test -s $JAR
+          mkdir -p output/spsa
           python -m pip install -q uv && uv sync --frozen
       - name: SPSA part 1 (or test)
         run: |
@@ -77,7 +78,8 @@ jobs:
           mkdir -p warm && mv in/output_plans_N1_s4711.xml.zst warm/output_plans.xml.zst
       - name: Build jar and Python env
         run: |
-          (cd matsim && bash ./mvnw -B -q package -DskipTests)
+          for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done; test -s $JAR
+          mkdir -p output/spsa
           python -m pip install -q uv && uv sync --frozen
       - uses: actions/download-artifact@v4
         with: { name: spsa-part1, path: . }
@@ -110,7 +112,8 @@ jobs:
           mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
       - name: Build jar and Python env
         run: |
-          (cd matsim && bash ./mvnw -B -q package -DskipTests)
+          for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done; test -s $JAR
+          mkdir -p output/spsa
           python -m pip install -q uv && uv sync --frozen
       - uses: actions/download-artifact@v4
         with: { name: spsa-part2, path: . }
@@ -147,7 +150,8 @@ jobs:
           mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
       - name: Build jar and Python env
         run: |
-          (cd matsim && bash ./mvnw -B -q package -DskipTests)
+          for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done; test -s $JAR
+          mkdir -p output/spsa
           python -m pip install -q uv && uv sync --frozen
       - name: Cadyts run on fit counts (N1 + CV background)
         run: |
