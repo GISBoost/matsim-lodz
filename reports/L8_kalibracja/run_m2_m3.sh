@@ -31,9 +31,7 @@ fi
 if [[ $step == cadyts_test || $step == cadyts ]]; then  # NET=network file (default N1); control run = same without cadyts
   it=$([ $step == cadyts_test ] && echo 2 || echo 50)
   O=output/lodz_10pct_l8_cadyts_${NETTAG:-N1}_s4711$([ $step == cadyts_test ] && echo _test); rm -rf $O
-  "$J" -Xmx9g -jar $JAR run --config scenarios/lodz/config_10pct.xml --output $O --iterations $it --config:global.randomSeed=4711 \
+  "$J" -Xmx9g -jar $JAR run --config scenarios/lodz/config_10pct_cadyts.xml --output $O --iterations $it --config:global.randomSeed=4711 \
     --config:network.inputNetworkFile=${NET:-network_l8_n1.xml.gz} --config:plans.inputPlansFile=plans_l8_N1_10pct.xml.gz \
-    --config:vehicles.vehiclesFile=plans_l8_N1_10pct_vehicles.xml.gz \
-    --config:counts.inputCountsFile=counts_fit_10pct.xml.gz --config:counts.countsScaleFactor=1 \
-    --config:cadytsCar.startTime=0 --config:cadytsCar.endTime=86399 --config:cadytsCar.writeAnalysisFile=true > $O.log 2>&1
+    --config:vehicles.vehiclesFile=plans_l8_N1_10pct_vehicles.xml.gz > $O.log 2>&1
 fi

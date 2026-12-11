@@ -157,13 +157,11 @@ jobs:
         run: |
           IT=$([ "${{ inputs.mode }}" = test ] && echo 2 || echo 50)
           O=output/lodz_10pct_l8_cadyts_N1_s4711
-          java -Xmx10g -jar $JAR run --config scenarios/lodz/config_10pct.xml --output $O --iterations $IT \
+          java -Xmx10g -jar $JAR run --config scenarios/lodz/config_10pct_cadyts.xml --output $O --iterations $IT \
             --config:global.randomSeed=4711 --config:global.numberOfThreads=$THREADS --config:qsim.numberOfThreads=$THREADS \
             --config:network.inputNetworkFile=network_l8_n1.xml.gz --config:plans.inputPlansFile=plans_l8_N1_10pct.xml.gz \
-            --config:vehicles.vehiclesFile=plans_l8_N1_10pct_vehicles.xml.gz \
-            --config:counts.inputCountsFile=counts_fit_10pct.xml.gz --config:counts.countsScaleFactor=1 \
-            --config:cadytsCar.startTime=0 --config:cadytsCar.endTime=86399 --config:cadytsCar.writeAnalysisFile=true > $O.log 2>&1
-          grep -i -m5 "cadyts" $O/logfile.log || (echo "Cadyts not active" && exit 1)
+            --config:vehicles.vehiclesFile=plans_l8_N1_10pct_vehicles.xml.gz > $O.log 2>&1
+          grep -i -m5 "cadyts" $O/logfile.log | grep -iv "exception" || (echo "Cadyts not active" && exit 1)
           bash reports/L8_kalibracja/waliduj_run.sh $O cadyts_s4711
           uv run python -W ignore pipeline/screenlines.py reports/L8_kalibracja/walidacja_cadyts_s4711/screenlines reports/L8_kalibracja/walidacja_cadyts_s4711
           mkdir -p pakiet && cp -r reports/L8_kalibracja/walidacja_cadyts_s4711 pakiet/ && cp $O.log $O/logfile.log $O/scorestats.csv $O/output_config.xml pakiet/

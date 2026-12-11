@@ -22,6 +22,7 @@ import org.apache.logging.log4j.core.tools.picocli.CommandLine;
 import org.matsim.api.core.v01.Scenario;
 import org.matsim.application.MATSimApplication;
 import org.matsim.core.config.Config;
+import org.matsim.core.config.ConfigUtils;
 import org.matsim.core.controler.Controler;
 import org.matsim.core.controler.OutputDirectoryHierarchy.OverwriteFileSetting;
 import org.matsim.simwrapper.SimWrapperModule;
@@ -62,7 +63,10 @@ public class MatsimModelImplementation extends MATSimApplication {
 
 		config.controller().setOverwriteFileSetting( OverwriteFileSetting.deleteDirectoryIfExists );
 
-		// possibly modify config here
+		// L8 M3: a cadytsCar module read from the config XML is a generic group; replace it by the typed one (params are kept)
+		if ( config.getModules().containsKey( CadytsConfigGroup.GROUP_NAME ) ) {
+			ConfigUtils.addOrGetModule( config, CadytsConfigGroup.class );
+		}
 
 		// ---
 
