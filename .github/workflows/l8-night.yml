@@ -40,7 +40,7 @@ jobs:
           gh release download l8-inputs-v1 -D in
           mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz in/counts_fit_10pct.xml.gz scenarios/lodz/
           cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz   # link geometry for screenlines / diag_klasy (same links as L7)
-          mv in/gmina.geojson scenarios/lodz/area/
+          mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
           mkdir -p warm && mv in/output_plans_N1_s4711.xml.zst warm/output_plans.xml.zst
           sha256sum scenarios/lodz/*.gz warm/* scenarios/lodz/area/gmina.geojson
       - name: Build jar and Python env
@@ -107,7 +107,7 @@ jobs:
           gh release download l8-inputs-v1 -D in
           mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz scenarios/lodz/
           cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz
-          mv in/gmina.geojson scenarios/lodz/area/
+          mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
       - name: Build jar and Python env
         run: |
           (cd matsim && bash ./mvnw -B -q package -DskipTests)
@@ -144,7 +144,7 @@ jobs:
           gh release download l8-inputs-v1 -D in
           mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz in/counts_fit_10pct.xml.gz scenarios/lodz/
           cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz
-          mv in/gmina.geojson scenarios/lodz/area/
+          mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
       - name: Build jar and Python env
         run: |
           (cd matsim && bash ./mvnw -B -q package -DskipTests)
