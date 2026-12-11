@@ -25,6 +25,8 @@
 	<module name="simwrapper">
 		<!-- frakcja próbki do skalowania w analizach SimWrapper -->
 		<param name="sampleSize" value="0.1" />
+		<!-- L8 M3: the counts dashboard is added whenever a counts file is set; not needed here (own validation) -->
+		<param name="exclude" value="TrafficCountsDashboard" />
 	</module>
 	<module name="linkStats">
 		<!-- R3: godzinowe natężenia per link co 10 iteracji (średnia z 5) do diagnostyki zbieżności -->
@@ -146,10 +148,11 @@
 		</parameterset>
 		<param name="fractionOfIterationsToDisableInnovation" value="0.8" />
 	</module>
-	<!-- L8 M3: Cadyts (Flotterod et al. 2011) on fit counts only; counts written x sample, countsScaleFactor 1 (MATSim 2026.0 bug, PR #5016) -->
+	<!-- L8 M3: Cadyts (Flotterod et al. 2011) on fit counts only. Counts at full scale, countsScaleFactor = 1/sample: in MATSim 2026.0
+	     Cadyts and the counts comparison multiply simulated volumes by this factor (see pipeline/cadyts_counts.py). -->
 	<module name="counts">
-		<param name="inputCountsFile" value="counts_fit_10pct.xml.gz" />
-		<param name="countsScaleFactor" value="1.0" />
+		<param name="inputCountsFile" value="counts_fit.xml.gz" />
+		<param name="countsScaleFactor" value="10.0" />
 	</module>
 	<module name="cadytsCar">
 		<param name="startTime" value="0" />

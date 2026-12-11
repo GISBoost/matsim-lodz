@@ -66,6 +66,10 @@ public class MatsimModelImplementation extends MATSimApplication {
 		// L8 M3: a cadytsCar module read from the config XML is a generic group; replace it by the typed one (params are kept)
 		if ( config.getModules().containsKey( CadytsConfigGroup.GROUP_NAME ) ) {
 			ConfigUtils.addOrGetModule( config, CadytsConfigGroup.class );
+			// MATSim 2026.0 demands counts.countsScaleFactor == flowCapacityFactor, but Cadyts (SimResultsContainerImpl) and
+			// CountsComparisonAlgorithm multiply simulated volumes by countsScaleFactor, so full-scale counts need 1/sample.
+			// Relax the check for Cadyts runs only (storage == flow is still equal, so that check keeps its meaning).
+			config.global().setRelativeToleranceForSampleSizeFactors( 1.0 );
 		}
 
 		// ---

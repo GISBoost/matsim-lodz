@@ -38,7 +38,7 @@ jobs:
       - name: Inputs from release
         run: |
           gh release download l8-inputs-v1 -D in
-          mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz in/counts_fit_10pct.xml.gz scenarios/lodz/
+          mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz scenarios/lodz/
           cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz   # link geometry for screenlines / diag_klasy (same links as L7)
           mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
           mkdir -p warm && mv in/output_plans_N1_s4711.xml.zst warm/output_plans.xml.zst
@@ -145,7 +145,7 @@ jobs:
       - name: Inputs from release
         run: |
           gh release download l8-inputs-v1 -D in
-          mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz in/counts_fit_10pct.xml.gz scenarios/lodz/
+          mv in/network_l8_n1.xml.gz in/plans_l8_N1_10pct.xml.gz in/plans_l8_N1_10pct_vehicles.xml.gz scenarios/lodz/
           cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz
           mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
       - name: Build jar and Python env
@@ -155,13 +155,14 @@ jobs:
           python -m pip install -q uv && uv sync --frozen
       - name: Cadyts run on fit counts (N1 + CV background)
         run: |
+          uv run python pipeline/cadyts_counts.py scenarios/lodz/counts_fit.xml && gzip -n -f scenarios/lodz/counts_fit.xml
           IT=$([ "${{ inputs.mode }}" = test ] && echo 2 || echo 50)
           O=output/lodz_10pct_l8_cadyts_N1_s4711
           java -Xmx10g -jar $JAR run --config scenarios/lodz/config_10pct_cadyts.xml --output $O --iterations $IT \
             --config:global.randomSeed=4711 --config:global.numberOfThreads=$THREADS --config:qsim.numberOfThreads=$THREADS \
             --config:network.inputNetworkFile=network_l8_n1.xml.gz --config:plans.inputPlansFile=plans_l8_N1_10pct.xml.gz \
             --config:vehicles.vehiclesFile=plans_l8_N1_10pct_vehicles.xml.gz > $O.log 2>&1
-          grep -i -m5 "cadyts" $O/logfile.log | grep -iv "exception" || (echo "Cadyts not active" && exit 1)
+          test -s $O/calibration-stats.txt || (echo "Cadyts not active: no calibration-stats.txt" && tail -50 $O.log && exit 1)
           bash reports/L8_kalibracja/waliduj_run.sh $O cadyts_s4711
           uv run python -W ignore pipeline/screenlines.py reports/L8_kalibracja/walidacja_cadyts_s4711/screenlines reports/L8_kalibracja/walidacja_cadyts_s4711
           mkdir -p pakiet && cp -r reports/L8_kalibracja/walidacja_cadyts_s4711 pakiet/ && cp $O.log $O/logfile.log $O/scorestats.csv $O/output_config.xml pakiet/
