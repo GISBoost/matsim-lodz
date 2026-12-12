@@ -31,3 +31,4 @@ CLAUDE.md
 scenarios/lodz/demand/population_lodz.csv
 scenarios/lodz_pt/*.xml.gz
 reports/**/queues_*.csv
+link_volumes.csv.gz

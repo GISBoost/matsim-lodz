@@ -34,13 +34,22 @@ LIGHT = ["osobowe_dr", "mikrobusy_dr", "motocykle_dr", "lekkie_ciez_dr"]
 HEAVY = ["ciez_bez_przycz_dr", "ciez_z_przycz_dr", "autobusy_dr", "ciagniki_dr"]
 
 
+# Linki wjazdowe stref granicznych: pojazdy zaczynają na nich trasę („vehicle enters traffic”, bez „entered link”), a w rzeczywistości
+# przez licznik przejeżdżają, więc tam (i tylko tam) liczymy też starty (ERRORS 10: GPR 91824 miał 50 zamiast 31,7 tys. w jednym kierunku).
+_b = pd.read_csv("scenarios/lodz/demand/border_links.csv", dtype=str)
+ENTRY = set(_b[_b.kind == "entry"].link)
+
+
 def volumes(d):
     s = float(etree.parse(str(d / "output_config.xml")).find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
     light, heavy = {}, {}
     pat = re.compile(r'type="entered link" link="([^"]+)" vehicle="([^"]+)"')
+    start = re.compile(r'type="vehicle enters traffic".* link="([^"]+)" vehicle="([^"]+)"')
     with zstandard.ZstdDecompressor().stream_reader(open(d / "output_events.xml.zst", "rb")) as f:
         for line in io.TextIOWrapper(f, encoding="utf-8"):
             m = pat.search(line)
+            if not m and (m := start.search(line)) and m[1] not in ENTRY:
+                m = None
             if m:
                 tgt = heavy if m[2].startswith("h") else light
                 tgt[m[1]] = tgt.get(m[1], 0) + 1

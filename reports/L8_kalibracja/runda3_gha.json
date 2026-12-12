@@ -1,0 +1,212 @@
+{
+ "N1+CV s4711": {
+  "zbiory": {
+   "walidacja GPR lekkie": {
+    "n": 31,
+    "pct_rmse_fhwa": 30.2,
+    "median_ratio": 0.929
+   },
+   "walidacja SMH lekkie": {
+    "n": 10,
+    "pct_rmse_fhwa": 60.1,
+    "median_ratio": 0.88
+   },
+   "walidacja ciężkie": {
+    "n": 41,
+    "pct_rmse_fhwa": 29.3,
+    "median_ratio": 0.801
+   },
+   "dopasowanie lekkie": {
+    "n": 83,
+    "pct_rmse_fhwa": 26.4,
+    "median_ratio": 0.908
+   },
+   "SMH tab. 3 (mediana)": {
+    "n": 74,
+    "pct_rmse_fhwa": 55.9,
+    "median_ratio": 0.498
+   },
+   "mapa 2018": {
+    "n": 3030,
+    "pct_rmse_fhwa": 49.9,
+    "median_ratio": 0.812
+   }
+  },
+  "klasy_2018_suma_model_do_pomiaru": {
+   "primary": 0.971,
+   "secondary": 0.85,
+   "tertiary": 0.698
+  },
+  "PD17_model_do_pomiaru": 1.78,
+  "opoznienie_6_9h": 0.3571,
+  "stuck": 0
+ },
+ "N1+CV s1": {
+  "zbiory": {
+   "walidacja GPR lekkie": {
+    "n": 31,
+    "pct_rmse_fhwa": 29.9,
+    "median_ratio": 0.939
+   },
+   "walidacja SMH lekkie": {
+    "n": 10,
+    "pct_rmse_fhwa": 60.9,
+    "median_ratio": 0.875
+   },
+   "walidacja ciężkie": {
+    "n": 41,
+    "pct_rmse_fhwa": 29.5,
+    "median_ratio": 0.841
+   },
+   "dopasowanie lekkie": {
+    "n": 83,
+    "pct_rmse_fhwa": 27.3,
+    "median_ratio": 0.911
+   },
+   "SMH tab. 3 (mediana)": {
+    "n": 74,
+    "pct_rmse_fhwa": 55.8,
+    "median_ratio": 0.481
+   },
+   "mapa 2018": {
+    "n": 3030,
+    "pct_rmse_fhwa": 49.4,
+    "median_ratio": 0.814
+   }
+  },
+  "klasy_2018_suma_model_do_pomiaru": {
+   "primary": 0.979,
+   "secondary": 0.859,
+   "tertiary": 0.686
+  },
+  "PD17_model_do_pomiaru": 1.81,
+  "opoznienie_6_9h": 0.354,
+  "stuck": 0
+ },
+ "SPSA s4711": {
+  "zbiory": {
+   "walidacja GPR lekkie": {
+    "n": 31,
+    "pct_rmse_fhwa": 30.4,
+    "median_ratio": 0.897
+   },
+   "walidacja SMH lekkie": {
+    "n": 10,
+    "pct_rmse_fhwa": 58.6,
+    "median_ratio": 0.91
+   },
+   "walidacja ciężkie": {
+    "n": 41,
+    "pct_rmse_fhwa": 29.2,
+    "median_ratio": 0.841
+   },
+   "dopasowanie lekkie": {
+    "n": 83,
+    "pct_rmse_fhwa": 28.3,
+    "median_ratio": 0.904
+   },
+   "SMH tab. 3 (mediana)": {
+    "n": 74,
+    "pct_rmse_fhwa": 55.1,
+    "median_ratio": 0.487
+   },
+   "mapa 2018": {
+    "n": 3030,
+    "pct_rmse_fhwa": 48.6,
+    "median_ratio": 0.827
+   }
+  },
+  "klasy_2018_suma_model_do_pomiaru": {
+   "primary": 0.905,
+   "secondary": 0.893,
+   "tertiary": 0.733
+  },
+  "PD17_model_do_pomiaru": 1.63,
+  "opoznienie_6_9h": 0.2531,
+  "stuck": 0
+ },
+ "SPSA s1": {
+  "zbiory": {
+   "walidacja GPR lekkie": {
+    "n": 31,
+    "pct_rmse_fhwa": 30.3,
+    "median_ratio": 0.897
+   },
+   "walidacja SMH lekkie": {
+    "n": 10,
+    "pct_rmse_fhwa": 59.3,
+    "median_ratio": 0.909
+   },
+   "walidacja ciężkie": {
+    "n": 41,
+    "pct_rmse_fhwa": 29.3,
+    "median_ratio": 0.849
+   },
+   "dopasowanie lekkie": {
+    "n": 83,
+    "pct_rmse_fhwa": 28.1,
+    "median_ratio": 0.906
+   },
+   "SMH tab. 3 (mediana)": {
+    "n": 74,
+    "pct_rmse_fhwa": 55.6,
+    "median_ratio": 0.501
+   },
+   "mapa 2018": {
+    "n": 3030,
+    "pct_rmse_fhwa": 49.6,
+    "median_ratio": 0.814
+   }
+  },
+  "klasy_2018_suma_model_do_pomiaru": {
+   "primary": 0.882,
+   "secondary": 0.905,
+   "tertiary": 0.736
+  },
+  "PD17_model_do_pomiaru": 1.67,
+  "opoznienie_6_9h": 0.2529,
+  "stuck": 0
+ },
+ "Cadyts s4711": {
+  "zbiory": {
+   "walidacja GPR lekkie": {
+    "n": 31,
+    "pct_rmse_fhwa": 29.8,
+    "median_ratio": 0.912
+   },
+   "walidacja SMH lekkie": {
+    "n": 10,
+    "pct_rmse_fhwa": 57.7,
+    "median_ratio": 0.896
+   },
+   "walidacja ciężkie": {
+    "n": 41,
+    "pct_rmse_fhwa": 29.4,
+    "median_ratio": 0.797
+   },
+   "dopasowanie lekkie": {
+    "n": 83,
+    "pct_rmse_fhwa": 22.3,
+    "median_ratio": 0.898
+   },
+   "SMH tab. 3 (mediana)": {
+    "n": 74,
+    "pct_rmse_fhwa": 55.5,
+    "median_ratio": 0.472
+   },
+   "mapa 2018": {
+    "n": 3030,
+    "pct_rmse_fhwa": 49.7,
+    "median_ratio": 0.833
+   }
+  },
+  "klasy_2018_suma_model_do_pomiaru": {
+   "primary": 0.978,
+   "secondary": 0.846,
+   "tertiary": 0.711
+  },
+  "PD17_model_do_pomiaru": 1.68,
+  "opoznienie_6_9h": 0.3854,
+  "stuck": 0
+ }
+}

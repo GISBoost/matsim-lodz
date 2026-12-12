@@ -66,16 +66,16 @@
   "Sieradzka"
  ],
  "map2018_segments": 3515,
- "map2018_transects_with_links": 3061,
+ "map2018_transects_with_links": 2937,
  "map2018_units_check": {
   "n": 30,
   "ratio_median_2018_to_measured": 1.087,
   "ratio_iqr": [
-   0.904,
+   0.85,
    1.182
   ],
   "by_source": {
-   "GPR": 1.072,
+   "GPR": 0.953,
    "SMH": 1.091
   }
  }

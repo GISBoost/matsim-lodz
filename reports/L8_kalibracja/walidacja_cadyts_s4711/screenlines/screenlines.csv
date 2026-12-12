@@ -1,0 +1,5 @@
+run,line,src,n,obs_sum,model_sum,ratio,err_pct,pct_rmse_sections,n_fit
+walidacja_cadyts_s4711,kordon_miasta,2018,39,638264,627100,0.983,-1.7,50.3,0
+walidacja_cadyts_s4711,kordon_centrum,2018,42,1331248,1303570,0.979,-2.1,25.4,0
+walidacja_cadyts_s4711,przekroj_NS,2018,36,806768,774040,0.959,-4.1,39.2,0
+walidacja_cadyts_s4711,przekroj_EW,2018,46,1164436,1025440,0.881,-11.9,71.7,0

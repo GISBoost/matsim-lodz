@@ -19,6 +19,7 @@ Użycie: uv run python -W ignore pipeline/pomiary_lodz.py
 """
 import json
 import math
+import os
 import tomllib
 from pathlib import Path
 
@@ -197,18 +198,46 @@ for f in L33:
         segs.append(dict(oid=a["OBJECTID"], geometry=line, sdr=sdr, heavy=heavy))
 segs = gpd.GeoDataFrame(segs, crs=2180)
 stree = STRtree(list(segs.geometry))
+
+
+def crossings(line, bearing, geoms, idx):
+    """Geometrie równoległe do bearing (modulo 180, tolerancja PAR) przecięte przekrojem: [(indeks, położenie na przekroju [m])].
+    Kierunek liczony lokalnie (10 m wokół przecięcia), bo linie 2018 bywają łukami."""
+    out = []
+    for i in idx:
+        geo = geoms[i]
+        p = line.intersection(geo)
+        if p.is_empty:
+            continue
+        p = p.representative_point() if p.geom_type != "Point" else p
+        t = geo.project(p)
+        u, w = geo.interpolate(max(t - 5, 0)), geo.interpolate(min(t + 5, geo.length))
+        d = (math.degrees(math.atan2(w.x - u.x, w.y - u.y)) - bearing) % 180
+        if min(d, 180 - d) <= PAR:
+            out.append((int(i), line.project(p)))
+    return out
+
+
+# Wersja 2 (2026-12-12, ERRORS 9): obserwacja i model opisują te same jezdnie. Obserwacja = linie 2018 równoległe do drogi
+# (wersja 1 doliczała ulice poprzeczne), model = wszystkie linki równoległe leżące <= MATCH m od którejś z tych linii (wersja 1:
+# najwyżej jeden link na kierunek). Linia 2018 bez linku w tej odległości = jezdni nie ma w sieci, przekrój odrzucony (links = "").
+MATCH = 15.0  # ZAŁOŻENIE: przesunięcie osi jezdni 2018 względem OSM; czułość 10/25 m w reports/L8_kalibracja/l8_runda3.md
+MATCH = float(os.environ.get("MATCH_2018", MATCH))
+lgeo, sgeo = list(g.geometry), list(segs.geometry)
 v18 = []
 for s in segs.itertuples():
     mid = s.geometry.interpolate(0.5, normalized=True)
     a_, b_ = s.geometry.interpolate(0.45, normalized=True), s.geometry.interpolate(0.55, normalized=True)
     br = math.degrees(math.atan2(b_.x - a_.x, b_.y - a_.y)) % 360
-    ls = transect(mid.x, mid.y, br)
-    # obserwacja przekroju = suma linii 2018 przeciętych tym samym przekrojem (jezdnie podwójne to osobne linie)
     b = math.radians(br + 90)
     tl = LineString([(mid.x - math.sin(b) * HALF, mid.y - math.cos(b) * HALF), (mid.x + math.sin(b) * HALF, mid.y + math.cos(b) * HALF)])
-    obs = segs.iloc[stree.query(tl, predicate="intersects")]
+    ob = crossings(tl, br, sgeo, stree.query(tl, predicate="intersects"))
+    ls = crossings(tl, br, lgeo, tree.query(tl, predicate="intersects"))
+    ok = bool(ob) and all(any(abs(p - q) <= MATCH for _, q in ls) for _, p in ob)
+    keep = sorted({g.link.iloc[i] for i, q in ls if any(abs(p - q) <= MATCH for _, p in ob)}) if ok else []
+    obs = segs.iloc[[i for i, _ in ob]]
     v18.append(dict(oid=s.oid, x=round(mid.x), y=round(mid.y), sdr_line=s.sdr, sdr=float(obs.sdr.sum()), heavy=float(obs.heavy.sum()),
-                    lines=len(obs), links=" ".join(sorted(ls.values())), in_city=bool(city.contains(mid))))
+                    lines=len(obs), links=" ".join(keep), in_city=bool(city.contains(mid))))
 v18 = pd.DataFrame(v18)
 v18.to_csv(VAL / "walidacja_2018.csv", index=False, lineterminator="\n")
 

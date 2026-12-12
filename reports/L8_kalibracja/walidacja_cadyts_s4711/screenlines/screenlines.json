@@ -1,0 +1,46 @@
+{
+ "lines": "ZAŁOŻENIE: see module docstring",
+ "runs": {
+  "walidacja_cadyts_s4711": {
+   "lines": {
+    "kordon_miasta|2018": {
+     "n": 39,
+     "obs_sum": 638264,
+     "model_sum": 627100,
+     "ratio": 0.983,
+     "err_pct": -1.7,
+     "pct_rmse_sections": 50.3,
+     "n_fit": 0
+    },
+    "kordon_centrum|2018": {
+     "n": 42,
+     "obs_sum": 1331248,
+     "model_sum": 1303570,
+     "ratio": 0.979,
+     "err_pct": -2.1,
+     "pct_rmse_sections": 25.4,
+     "n_fit": 0
+    },
+    "przekroj_NS|2018": {
+     "n": 36,
+     "obs_sum": 806768,
+     "model_sum": 774040,
+     "ratio": 0.959,
+     "err_pct": -4.1,
+     "pct_rmse_sections": 39.2,
+     "n_fit": 0
+    },
+    "przekroj_EW|2018": {
+     "n": 46,
+     "obs_sum": 1164436,
+     "model_sum": 1025440,
+     "ratio": 0.881,
+     "err_pct": -11.9,
+     "pct_rmse_sections": 71.7,
+     "n_fit": 0
+    }
+   },
+   "mean_abs_err_pct": 5.0
+  }
+ }
+}

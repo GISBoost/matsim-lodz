@@ -1,0 +1,5 @@
+run,line,src,n,obs_sum,model_sum,ratio,err_pct,pct_rmse_sections,n_fit
+walidacja_v2_N1cv_s1,kordon_miasta,2018,35,516228,533210,1.033,3.3,50.9,0
+walidacja_v2_N1cv_s1,kordon_centrum,2018,39,1230024,1206550,0.981,-1.9,22.3,0
+walidacja_v2_N1cv_s1,przekroj_NS,2018,35,791796,874540,1.105,10.5,42.4,0
+walidacja_v2_N1cv_s1,przekroj_EW,2018,41,993772,1114590,1.122,12.2,41.4,0

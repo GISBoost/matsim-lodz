@@ -1,0 +1,120 @@
+{
+ "wg_klasy": {
+  "motorway": {
+   "n": 45.0,
+   "sum_model_vs_sum_pomiar": 1.03,
+   "mediana_ilorazu": 1.081,
+   "pct_rmse": 15.318,
+   "sdr_srednie": 48973.511
+  },
+  "motorway_link": {
+   "n": 14.0,
+   "sum_model_vs_sum_pomiar": 0.888,
+   "mediana_ilorazu": 1.071,
+   "pct_rmse": 35.376,
+   "sdr_srednie": 17532.571
+  },
+  "primary": {
+   "n": 681.0,
+   "sum_model_vs_sum_pomiar": 0.978,
+   "mediana_ilorazu": 0.963,
+   "pct_rmse": 43.99,
+   "sdr_srednie": 32696.881
+  },
+  "primary_link": {
+   "n": 17.0,
+   "sum_model_vs_sum_pomiar": 0.314,
+   "mediana_ilorazu": 0.269,
+   "pct_rmse": 76.1,
+   "sdr_srednie": 41464.0
+  },
+  "secondary": {
+   "n": 877.0,
+   "sum_model_vs_sum_pomiar": 0.846,
+   "mediana_ilorazu": 0.837,
+   "pct_rmse": 37.95,
+   "sdr_srednie": 26575.07
+  },
+  "secondary_link": {
+   "n": 12.0,
+   "sum_model_vs_sum_pomiar": 0.368,
+   "mediana_ilorazu": 0.429,
+   "pct_rmse": 86.317,
+   "sdr_srednie": 26373.767
+  },
+  "tertiary": {
+   "n": 1368.0,
+   "sum_model_vs_sum_pomiar": 0.711,
+   "mediana_ilorazu": 0.736,
+   "pct_rmse": 68.484,
+   "sdr_srednie": 12064.57
+  },
+  "tertiary_link": {
+   "n": 7.0,
+   "sum_model_vs_sum_pomiar": 0.419,
+   "mediana_ilorazu": 0.224,
+   "pct_rmse": 70.172,
+   "sdr_srednie": 27233.714
+  },
+  "unclassified": {
+   "n": 9.0,
+   "sum_model_vs_sum_pomiar": 0.165,
+   "mediana_ilorazu": 0.222,
+   "pct_rmse": 122.192,
+   "sdr_srednie": 2427.111
+  }
+ },
+ "wg_odleglosci_km": {
+  "(0, 2]": {
+   "n": 413.0,
+   "sum_model_vs_sum_pomiar": 0.887,
+   "mediana_ilorazu": 0.894,
+   "pct_rmse": 48.094,
+   "sdr_srednie": 25336.458
+  },
+  "(2, 4]": {
+   "n": 929.0,
+   "sum_model_vs_sum_pomiar": 0.914,
+   "mediana_ilorazu": 0.888,
+   "pct_rmse": 53.463,
+   "sdr_srednie": 22084.756
+  },
+  "(4, 6]": {
+   "n": 853.0,
+   "sum_model_vs_sum_pomiar": 0.785,
+   "mediana_ilorazu": 0.771,
+   "pct_rmse": 50.493,
+   "sdr_srednie": 21985.785
+  },
+  "(6, 8]": {
+   "n": 433.0,
+   "sum_model_vs_sum_pomiar": 0.836,
+   "mediana_ilorazu": 0.81,
+   "pct_rmse": 42.095,
+   "sdr_srednie": 20461.321
+  },
+  "(8, 20]": {
+   "n": 402.0,
+   "sum_model_vs_sum_pomiar": 0.833,
+   "mediana_ilorazu": 0.769,
+   "pct_rmse": 43.565,
+   "sdr_srednie": 17825.97
+  }
+ },
+ "cap_per_lane_by_type": {
+  "boundary_turnaround": 5000.0,
+  "living_street": 300.0,
+  "motorway": 2000.0,
+  "motorway_link": 1500.0,
+  "primary": 1500.0,
+  "primary_link": 855.0,
+  "residential": 600.0,
+  "secondary": 855.0,
+  "secondary_link": 855.0,
+  "tertiary": 760.0,
+  "tertiary_link": 1520.0,
+  "trunk": 2000.0,
+  "trunk_link": 1500.0,
+  "unclassified": 600.0
+ }
+}

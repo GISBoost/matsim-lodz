@@ -1,0 +1,5 @@
+run,line,src,n,obs_sum,model_sum,ratio,err_pct,pct_rmse_sections,n_fit
+walidacja_spsa_s4711,kordon_miasta,2018,39,638264,602730,0.944,-5.6,46.1,0
+walidacja_spsa_s4711,kordon_centrum,2018,42,1331248,1294710,0.973,-2.7,21.9,0
+walidacja_spsa_s4711,przekroj_NS,2018,36,806768,763170,0.946,-5.4,37.0,0
+walidacja_spsa_s4711,przekroj_EW,2018,46,1164436,989290,0.85,-15.0,68.0,0
