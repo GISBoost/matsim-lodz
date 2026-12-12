@@ -52,8 +52,46 @@ tr = Transformer.from_crs(2177, 2180, always_xy=True)  # Esri JSON: x = easting 
 city = gpd.read_file("scenarios/lodz/area/gmina.geojson").geometry.iloc[0]
 
 g = links()
+want = set(g.origid.dropna().astype(str))
+
+
+class Names(osmium.SimpleHandler):
+    """Nazwa i oneway dróg OSM po origid linku (jedno czytanie PBF dla przekrojów SMH i tab. 3)."""
+
+    def __init__(self):
+        super().__init__()
+        self.n, self.ow = {}, {}
+
+    def way(self, w):
+        if str(w.id) in want:
+            if "name" in w.tags:
+                self.n[str(w.id)] = w.tags["name"]
+            self.ow[str(w.id)] = w.tags.get("oneway", "")
+
+
+h = Names()
+h.apply_file("data/raw/osm/lodzkie-261015.osm.pbf")
+ONEWAY = h.ow
 g = g[g.hw.isin(MAJOR)].reset_index(drop=True)
 tree = STRtree(list(g.geometry))
+ORIG = dict(zip(g.link, g.origid.astype(str)))
+
+
+TIE_M = 5.0  # audyt L8 runda 4: współrzędne punktów SMH w PDF i w JSON różnią się do 5,3 m, więc różnica odległości <= 5 m to remis
+
+
+def rank_key(r, pt):
+    """Klasa drogi, potem zwykły link przed łącznicą (*_link), potem bliższy. Audyt: PD12 dostał łącznicę primary_link zamiast jezdni DK14."""
+    return (RANK.get(r.hw.replace("_link", ""), 1), not r.hw.endswith("_link"), -r.geometry.distance(pt))
+
+
+def snap(x, y):
+    """Link główny, na którego osi stoi przekrój punktu: najbliższy, a przy remisie (<= TIE_M) wyższej klasy (PD2: Łupkowa 16 m, Strykowska DK14 17 m)."""
+    pt = Point(x, y)
+    j = tree.query_nearest(pt)[0]
+    cand = tree.query(pt, predicate="dwithin", distance=g.geometry.iloc[j].distance(pt) + TIE_M)
+    i = max(cand, key=lambda k: rank_key(g.iloc[k], pt))
+    return i, float(g.geometry.iloc[i].distance(pt))
 
 
 def transect(x, y, bearing, half=None):
@@ -71,16 +109,10 @@ def transect(x, y, bearing, half=None):
             s = -1
         else:
             continue
-        key = (RANK.get(r.hw.replace("_link", ""), 1), -r.geometry.distance(Point(x, y)))
+        key = rank_key(r, Point(x, y))
         if s not in out or key > out[s][0]:
             out[s] = (key, r.link)
     return {s: v[1] for s, v in out.items()}
-
-
-def road_bearing(x, y):
-    """Kierunek najbliższego linku głównego (do ustawienia przekroju prostopadle)."""
-    i = tree.query_nearest(Point(x, y))[0]
-    return float(g.bearing.iloc[i]), float(g.geometry.iloc[i].distance(Point(x, y)))
 
 
 # --- 1. SMH 2022 tab. 18 (30 punktów) i tab. 3 (79 ulic) z PDF ------------------------------------------------
@@ -113,16 +145,17 @@ t18["x"], t18["y"] = [xy[p][0] for p in t18.pkt], [xy[p][1] for p in t18.pkt]
 
 smh_rows, smh_info = [], []
 for r in t18.itertuples():
-    br, dist = road_bearing(r.x, r.y)
-    # przekrój przez punkt najbliższego linku (punkt pomiaru stoi przy elewacji, do kilkudziesięciu m od osi)
-    i = tree.query_nearest(Point(r.x, r.y))[0]
+    # przekrój przez punkt linku wybranego przez snap (punkt pomiaru stoi przy elewacji, do kilkudziesięciu m od osi)
+    i, dist = snap(r.x, r.y)
+    br = float(g.bearing.iloc[i])
     p = g.geometry.iloc[i].interpolate(g.geometry.iloc[i].project(Point(r.x, r.y)))
     ls = transect(p.x, p.y, br)
     if len(ls) == 1:  # druga jezdnia dalej niż HALF (PD18 Retkińska: 81 m): przekrój 2 × HALF
         ls = transect(p.x, p.y, br, 2 * HALF)
     smh_info.append(dict(pkt=r.pkt, dist_m=round(dist, 1), links=len(ls)))
-    # pomiar SMH obejmuje oba kierunki; bez drugiego kierunku w sieci zostaje połowa pomiaru na znalezionym linku (ZAŁOŻENIE)
-    share = 0.5
+    # pomiar SMH obejmuje oba kierunki: 0,5 na kierunek. Jedyny znaleziony link z oneway=yes w OSM (druga jezdnia nie istnieje w promieniu
+    # 2 * HALF, PD18 Retkińska) niesie cały pomiar (audyt L8 runda 4); bez oneway i bez drugiego kierunku zostaje 0,5 (ZAŁOŻENIE)
+    share = 1.0 if len(ls) == 1 and ONEWAY.get(ORIG[next(iter(ls.values()))], "") in ("yes", "1", "true") else 0.5
     for s, l in ls.items():
         row = dict(nr=r.pkt, klasa="SMH", strona="P", link=l, droga=f"SMH {r.pkt}", udzial_kier=share, E=round(r.x), N=round(r.y),
                    sdr=r.lekkie + r.ciezkie, sdrdr=r.lekkie + r.ciezkie)
@@ -136,7 +169,7 @@ for r in t18.itertuples():
 smh = pd.DataFrame(smh_rows)
 
 # --- 2. GPR + SMH: jeden plik liczników, podział dopasowanie/walidacja (D5) ------------------------------------
-gpr = pd.read_csv(VAL / "gpr_linki.csv", dtype={"nr": str, "link": str})
+gpr = pd.read_csv(VAL / "gpr_linki.csv", dtype={"nr": str, "link": str}).drop_duplicates(["nr", "link"])  # audyt: 91858 miał punkty P i L w tym samym miejscu (4 wiersze, cel x2)
 cnt = pd.concat([gpr, smh], ignore_index=True)
 cnt["nr"] = cnt.nr.astype(str)
 rng = np.random.default_rng(C["split_seed"])
@@ -149,21 +182,6 @@ cnt["fit"] = cnt.nr.map(fit)
 cnt.to_csv(VAL / "liczniki_linki.csv", index=False, lineterminator="\n")
 
 # --- 3. nazwy dróg z OSM (po origid) -> tab. 3 -------------------------------------------------------------------
-want = set(g.origid.dropna().astype(str))
-
-
-class Names(osmium.SimpleHandler):
-    def __init__(self):
-        super().__init__()
-        self.n = {}
-
-    def way(self, w):
-        if str(w.id) in want and "name" in w.tags:
-            self.n[str(w.id)] = w.tags["name"]
-
-
-h = Names()
-h.apply_file("data/raw/osm/lodzkie-261015.osm.pbf")
 g["name"] = g.origid.astype(str).map(h.n)
 gc = g[g.geometry.centroid.within(city)]
 norm = lambda s: " ".join(w for w in str(s).lower().replace("aleja", "").replace("al.", "").split())

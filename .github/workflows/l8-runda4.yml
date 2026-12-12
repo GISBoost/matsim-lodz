@@ -1,0 +1,111 @@
+# L8 runda 4: runy 10% (seedy 4711, 1) i 25% (seed 4711) na planach z nowego przypięcia liczników i nowego tła (audyt, D15).
+# Wejścia spoza gita pochodzą z release `l8-inputs-v2` (sieć N1, plany i pojazdy 10% i 25%, granica miasta); nie ma tam wyników.
+# mode=test: 2 iteracje (events co iterację), zapisuje czas i szczytową pamięć (time -v) do pakietu; mode=full: 50 iteracji.
+# Polecenia lokalne i etykiety: reports/L8_kalibracja/l8_runda4.md.
+name: l8-runda4
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test | full"
+        default: "test"
+      run10:
+        description: "run 10% (seedy 4711 i 1; w test tylko 4711): true | false"
+        default: "true"
+      run25:
+        description: "run 25% (seed 4711): true | false"
+        default: "true"
+      threads:
+        description: "MATSim threads (global + qsim); runner has 4 vCPU"
+        default: "4"
+env:
+  PYTHONIOENCODING: utf-8
+  GH_TOKEN: ${{ github.token }}
+  JAR: matsim/matsim-example-project-0.0.1-SNAPSHOT.jar
+  THREADS: ${{ inputs.threads }}
+  IT: ${{ inputs.mode == 'test' && '2' || '50' }}
+  EVT: ${{ inputs.mode == 'test' && '1' || '50' }}
+
+jobs:
+  run10:
+    if: ${{ inputs.run10 == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(inputs.mode == 'test' && '[4711]' || '[4711, 1]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inputs from release
+        run: |
+          gh release download l8-inputs-v2 -D in -p network_l8_n1.xml.gz -p gmina.geojson -p 'plans_l8p_N1_10pct*'
+          mv in/network_l8_n1.xml.gz in/plans_l8p_N1_10pct.xml.gz in/plans_l8p_N1_10pct_vehicles.xml.gz scenarios/lodz/
+          cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz   # same link ids as L7, used by validation and screenlines
+          mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
+          sha256sum scenarios/lodz/*.gz scenarios/lodz/area/gmina.geojson
+      - name: Build jar and Python env
+        run: |
+          for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done; test -s $JAR
+          mkdir -p output pakiet
+          python -m pip install -q uv && uv sync --frozen
+      - name: Run 10 percent
+        run: |
+          O=output/lodz_10pct_l8p_s${{ matrix.seed }}
+          /usr/bin/time -v -o pakiet/czas_pamiec.txt java -Xmx12g -jar $JAR run --config scenarios/lodz/config_10pct.xml --output $O --iterations $IT \
+            --config:global.randomSeed=${{ matrix.seed }} --config:global.numberOfThreads=$THREADS --config:qsim.numberOfThreads=$THREADS \
+            --config:controller.writeEventsInterval=$EVT \
+            --config:plans.inputPlansFile=plans_l8p_N1_10pct.xml.gz --config:vehicles.vehiclesFile=plans_l8p_N1_10pct_vehicles.xml.gz > $O.log 2>&1
+          test -s $O/output_events.xml.zst
+      - name: Validation (link_volumes.csv.gz included)
+        run: |
+          O=output/lodz_10pct_l8p_s${{ matrix.seed }}; N=l8p_s${{ matrix.seed }}
+          bash reports/L8_kalibracja/waliduj_run.sh $O $N
+          uv run python -W ignore pipeline/screenlines.py reports/L8_kalibracja/walidacja_$N/screenlines reports/L8_kalibracja/walidacja_$N
+          cp -r reports/L8_kalibracja/walidacja_$N pakiet/ && cp $O.log $O/logfile.log $O/scorestats.csv $O/stopwatch.csv $O/output_config.xml pakiet/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "run10-s${{ matrix.seed }}", path: "pakiet\noutput/*.log", retention-days: 14 }
+
+  run25:
+    if: ${{ inputs.run25 == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inputs from release
+        run: |
+          gh release download l8-inputs-v2 -D in -p network_l8_n1.xml.gz -p gmina.geojson -p 'plans_l8p_N1_25pct*'
+          mv in/network_l8_n1.xml.gz in/plans_l8p_N1_25pct.xml.gz in/plans_l8p_N1_25pct_vehicles.xml.gz scenarios/lodz/
+          cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz
+          mkdir -p scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/
+          sha256sum scenarios/lodz/*.gz scenarios/lodz/area/gmina.geojson; free -g; df -h .
+      - name: Build jar and Python env
+        run: |
+          for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done; test -s $JAR
+          mkdir -p output pakiet
+          python -m pip install -q uv && uv sync --frozen
+      - name: Run 25 percent (flow and storage factor 0.25 in config_25pct.xml)
+        run: |
+          O=output/lodz_25pct_l8p_s4711
+          /usr/bin/time -v -o pakiet/czas_pamiec.txt java -Xmx13g -jar $JAR run --config scenarios/lodz/config_25pct.xml --output $O --iterations $IT \
+            --config:global.randomSeed=4711 --config:global.numberOfThreads=$THREADS --config:qsim.numberOfThreads=$THREADS \
+            --config:controller.writeEventsInterval=$EVT > $O.log 2>&1
+          test -s $O/output_events.xml.zst
+      - name: Validation (link_volumes.csv.gz included, scale 1 / flowCapacityFactor)
+        run: |
+          O=output/lodz_25pct_l8p_s4711; N=l8p25_s4711
+          bash reports/L8_kalibracja/waliduj_run.sh $O $N
+          uv run python -W ignore pipeline/screenlines.py reports/L8_kalibracja/walidacja_$N/screenlines reports/L8_kalibracja/walidacja_$N
+          cp -r reports/L8_kalibracja/walidacja_$N pakiet/ && cp $O.log $O/logfile.log $O/scorestats.csv $O/stopwatch.csv $O/output_config.xml pakiet/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "run25-s4711", path: "pakiet\noutput/*.log", retention-days: 14 }

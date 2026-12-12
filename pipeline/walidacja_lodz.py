@@ -12,6 +12,7 @@ mediana model/pomiar, R² regresji pomiar ~ model. Wykresy: scatter (model X, po
 """
 import io
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -30,6 +31,8 @@ plt.style.use("dark_background")
 runs, OUT = [Path(a) for a in sys.argv[1:-1]], Path(sys.argv[-1])
 OUT.mkdir(parents=True, exist_ok=True)
 VAL = Path("scenarios/lodz/validation")
+# do porównania starego i nowego przypięcia (audyt L8 r.4): LICZNIKI=liczniki_linki_v1.csv TAB3=walidacja_tab3_v1.csv
+LICZNIKI, TAB3 = os.environ.get("LICZNIKI", "liczniki_linki.csv"), os.environ.get("TAB3", "walidacja_tab3.csv")
 LIGHT = ["osobowe_dr", "mikrobusy_dr", "motocykle_dr", "lekkie_ciez_dr"]
 HEAVY = ["ciez_bez_przycz_dr", "ciez_z_przycz_dr", "autobusy_dr", "ciagniki_dr"]
 
@@ -80,7 +83,7 @@ def metrics(m, o):
 
 
 # --- liczniki GPR + SMH: odcinek = suma linków ---------------------------------------------------------------------
-c = pd.read_csv(VAL / "liczniki_linki.csv", dtype={"link": str, "nr": str})
+c = pd.read_csv(VAL / LICZNIKI, dtype={"link": str, "nr": str})
 c["obs_l"] = c[LIGHT].sum(axis=1) * c.udzial_kier
 c["obs_h"] = c[HEAVY].sum(axis=1) * c.udzial_kier
 c["mod_l"], c["mod_h"] = c.link.map(VL).fillna(0), c.link.map(VH).fillna(0)
@@ -96,11 +99,14 @@ for name, q in (("dopasowanie", sec[sec.fit]), ("walidacja", sec[~sec.fit])):
 sec.to_csv(OUT / "liczniki_model.csv", index=False, lineterminator="\n")
 
 # --- SMH tab. 3 ---------------------------------------------------------------------------------------------------
-t3 = pd.read_csv(VAL / "walidacja_tab3.csv", keep_default_na=False)
+t3 = pd.read_csv(VAL / TAB3, keep_default_na=False)
 t3["model"] = [float(np.median([sum(VT.get(l, 0) for l in s_.split()) for s_ in secs.split(";")])) if secs else np.nan for secs in t3.sections]
 t3["model_max"] = [float(np.max([sum(VT.get(l, 0) for l in s_.split()) for s_ in secs.split(";")])) if secs else np.nan for secs in t3.sections]
+# audyt L8 r.4: PDF nie definiuje SDR ulicy; na mapie 2018 wartość z tab. 3 jest bliższa górnym przekrojom ulicy niż medianie (60.-95. percentyl)
+t3["model_p75"] = [float(np.percentile([sum(VT.get(l, 0) for l in s_.split()) for s_ in secs.split(";")], 75)) if secs else np.nan for secs in t3.sections]
 t3v = t3.dropna(subset=["model"])
-rep["tab3"] = {"mediana_przekrojow": metrics(t3v.model, t3v.sdr), "maksimum_przekrojow": metrics(t3v.model_max, t3v.sdr)}
+rep["tab3"] = {"mediana_przekrojow": metrics(t3v.model, t3v.sdr), "p75_przekrojow": metrics(t3v.model_p75, t3v.sdr),
+               "maksimum_przekrojow": metrics(t3v.model_max, t3v.sdr)}
 t3.drop(columns=["sections"]).to_csv(OUT / "tab3_model.csv", index=False, lineterminator="\n")
 
 # --- mapa 2018 ----------------------------------------------------------------------------------------------------

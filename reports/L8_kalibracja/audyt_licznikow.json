@@ -1,0 +1,43 @@
+{
+ "n_ulic": 79,
+ "n_z_mapa2018_ge3": 72,
+ "skan_percentyli": {
+  "50": {
+   "suma_mapa_do_tab3": 0.72,
+   "pct_rmse": 35.0
+  },
+  "60": {
+   "suma_mapa_do_tab3": 0.76,
+   "pct_rmse": 31.3
+  },
+  "70": {
+   "suma_mapa_do_tab3": 0.8,
+   "pct_rmse": 30.9
+  },
+  "75": {
+   "suma_mapa_do_tab3": 0.82,
+   "pct_rmse": 30.3
+  },
+  "80": {
+   "suma_mapa_do_tab3": 0.86,
+   "pct_rmse": 33.1
+  },
+  "90": {
+   "suma_mapa_do_tab3": 0.91,
+   "pct_rmse": 32.4
+  },
+  "95": {
+   "suma_mapa_do_tab3": 0.97,
+   "pct_rmse": 34.6
+  },
+  "100": {
+   "suma_mapa_do_tab3": 1.1,
+   "pct_rmse": 46.6
+  }
+ },
+ "ulice_z_ta_sama_wartoscia": 21,
+ "grupy_tych_samych_wartosci": 10,
+ "ulice_z_punktem_smh": 20,
+ "tab3_ge_punkt_smh": 20,
+ "mediana_tab3_do_punktu_smh": 1.44
+}

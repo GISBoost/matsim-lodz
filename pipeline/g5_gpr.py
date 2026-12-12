@@ -148,6 +148,7 @@ if __name__ == "__main__":
     a = pd.concat([a, assign_explicit(p, g)], ignore_index=True) if EXPLICIT else a
     p.drop(columns=["x", "y"]).assign(E=p.x.round(0), N=p.y.round(0)).to_csv(VAL + "gpr_punkty.csv", index=False)
     m = a.merge(p, on=["nr", "klasa", "strona"])
+    m = m.drop_duplicates(["nr", "link"])  # audyt L8 r.4: DK z punktami P i L w tym samym miejscu (91858) dawały te same linki dwa razy
     # Audyt G5/D1-D2: udział kierunku DK z tabeli GPR (kol. 18-19), kierunek linku względem pikietażu odcinka.
     # „Prawy” (P) = ruch zgodnie z rosnącym pikietażem, „lewy” (L) = z malejącym (Instrukcja GPR 2020 cz. 3, s. o karcie pomiaru,
     # data/raw/g5/gpr2025/instrukcja_gpr2020_cz3.pdf). Linie odcinków w dk_odcpom_web.zip biegną zgodnie z pikietażem (koniec odcinka

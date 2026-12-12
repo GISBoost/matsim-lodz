@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import zstandard
+from lxml import etree
 
 VAL = Path("scenarios/lodz/validation")
 PAT = re.compile(r'type="entered link" link="([^"]+)"')
@@ -20,7 +21,8 @@ def volumes(run):
         for line in io.TextIOWrapper(f, encoding="utf-8"):
             if m := PAT.search(line):
                 v[m[1]] = v.get(m[1], 0) + 1
-    return {k: 10 * x for k, x in v.items()}  # 10% -> 100%
+    s = float(etree.parse(str(Path(run) / "output_config.xml")).find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
+    return {k: x / s for k, x in v.items()}  # próbka -> 100% (audyt L8 r.4: było na sztywno x10)
 
 
 def stat(m, o):
