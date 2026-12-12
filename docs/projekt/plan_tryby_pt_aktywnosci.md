@@ -1,6 +1,6 @@
 # Plan: wybór trybu, komunikacja publiczna i pełne aktywności
 
-Data: 2026-12-12. Stan: **plan do akceptacji, nic nie wdrożono.** Dopasowania natężeń wstrzymane (użytkownik, 2026-12-12: „narazie nie rób dalszych dopasowań”).
+Data: 2026-12-12. Stan: **przyjęty przez użytkownika 2026-12-12, A0–A2 w toku.** Dopasowania natężeń wstrzymane (użytkownik, 2026-12-12: „narazie nie rób dalszych dopasowań”).
 Źródła: [ZRODLA.md](../ZRODLA.md); wcześniejszy research Kutna: `../matsim-kutno/docs/research/` (`G4_tryby.md`, `G_aktywnosci_dodatkowe.md`, `G_szkola_4B_plan.md`, `sump_lodzkie.md`).
 
 ## 1. Skąd startujemy
@@ -16,8 +16,8 @@ Data: 2026-12-12. Stan: **plan do akceptacji, nic nie wdrożono.** Dopasowania n
 
 **Bilans, który ustawia oczekiwania** (GUS łódzkie 1,84 podróży/os., 637 tys. mieszkańców 6+):
 
-- Mieszkańcy Łodzi robią ok. **1,17 mln podróży na dobę**.
-- W modelu jeżdżą już autem ok. **500 tys. razy na dobę**, czyli 43% tej liczby. To mniej więcej tyle, ile wynika z udziału kierowców (42–48%).
+- Mieszkańcy Łodzi robią ok. **1,18 mln podróży na dobę**.
+- W modelu jeżdżą już autem ok. **527 tys. razy na dobę**, czyli 45% tej liczby (wykres: [podzial_zadan.md](../../reports/podzial_zadan/podzial_zadan.md)). To mniej więcej tyle, ile wynika z udziału kierowców (42–48%).
 - **Nowe aktywności dodadzą więc głównie podróże bez auta.** Nie zamkną same luki na ulicach jednopasowych. Zmienią za to miejsce i godzinę przejazdów i pozwolą liczyć scenariusze komunikacji.
 - Tło lekkie ma 445 tys. podróży/dobę, z tego 301 tys. wewnątrz ŁOM. Zastępuje ono mieszkańców pozostałych gmin, ruch dostawczy i służbowy oraz błędy popytu.
 
