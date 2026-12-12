@@ -21,6 +21,7 @@ Każdy etap: test skryptem, raport w `reports/L*/` (wykres z „Jak czytać” n
 
 | Krok | Co |
 |---|---|
+| **tryby, PT, aktywności** | 📋 plan do akceptacji: [plan_tryby_pt_aktywnosci.md](plan_tryby_pt_aktywnosci.md) (A0 spike → A1 plany dnia → A2 komunikacja → A3 wybór trybu → A4 stałe ASC → A5 tło → A6 baza); dopasowania natężeń wstrzymane 2026-12-12 |
 | PT | ✅ import techniczny GTFS z easy-GTFS-RT (D8), bez agentów PT ([pt_import.md](../../reports/PT_import/pt_import.md)); dalej: agenci PT i wybór trybu |
 | L8 kalibracja | 🔄 runda 2 (kroki 0–3) zrobiona: N1 + tło z CV (D11, D12) poprawia walidację ponad rozrzut seedów (mapa 2018 58,0 → 49,9%, primary 1,32 → 0,97, tertiary 0,63 → 0,70); baza przełączona; runda 3: SPSA i Cadyts bez poprawy (D14), poprawiona walidacja (mapa 2018: 41,9%) [l8_runda3.md](../../reports/L8_kalibracja/l8_runda3.md); runda 4: audyt liczników SMH. Pasy i klasy dróg: wariant A (wg liczby pasów) obiecujący, B i B2 (wytyczne wg klas) odrzucane, czeka na decyzję [pasy.md](../../reports/L8_kalibracja/pasy/pasy.md). Pozostałe kroki z 4–7 (popyt lokalny, freespeed, Cadyts, 25%) do zrobienia: [l8_runda2.md](../../reports/L8_kalibracja/l8_runda2.md), [l8.md](../../reports/L8_kalibracja/l8.md) |
 | skala | 25% dla wyniku końcowego (L8 krok 7); na GitHub Actions (D13) |
