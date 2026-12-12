@@ -1,0 +1,69 @@
+# A0/A3 (docs/projekt/plan_tryby_pt_aktywnosci.md): run z trybami car, ride, pt, bike, walk i komunikacją ZDiT na próbce 10%.
+# Wejścia: sieć N1 i pojazdy z release `l8-inputs-v2`, plany testowe z release `modes-inputs-v1` (plans_test_10pct.xml.gz),
+# GTFS ZDiT z release easy-GTFS-RT (adres jak w data/manifest.csv); komunikacja budowana na runnerze (pipeline/build_lodz_pt.sh na N1).
+# mode=test: 2 iteracje; mode=full: `iterations` (maks. 50). Pakiet: czas i szczytowa pamięć (time -v), stopwatch, modestats, check_run.json.
+name: modes
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test | full"
+        default: "test"
+      iterations:
+        description: "iterations in mode=full (max 50)"
+        default: "50"
+      plans:
+        description: "plans asset of release modes-inputs-v1"
+        default: "plans_test_10pct.xml.gz"
+      threads:
+        description: "MATSim threads; runner has 4 vCPU"
+        default: "4"
+env:
+  PYTHONIOENCODING: utf-8
+  GH_TOKEN: ${{ github.token }}
+  JAR: matsim/matsim-example-project-0.0.1-SNAPSHOT.jar
+  IT: ${{ inputs.mode == 'test' && '2' || inputs.iterations }}
+jobs:
+  modes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "25", cache: maven }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inputs from releases
+        run: |
+          test "$IT" -le 50
+          gh release download l8-inputs-v2 -D in -p network_l8_n1.xml.gz -p plans_l8p_N1_10pct_vehicles.xml.gz
+          gh release download modes-inputs-v1 -D in -p "${{ inputs.plans }}"
+          mkdir -p data/raw/gtfs
+          curl -sfL -o data/raw/gtfs/lodz_static_gtfs_2026-12-08.zip https://github.com/GISBoost/easy-GTFS-RT/releases/download/lodz-realized-2026-12/lodz_static_gtfs_2026-12-08.zip
+          sha256sum data/raw/gtfs/*.zip   # expected c3a2598770c9a41625a8c88aed992e8680e93215630dd13e2347d6088d782014 (data/manifest.csv)
+          cp in/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz
+          mv in/plans_l8p_N1_10pct_vehicles.xml.gz scenarios/lodz/
+          mv in/${{ inputs.plans }} scenarios/lodz_modes/
+      - name: Build jar, Python env and PT on N1
+        run: |
+          for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done; test -s $JAR
+          mkdir -p output pakiet
+          python -m pip install -q uv && uv sync --frozen
+          JAVA=java OUT=scenarios/lodz_modes sh pipeline/build_lodz_pt.sh > pakiet/build_pt.log 2>&1; ls -la scenarios/lodz_modes
+      - name: Run
+        run: |
+          O=output/modes_10pct
+          /usr/bin/time -v -o pakiet/czas_pamiec.txt java -Xmx13g -jar $JAR run --config scenarios/lodz_modes/config_test.xml --output $O --iterations $IT \
+            --config:global.numberOfThreads=${{ inputs.threads }} --config:qsim.numberOfThreads=${{ inputs.threads }} \
+            --config:controller.writeEventsInterval=$IT --config:plans.inputPlansFile=${{ inputs.plans }} > $O.log 2>&1 || (tail -50 $O.log; exit 1)
+          test -s $O/output_events.xml.zst
+      - name: Checks and package
+        if: always()
+        run: |
+          O=output/modes_10pct
+          uv run python -I scenarios/lodz_modes/check_run.py $O pakiet/check_run.json || true
+          cp $O.log $O/logfile.log $O/stopwatch.csv $O/scorestats.csv $O/modestats.csv $O/output_config.xml pakiet/ || true
+          grep -c "stuckAndAbort" $O.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "modes-${{ inputs.mode }}", path: "pakiet", retention-days: 14 }

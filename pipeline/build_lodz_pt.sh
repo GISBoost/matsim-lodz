@@ -11,7 +11,8 @@ uv run python pipeline/pt_fix_gtfs.py data/raw/gtfs/lodz_static_gtfs_2026-12-08.
   "$TMP/zdit.zip" --prefix zdit_ --date $DAY \
   --network scenarios/lodz/network.xml.gz --target-crs EPSG:2180 --name lodz_pt \
   --output "$TMP" --pseudo-network singleLinkBetweenStops
-mkdir -p scenarios/lodz_pt
-mv "$TMP/lodz_pt-transitSchedule.xml.gz" scenarios/lodz_pt/transitSchedule.xml.gz
-mv "$TMP/lodz_pt-transitVehicles.xml.gz" scenarios/lodz_pt/transitVehicles.xml.gz
-mv "$TMP/network-with-pt.xml.gz" scenarios/lodz_pt/network_pt.xml.gz
+OUT=${OUT:-scenarios/lodz_pt}   # A0: OUT=scenarios/lodz_modes rebuilds on N1 without touching lodz_pt
+mkdir -p "$OUT"
+mv "$TMP/lodz_pt-transitSchedule.xml.gz" "$OUT"/transitSchedule.xml.gz
+mv "$TMP/lodz_pt-transitVehicles.xml.gz" "$OUT"/transitVehicles.xml.gz
+mv "$TMP/network-with-pt.xml.gz" "$OUT"/network_pt.xml.gz

@@ -34,3 +34,5 @@ reports/**/queues_*.csv
 link_volumes.csv.gz
 reports/L8_kalibracja/pasy/linki.csv
 reports/L8_kalibracja/pasy/bdot_klasy.csv
+
+scenarios/lodz_modes/*.xml.gz

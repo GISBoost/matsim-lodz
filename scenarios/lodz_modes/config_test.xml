@@ -1,0 +1,209 @@
+<?xml version="1.0" ?>
+<!DOCTYPE config SYSTEM "http://www.matsim.org/files/dtd/config_v2.dtd">
+<!-- A0 spike (docs/projekt/plan_tryby_pt_aktywnosci.md): tryby car, ride, pt, bike, walk + komunikacja ZDiT + SubtourModeChoice. NIE jest bazą. Wejścia względne do tego pliku, outputDirectory względny do katalogu repo. -->
+<config>
+	<module name="global">
+		<param name="randomSeed" value="4711" />
+		<param name="coordinateSystem" value="EPSG:2180" />
+		<param name="numberOfThreads" value="8" />
+	</module>
+	<module name="network">
+		<param name="inputNetworkFile" value="network_pt.xml.gz" />
+		<!-- N1 + pseudo-sieć PT (pipeline/build_lodz_pt.sh, OUT=scenarios/lodz_modes) -->
+	</module>
+	<module name="plans">
+		<!-- L8: próbka 10%, plany i pojazdy z pipeline/plans.py (config/lodz.toml) -->
+		<param name="inputPlansFile" value="plans_test_10pct.xml.gz" />
+	</module>
+	<module name="controller">
+		<!-- UWAGA: MATSim rozwiązuje outputDirectory względem katalogu roboczego, nie configu. Uruchamiaj z katalogu projektu. -->
+		<param name="outputDirectory" value="output/modes_test" />
+		<!-- R3/E2: 100 iteracji (decyzja użytkownika: maks. 100; innowacja do 80). Zbieżność oceniana na natężeniach i czasach, nie na score -->
+		<param name="lastIteration" value="2" />
+		<param name="writeEventsInterval" value="1" />
+		<param name="overwriteFiles" value="deleteDirectoryIfExists" />
+	</module>
+	<module name="simwrapper">
+		<!-- frakcja próbki do skalowania w analizach SimWrapper -->
+		<param name="sampleSize" value="0.1" />
+	</module>
+	<module name="linkStats">
+		<!-- R3: godzinowe natężenia per link co 10 iteracji (średnia z 5) do diagnostyki zbieżności -->
+		<param name="writeLinkStatsInterval" value="10" />
+		<param name="averageLinkStatsOverIterations" value="5" />
+	</module>
+	<module name="qsim">
+		<!-- D3 (Łódź): przepustowość skalowana do frakcji próbki 1% -->
+		<param name="flowCapacityFactor" value="0.1" />
+		<param name="storageCapacityFactor" value="0.1" />
+		<!-- D18: stuckTime 30 s jak w scenariuszach VSP (matsim-berlin v6.3, matsim-kelheim v3.1, 25%). Domyślne 10 s przy
+		     removeStuckVehicles=false wpychało pojazdy na pełne krótkie linki (82 pojazdy na linku o pojemności 1,2; reports/etap2/g6_kolejki/).
+		     Test na tych samych trasach: suma opóźnień +3%, przepełnione linki 13 -> 6, 0 stuck. trafficDynamics zostaje queue (kinematicWaves: +56% opóźnień, decyzja w G5). -->
+		<param name="stuckTime" value="30.0" />
+		<!-- D20: PassingQ zamiast domyślnego FIFO: szybsze pojazdy wyprzedzają wolniejsze (Agarwal i in. 2015). Przy FIFO osobowe
+		     za ciężarowymi (80 km/h) jechały po A1 z medianą 80 km/h zamiast 110 (test 2 iteracji, reports/etap2/g5_kalibracja/r4/).
+		     Bez ciężkich wszystkie pojazdy mają tę samą prędkość maksymalną, więc kolejność jest jak w FIFO. -->
+		<param name="linkDynamics" value="PassingQ" />
+		<!-- D20/D6: pojazdy z pliku (osobowy pce 1; ciężki pce 2,5 i 80 km/h), każdy agent ma swój pojazd -->
+		<param name="vehiclesSource" value="fromVehiclesData" />
+		<!-- wyjazdy do 23:59 (GBR Rys. 46) + 8 h pracy + powrót; od D16 start z wjazdu bez doliczania dojazdu, 48 h to zapas.
+		     36:00 przerwało agenta z Krakowa (reports/etap1_mvp/r3_ocena/run_100pct_przerwany/r3_100pct_s4711_events.json, stuckAndAbort). -->
+		<param name="endTime" value="48:00:00" />
+		<param name="numberOfThreads" value="8" />
+	</module>
+	<module name="vehicles">
+		<param name="vehiclesFile" value="../lodz/plans_l8p_N1_10pct_vehicles.xml.gz" />
+	</module>
+	<module name="transit">
+		<param name="useTransit" value="true" />
+		<param name="transitScheduleFile" value="transitSchedule.xml.gz" />
+		<!-- pojemność pojazdów NIE skalowana do próbki (jak Berlin 6.3: jeden plik pojazdów dla każdej próbki), patrz reports/A0_spike/a0.md -->
+		<param name="vehiclesFile" value="transitVehicles.xml.gz" />
+		<param name="transitModes" value="pt" />
+		<!-- SwissRailRaptor jest domyślnym routerem w 2026.0 (TransitRouterModule) -->
+	</module>
+	<module name="routing">
+		<param name="networkModes" value="car" />
+		<!-- ZAŁOŻENIA (plan sekcja 3): współczynniki 1,25 pieszo i 1,35 rower z pomiaru Kutna; prędkości: pieszo 1,23 m/s (Berlin 6.3, SrV), rower 3,14 m/s (Berlin 6.3), pasażer 30 km/h w linii prostej x 1,3 -->
+		<parameterset type="teleportedModeParameters">
+			<param name="mode" value="walk" />
+			<param name="beelineDistanceFactor" value="1.25" />
+			<param name="teleportedModeSpeed" value="1.23" />
+		</parameterset>
+		<parameterset type="teleportedModeParameters">
+			<param name="mode" value="bike" />
+			<param name="beelineDistanceFactor" value="1.35" />
+			<param name="teleportedModeSpeed" value="3.14" />
+		</parameterset>
+		<parameterset type="teleportedModeParameters">
+			<param name="mode" value="ride" />
+			<param name="beelineDistanceFactor" value="1.3" />
+			<param name="teleportedModeSpeed" value="8.33" />
+		</parameterset>
+	</module>
+	<module name="transitRouter">
+		<param name="maxBeelineWalkConnectionDistance" value="300.0" />
+	</module>
+	<module name="subtourModeChoice">
+		<param name="modes" value="car,pt,bike,walk,ride" />
+		<param name="chainBasedModes" value="car,bike" />
+		<param name="considerCarAvailability" value="true" />
+		<param name="behavior" value="betweenAllAndFewerConstraints" />
+		<param name="probaForRandomSingleTripMode" value="0.5" />
+		<param name="coordDistance" value="100" />
+	</module>
+	<module name="scoring">
+		<!-- A0: punkt startowy z planu sekcja 3 (Berlin 6.3). marginalUtilityOfMoney = 6,88 / 55 zł/h (ZAŁOŻENIE: wartość czasu, Niebieska Księga 2023) -->
+		<parameterset type="scoringParameters">
+			<param name="marginalUtilityOfMoney" value="0.125" />
+			<param name="performing" value="6.88" />
+			<param name="lateArrival" value="0.0" />
+			<param name="earlyDeparture" value="0.0" />
+			<param name="waiting" value="0.0" />
+			<param name="waitingPt" value="0.0" />
+			<parameterset type="modeParams"><param name="mode" value="car" /><param name="constant" value="-0.53" /><param name="marginalUtilityOfTraveling_util_hr" value="0.0" /></parameterset>
+			<parameterset type="modeParams"><param name="mode" value="ride" /><param name="constant" value="-1.24" /><param name="marginalUtilityOfTraveling_util_hr" value="0.0" /></parameterset>
+			<parameterset type="modeParams"><param name="mode" value="pt" /><param name="constant" value="0.40" /><param name="marginalUtilityOfTraveling_util_hr" value="0.0" /></parameterset>
+			<parameterset type="modeParams"><param name="mode" value="bike" /><param name="constant" value="-1.35" /><param name="marginalUtilityOfTraveling_util_hr" value="0.0" /></parameterset>
+			<parameterset type="modeParams"><param name="mode" value="walk" /><param name="constant" value="0.0" /><param name="marginalUtilityOfTraveling_util_hr" value="0.0" /></parameterset>
+			<!-- dojście do przystanku (SwissRailRaptor, tryb non_network_walk) liczone jak pieszo -->
+			<parameterset type="modeParams"><param name="mode" value="non_network_walk" /><param name="constant" value="0.0" /><param name="marginalUtilityOfTraveling_util_hr" value="0.0" /></parameterset>
+		</parameterset>
+		<parameterset type="activityParams">
+			<param name="activityType" value="pt interaction" />
+			<param name="typicalDuration" value="00:02:00" />
+			<param name="scoringThisActivityAtAll" value="false" />
+		</parameterset>
+		<!-- ZAŁOŻENIE: domyślne MATSim, bez openingTime (są zmiany nocne). Score tylko diagnostyczny (DECISIONS: otwarte). -->
+		<parameterset type="activityParams">
+			<param name="activityType" value="home" />
+			<param name="typicalDuration" value="16:00:00" />
+		</parameterset>
+		<parameterset type="activityParams">
+			<param name="activityType" value="work" />
+			<param name="typicalDuration" value="08:00:00" />
+		</parameterset>
+		<!-- D32 (krok 4C): zakupy i usługi mieszkańców. Score tylko diagnostyczny, jak tło: bez użyteczności aktywności, typicalDuration wymagane przez config. -->
+		<parameterset type="activityParams">
+			<param name="activityType" value="shop" />
+			<param name="typicalDuration" value="00:57:00" />
+		</parameterset>
+		<parameterset type="activityParams">
+			<param name="activityType" value="service" />
+			<param name="typicalDuration" value="00:57:00" />
+		</parameterset>
+		<!-- D35 (chains = on): podwiezienie przed pracą. Bez użyteczności aktywności, jak shop/service. -->
+		<parameterset type="activityParams">
+			<param name="activityType" value="escort" />
+			<param name="typicalDuration" value="00:05:00" />
+		</parameterset>
+		<!-- D36 (errand_other = on): odwiedziny, rekreacja, zdrowie. Bez użyteczności aktywności, jak shop/service. -->
+		<parameterset type="activityParams">
+			<param name="activityType" value="visit" />
+			<param name="typicalDuration" value="01:28:00" />
+		</parameterset>
+		<parameterset type="activityParams">
+			<param name="activityType" value="leisure" />
+			<param name="typicalDuration" value="01:36:00" />
+		</parameterset>
+		<parameterset type="activityParams">
+			<param name="activityType" value="health" />
+			<param name="typicalDuration" value="00:57:00" />
+		</parameterset>
+		<!-- D19/K2-2: aktywności tła (początek i koniec jednej podróży). Bez użyteczności aktywności: tło wybiera tylko trasę.
+		     typicalDuration jest wymagane przez config, przy scoringThisActivityAtAll=false nie wpływa na score. -->
+		<parameterset type="activityParams">
+			<param name="activityType" value="tlo_start" />
+			<param name="typicalDuration" value="01:00:00" />
+			<param name="scoringThisActivityAtAll" value="false" />
+		</parameterset>
+		<parameterset type="activityParams">
+			<param name="activityType" value="tlo_end" />
+			<param name="typicalDuration" value="01:00:00" />
+			<param name="scoringThisActivityAtAll" value="false" />
+		</parameterset>
+	</module>
+	<module name="replanning">
+		<!-- Bez TimeAllocationMutator: godziny wyjazdu pochodzą ze źródła (D10) i nie mają dryfować. -->
+		<!-- A0: ZAŁOŻENIA wag (do kalibracji w A3/A4). Tło (tlo) i ciężkie zostają przy trasie. -->
+		<parameterset type="strategysettings">
+			<param name="strategyName" value="ChangeExpBeta" />
+			<param name="subpopulation" value="person" />
+			<param name="weight" value="0.7" />
+		</parameterset>
+		<parameterset type="strategysettings">
+			<param name="strategyName" value="SubtourModeChoice" />
+			<param name="subpopulation" value="person" />
+			<param name="weight" value="0.2" />
+		</parameterset>
+		<parameterset type="strategysettings">
+			<param name="strategyName" value="ReRoute" />
+			<param name="subpopulation" value="person" />
+			<param name="weight" value="0.1" />
+		</parameterset>
+		<!-- D19/K2-2: tło jak pracujący: wybór z pamięci planów i ReRoute, bez zmiany celu i godziny. -->
+		<parameterset type="strategysettings">
+			<param name="strategyName" value="ChangeExpBeta" />
+			<param name="subpopulation" value="tlo" />
+			<param name="weight" value="0.8" />
+		</parameterset>
+		<parameterset type="strategysettings">
+			<param name="strategyName" value="ReRoute" />
+			<param name="subpopulation" value="tlo" />
+			<param name="weight" value="0.2" />
+		</parameterset>
+		<!-- D20: ciężkie jak tło lekkie (pojazd z pliku vehicles: pce 2,5, 80 km/h; plik w module vehicles, D6).
+		     Inne plany: PLANS i VEH w output/r3_runs.sh (bez VEH run używa pojazdów bazy, więc plany bez ciężkich wymagają VEH). -->
+		<parameterset type="strategysettings">
+			<param name="strategyName" value="ChangeExpBeta" />
+			<param name="subpopulation" value="ciezkie" />
+			<param name="weight" value="0.8" />
+		</parameterset>
+		<parameterset type="strategysettings">
+			<param name="strategyName" value="ReRoute" />
+			<param name="subpopulation" value="ciezkie" />
+			<param name="weight" value="0.2" />
+		</parameterset>
+		<param name="fractionOfIterationsToDisableInnovation" value="0.8" />
+	</module>
+</config>
