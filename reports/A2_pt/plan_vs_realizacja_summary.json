@@ -1,0 +1,16 @@
+{
+ "linie_rozklad": 129,
+ "linie_z_nagraniem": 106,
+ "kursy_rozklad": 10235,
+ "kursy_nagrane": 7572,
+ "kursy_pokrycie50": 7050,
+ "linie_ratio": 101,
+ "ratio_all": 1.082305791075409,
+ "ratio_median_line": 1.0797814120410523,
+ "ratio_tram": 1.0788644051181442,
+ "ratio_bus": 1.084296440889781,
+ "linie_ponizej_50pct_kursow": 31,
+ "odcinki_ok": 178220,
+ "ratio_gt1_10": 28,
+ "ratio_lt1": 5
+}

@@ -1,0 +1,3 @@
+lines GTFS: 137  lines schedule: 137  departures GTFS: 10701  schedule: 10701
+lines with different counts: 0
+per feed: {'zdit_': (10235, 10235), 'rail_': (466, 466)}
