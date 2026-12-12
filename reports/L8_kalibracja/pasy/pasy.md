@@ -71,7 +71,7 @@ Ocena wzrokowa jednej osoby (agenta), bez pomiaru szerokości. InterSIT nie był
 - **Założenie „primary = GP, secondary = G, tertiary = Z” jest błędne** dla około połowy primary i secondary. `primary` w klasie G: Bartoszewskiego, Jana Pawła II, Aleksandrowska, Brzezińska, Inflancka i część Włókniarzy. `secondary` w klasie GP: Rokicińska, Rzgowska, Bandurskiego.
 - Kontrola: bez użycia nazwy przy wyborze jezdni nazwa ulicy zgadza się na 97,5% długości. Na 5% długości linków jedna klasa ma < 80% punktów (końce ulic, węzły).
 - Ograniczenia: poza 5 powiatami (bufor sieci) klasy z BDOT nie ma. 4,4 km secondary i 0,9 km Pabianickiej (`primary_link`) dostaje klasę „wewnętrzna”: do wyjaśnienia przed użyciem w sieci. BDOT nie ma liczby pasów (`LICZBAJEZDNIDROGI` puste), ma szerokość nawierzchni.
-- **Szerokość BDOT a pasy OSM:** mediana na pas 3,5 m na primary z trzema pasami i 3,5 m na secondary dwukierunkowych 1 + 1. Podejrzane są drogi dwukierunkowe z `lanes=1`, które model liczy jako 0,5 pasa na kierunek (400 poj./h): ok. 7,5 km secondary w klasie G poza Łodzią (Główna, Piotrkowska) ma w BDOT ok. 6 m, czyli dwa pasy. Na Bartoszewskiego linki 1-pasowe to jezdnie zbiorcze i łącznice (ortofoto), więc OSM jest dobre.
+- **Szerokość BDOT a pasy OSM:** mediana na pas 3,5 m na primary z trzema pasami i 3,5 m na secondary dwukierunkowych 1 + 1. **Błąd OSM:** drogi dwukierunkowe z `lanes=1` model liczy jako 0,5 pasa na kierunek (400 poj./h). Wszystkie drogi klasy G z tym tagiem (7,5 km secondary poza Łodzią: DW715 Główna, DW716 Piotrkowska) mają w BDOT 5,5–6,3 m, a na ortofoto linię środkową, czyli po pasie na kierunek (na 2 odcinkach DW715 linii nie widać przez cień drzew). Węższe tertiary (4–5 m, bez linii) zostają bez zmian. Na Bartoszewskiego linki 1-pasowe to jezdnie zbiorcze i łącznice (ortofoto), więc OSM jest dobre.
 
 ### Wartości graniczne
 
@@ -119,6 +119,10 @@ W obu odjęte buspasy (108 linków), plany i tło bez zmian, kontrola = N1+CV (2
 | A (liczba pasów) | 1 pas 1100, 2 pasy 812, 3 i więcej 778 | 855 × współczynniki wykorzystania pasów HCM 2000 (0,95 / 0,91); 1100 = ZAŁOŻENIE wsparte p95 pomiaru na połowie FIT |
 | B (wytyczne) | primary 1110, secondary 925, tertiary 740 | 1850 (GDDKiA 2019) × 0,6 / 0,5 / 0,4 (WR-D-23); ZAŁOŻENIE: klasy i przeniesienie współczynników na przepustowość |
 
-**Wariant B ma błędne klasy** (primary = GP itd., §4). Wersja na klasach BDOT10k zmieniłaby przepustowość na ok. połowie primary (1110 → 925) i ok. połowie secondary (925 → 740 lub 1110).
+**Wariant B ma błędne klasy** (primary = GP itd., §4). Dlatego powstał B2.
+
+| wariant | różnica wobec B |
+|---|---|
+| B2 (klasy BDOT10k) | te same wartości 1110 / 925 / 740 dla klas GP / G / Z z BDOT10k; inna klasa albo jej brak = jak w B (ZAŁOŻENIE). Zmiana na 2 709 linkach. Dodatkowo 85 linków z `lanes=1` i szerokością BDOT ≥ 5,5 m (2 × 2,75 m, ZAŁOŻENIE) dostaje 1 pas na kierunek (ok. 14 km dróg) |
 
 <!-- WYNIKI -->

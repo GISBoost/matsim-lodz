@@ -1,4 +1,4 @@
-# L8 (lanes): N1 network variants A (capacity per lane by number of lanes) and B (GDDKiA / WR-D-23 by road class), bus lanes removed. Manual only.
+# L8 (lanes): N1 network variants A (capacity per lane by number of lanes) B (GDDKiA / WR-D-23 by OSM class) and B2 (same by BDOT10k class), bus lanes removed. Manual only.
 # Networks come from release `l8-pasy-v1` (pipeline/net_lanes.py), plans and city polygon from `l8-inputs-v1`. Control: local runs N1+CV s4711 / s1.
 name: l8-pasy
 on:
@@ -6,6 +6,7 @@ on:
     inputs:
       iterations: { description: "MATSim iterations (2 = test)", default: "2" }
       seeds: { description: "JSON list of seeds", default: "[4711]" }
+      variants: { description: "JSON list: A, B (OSM class), B2 (BDOT10k class)", default: "[\"B2\"]" }
 env:
   PYTHONIOENCODING: utf-8
   GH_TOKEN: ${{ github.token }}
@@ -16,7 +17,7 @@ jobs:
     timeout-minutes: 240
     strategy:
       fail-fast: false
-      matrix: { variant: [A, B], seed: "${{ fromJSON(inputs.seeds) }}" }
+      matrix: { variant: "${{ fromJSON(inputs.variants) }}", seed: "${{ fromJSON(inputs.seeds) }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -26,7 +27,7 @@ jobs:
       - name: Inputs from releases
         run: |
           gh release download l8-inputs-v1 -D in -p 'network_l8_n1*' -p 'plans_l8_N1*' -p gmina.geojson
-          gh release download l8-pasy-v1 -D in -p 'network_l8_pasy${{ matrix.variant }}*'
+          gh release download l8-pasy-v1 -D in -p 'network_l8_pasy${{ matrix.variant }}.xml.gz'
           mkdir -p output scenarios/lodz/area && mv in/gmina.geojson scenarios/lodz/area/ && mv in/*.gz scenarios/lodz/
           cp scenarios/lodz/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz   # link geometry for the validation scripts (same link ids)
       - name: Build jar and Python env
