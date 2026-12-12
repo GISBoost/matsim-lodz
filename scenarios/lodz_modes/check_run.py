@@ -10,14 +10,17 @@ res = {}
 # events
 ev = next(p for p in (f"{d}/output_events.xml.zst", f"{d}/output_events.xml.gz") if os.path.exists(p))
 op = (lambda p: zstandard.ZstdDecompressor().stream_reader(open(p, "rb"))) if ev.endswith("zst") else (lambda p: gzip.open(p, "rb"))
-types = collections.Counter(); board = 0; lines = collections.Counter()
+types = collections.Counter(); board = 0; stuck = []
 with op(ev) as f:
     for _, el in etree.iterparse(f, tag="event"):
         t = el.get("type"); types[t] += 1
         if t == "PersonEntersPtVehicle":  # custom event type of MATSim 2026 for passengers boarding transit vehicles
             board += 1
+        if t == "stuckAndAbort":
+            stuck.append((el.get("person"), float(el.get("time")), el.get("legMode"), el.get("link")))
         el.clear()
 res["boardings"] = board
+res["stuck_persons"] = stuck[:50]
 res["stuckAndAbort"] = types.get("stuckAndAbort", 0)
 # plans
 modes = collections.Counter(); nv = collections.defaultdict(collections.Counter)

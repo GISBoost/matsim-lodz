@@ -1,0 +1,28 @@
+{
+ "boardings": 33007,
+ "stuckAndAbort": 1,
+ "leg_modes_person_subpop": {
+  "walk": 136792,
+  "car": 34097,
+  "ride": 68215,
+  "pt": 33007,
+  "bike": 5893
+ },
+ "never_agents": {
+  "b": {
+   "persons": 1399,
+   "car_legs": 0,
+   "persons_with_car": 0
+  },
+  "a": {
+   "persons": 1399,
+   "car_legs": 1153,
+   "persons_with_car": 579
+  },
+  "x": {
+   "persons": 42000,
+   "car_legs": 0,
+   "persons_with_car": 0
+  }
+ }
+}
