@@ -11,6 +11,7 @@ Wyjścia: <prefiks>.csv, <prefiks>_tab3.csv, <prefiks>.png, <prefiks>.json.
 """
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -126,6 +127,10 @@ for nr, q in c.groupby("nr", sort=False):
         mapa2018_dist=round(float(math.hypot(a.x - x, a.y - y))) if a is not None else np.nan,
     ))
 A = pd.DataFrame(rows)
+# GPR: numer drogi ze źródła (kolumna droga i nawiasy DK/DW w nazwie odcinka) vs OSM ref linków; SMH bez numeru
+digits = lambda t: {re.sub(r"\D", "", x) for x in re.findall(r"[A-Za-z]*\d+", str(t))} - {""}
+A["ref_zgodny"] = [None if r.zrodlo == "SMH" else bool(digits(r.zrodlo_opis.split()[0] + " " + " ".join(re.findall(r"\((?:DK|DW)\s*\d+[a-z]?\)", r.zrodlo_opis))) & digits(r.osm_ref))
+                   for r in A.itertuples()]
 A["ratio_l"] = A.mod_l / A.obs_l
 A["ratio_l_stare"] = A.mod_l_stare / A.obs_l_stare
 A.to_csv(OUT + ".csv", index=False, lineterminator="\n")
@@ -194,7 +199,7 @@ ax2.set_ylabel("%RMSE względem tab. 3 [%]")
 ax.set_title(f"Co oznacza SDR ulicy w tab. 3? ({len(ok)} ulic z >= 3 przekrojami Mapy 2018, bez modelu)", fontsize=10)
 h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels(); ax.legend(h1 + h2, l1 + l2, fontsize=8, loc="lower right")
 fig.text(0.01, 0.005, "Jak czytać: lewy panel = położenie 124 liczników (kwadrat GPR, trójkąt SMH); pomarańczowe = przypięcie zmienione przez audyt (reguły w audyt_licznikow.md), niebieskie = bez zmiany, "
-         "podpisane też podejrzane punkty z rundy 3. Prawy panel: dla każdej ulicy z tab. 3 bierzemy wartości Mapy 2018 na jej przekrojach i liczymy percentyl; "
+         "podpisane też podejrzane punkty z rundy 3 (10056 leży poza kadrem, na północnej granicy sieci). Prawy panel: dla każdej ulicy z tab. 3 bierzemy wartości Mapy 2018 na jej przekrojach i liczymy percentyl; "
          "zielona = suma tych wartości / suma tab. 3 (1,0 = zgodność), pomarańczowa = %RMSE (niżej = lepiej). Mediana (50) zaniża tab. 3 o ok. 30%. "
          "Źródła: SMH 2022 Łódź (LEMITOR), GPR 2025 GDDKiA, Mapa akustyczna 2018. Skrypt: reports/L8_kalibracja/audyt_licznikow.py", fontsize=7.5, wrap=True)
 fig.tight_layout(rect=(0, 0.06, 1, 1))

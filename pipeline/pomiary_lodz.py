@@ -179,6 +179,7 @@ for kl, grp in cnt.groupby(cnt.klasa.where(cnt.klasa == "SMH", "GPR")):
     val = set(rng.choice(nrs, size=round(len(nrs) * C["validation_share"]), replace=False))
     fit.update({n: n not in val for n in nrs})
 cnt["fit"] = cnt.nr.map(fit)
+assert not cnt.duplicated(["nr", "link"]).any(), "duplikaty (nr, link) w licznikach (audyt L8 r.4: 91858)"
 cnt.to_csv(VAL / "liczniki_linki.csv", index=False, lineterminator="\n")
 
 # --- 3. nazwy dróg z OSM (po origid) -> tab. 3 -------------------------------------------------------------------
