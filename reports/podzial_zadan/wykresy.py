@@ -71,12 +71,12 @@ fig, (a, b) = plt.subplots(2, 1, figsize=(14, 10.6), gridspec_kw={"height_ratios
 lab = lambda n: (lambda kk, v: f"{kk.replace(' i powrót', chr(10) + 'i powrót').replace('powrót do', 'powrót' + chr(10) + 'do') if n else kk}\n{v:.0f} tys.")
 stack(a, 0, [(d, v * k) for d, v in dest], Dc, lab(1), 60)
 x = 0
-for i, (d, v) in enumerate([(d, v * k) for d, v in dest]):  # labels of narrow segments go under the bar, staggered
-    if v < 60:
-        y = 0.40 + 0.13 * (i % 2)
-        a.plot([x + v / 2] * 2, [0.31, y - 0.04], color="#999", lw=0.8)
-        a.text(x + v / 2, y, f"{d} {v:.0f}", ha="center", va="center", fontsize=9.5)
+small = []
+for d, v in dest:  # narrow segments: number inside, names in one line below
+    if v * k < 60:
+        a.text((x + v / 2) * k, 0, f"{v * k:.0f}", ha="center", va="center", fontsize=10.5, color="white"); small.append(d)
     x += v
+a.text(T, 0.44, "wąskie pola od lewej: " + ", ".join(small), ha="right", va="center", fontsize=10.5)
 stack(a, 1, [(m, v / 100 * T) for m, v in gus], C, lab(0), 34)
 stack(a, 2, model, Mc, lab(1), 30)
 a.plot([drv, drv], [0.69, 2.4], color="white", ls=":", lw=1.5)
@@ -85,7 +85,7 @@ a.set_yticks([0, 1, 2], ["PO CO?\n(cel podróży, GUS)", "CZYM?\n(środek, GUS)"
 a.set_title(f"Mieszkańcy Łodzi: 637 tys. osób od 6 lat × 1,84 podróży = ok. {T / 1e3:.2f} mln podróży na dobę".replace('1.', '1,'), fontsize=15, loc="left", pad=12)
 veh = [("mieszkańcy Łodzi", have), ("przyjeżdżający do pracy", 71.26), ("tło lekkie", 445.36), ("ciężarowe", 65.35)]
 Vc = {"mieszkańcy Łodzi": "#e4572e", "przyjeżdżający do pracy": "#9b59b6", "tło lekkie": "#5d6d7e", "ciężarowe": "#b9770e"}
-s = stack(b, 0, veh, Vc, lambda kk, v: f"{kk.replace('przyjeżdżający do pracy', 'przyjeżdż.' + chr(10) + 'do pracy')}\n{v:.0f} tys.", 60)
+s = stack(b, 0, veh, Vc, lambda kk, v: f"{kk.replace('ciężarowe', 'ciężkie').replace('przyjeżdżający do pracy', 'dojazdy' + chr(10) + 'spoza Łodzi')}\n{v:.0f} tys.", 60)
 b.set_yticks([0], ["POJAZDY\nW MODELU"]); b.set_xlim(0, T); b.set_xlabel("tys. przejazdów pojazdów na dobę (cały obszar modelu)")
 b.set_title(f"Osobny rachunek: wszystkie przejazdy pojazdów w modelu = {s / 1e3:.2f} mln".replace('1.', '1,'), fontsize=14, loc="left", pad=10)
 for x in (a, b):
