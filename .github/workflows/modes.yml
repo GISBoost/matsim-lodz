@@ -15,6 +15,12 @@ on:
       plans:
         description: "plans asset of release modes-inputs-v1"
         default: "plans_test_10pct.xml.gz"
+      config:
+        description: "config in scenarios/lodz_modes (A3: config_10pct.xml)"
+        default: "config_test.xml"
+      vehicles:
+        description: "vehicles asset: plans_l8p_N1_10pct_vehicles.xml.gz from l8-inputs-v2 (default) or an asset of modes-inputs-v1"
+        default: "plans_l8p_N1_10pct_vehicles.xml.gz"
       threads:
         description: "MATSim threads; runner has 4 vCPU"
         default: "4"
@@ -36,13 +42,14 @@ jobs:
       - name: Inputs from releases
         run: |
           test "$IT" -le 50
-          gh release download l8-inputs-v2 -D in -p network_l8_n1.xml.gz -p plans_l8p_N1_10pct_vehicles.xml.gz
-          gh release download modes-inputs-v1 -D in -p "${{ inputs.plans }}"
+          gh release download l8-inputs-v2 -D in -p network_l8_n1.xml.gz
+          gh release download modes-inputs-v1 -D in -p "${{ inputs.plans }}" -p "${{ inputs.vehicles }}" || gh release download l8-inputs-v2 -D in -p "${{ inputs.vehicles }}"
+          ls in
           mkdir -p data/raw/gtfs
           curl -sfL -o data/raw/gtfs/lodz_static_gtfs_2026-12-08.zip https://github.com/GISBoost/easy-GTFS-RT/releases/download/lodz-realized-2026-12/lodz_static_gtfs_2026-12-08.zip
           sha256sum data/raw/gtfs/*.zip   # expected c3a2598770c9a41625a8c88aed992e8680e93215630dd13e2347d6088d782014 (data/manifest.csv)
           cp in/network_l8_n1.xml.gz scenarios/lodz/network.xml.gz
-          mv in/plans_l8p_N1_10pct_vehicles.xml.gz scenarios/lodz/
+          mv in/${{ inputs.vehicles }} scenarios/lodz/
           mv in/${{ inputs.plans }} scenarios/lodz_modes/
       - name: Build jar, Python env and PT on N1
         run: |
@@ -53,15 +60,17 @@ jobs:
       - name: Run
         run: |
           O=output/modes_10pct
-          /usr/bin/time -v -o pakiet/czas_pamiec.txt java -Xmx13g -jar $JAR run --config scenarios/lodz_modes/config_test.xml --output $O --iterations $IT \
+          /usr/bin/time -v -o pakiet/czas_pamiec.txt java -Xmx13g -jar $JAR run --config scenarios/lodz_modes/${{ inputs.config }} --output $O --iterations $IT \
             --config:global.numberOfThreads=${{ inputs.threads }} --config:qsim.numberOfThreads=${{ inputs.threads }} \
-            --config:controller.writeEventsInterval=$IT --config:plans.inputPlansFile=${{ inputs.plans }} > $O.log 2>&1 || (tail -50 $O.log; exit 1)
+            --config:controller.writeEventsInterval=$IT --config:plans.inputPlansFile=${{ inputs.plans }} --config:vehicles.vehiclesFile=../lodz/${{ inputs.vehicles }} > $O.log 2>&1 || (tail -50 $O.log; exit 1)
           test -s $O/output_events.xml.zst
       - name: Checks and package
         if: always()
         run: |
           O=output/modes_10pct
           uv run python -I scenarios/lodz_modes/check_run.py $O pakiet/check_run.json || true
+          uv run python -I scenarios/lodz_modes/analyze_a3.py $O scenarios/lodz_modes/transitVehicles.xml.gz 0.1 pakiet/analyze_a3.json > /dev/null || true
+          cp $O/output_trips.csv.zst pakiet/ || true
           cp $O.log $O/logfile.log $O/stopwatch.csv $O/scorestats.csv $O/modestats.csv $O/output_config.xml pakiet/ || true
           grep -c "stuckAndAbort" $O.log || true
       - uses: actions/upload-artifact@v4
