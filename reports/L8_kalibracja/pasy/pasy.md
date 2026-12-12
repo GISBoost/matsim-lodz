@@ -125,4 +125,30 @@ W obu odjęte buspasy (108 linków), plany i tło bez zmian, kontrola = N1+CV (2
 |---|---|
 | B2 (klasy BDOT10k) | te same wartości 1110 / 925 / 740 dla klas GP / G / Z z BDOT10k; inna klasa albo jej brak = jak w B (ZAŁOŻENIE). Zmiana na 2 709 linkach. Dodatkowo 85 linków z `lanes=1` i szerokością BDOT ≥ 5,5 m (2 × 2,75 m, ZAŁOŻENIE) dostaje 1 pas na kierunek (ok. 14 km dróg) |
 
-<!-- WYNIKI -->
+## 7. Wyniki wariantów (10% × 50 it., seedy 4711 i 1, 0 stuck)
+
+Runy GHA 48957661727 (A, B) i 48960936414 (B2). W tabeli wartości dla obu seedów: s4711 / s1. Pełne tabele: [wyniki_walidacja.md](wyniki_walidacja.md) i `wyniki.csv` (`wyniki.py`).
+
+| miara | N1 (baza) | A (liczba pasów) | B (klasa OSM) | B2 (klasa BDOT) |
+|---|---|---|---|---|
+| mapa 2018, połowa TEST, %RMSE | 36,9 / 38,0 | **36,8 / 36,5** | 39,9 / 40,2 | 39,7 / 40,1 |
+| mapa 2018, całość v2, %RMSE | 41,8 / 42,0 | **40,7 / 40,3** | 45,4 / 45,6 | 44,1 / 45,0 |
+| GPR, walidacja, lekkie (n = 31), %RMSE | 30,2 / 29,9 | 30,3 / 30,2 | 29,8 / 29,7 | 29,6 / 29,6 |
+| SMH, walidacja, lekkie (n = 10), %RMSE | 54,0 / 55,2 | **48,5 / 48,9** | 60,1 / 60,3 | 62,8 / 62,9 |
+| liczniki dopasowania (n = 83), %RMSE | **22,5 / 23,5** | 25,0 / 24,4 | 28,7 / 29,4 | 26,7 / 26,3 |
+| screenlines, średni błąd bezwzględny, % | 5,9 / 7,0 | **4,6 / 5,1** | 12,9 / 13,1 | 9,4 / 9,4 |
+| kordon centrum, model − pomiar, % | **−2,9 / −1,9** | −7,5 / −7,0 | 4,0 / 4,0 | 1,2 / −0,6 |
+| 1 pas na kierunek (TEST), model / pomiar | 0,71 / 0,70 | **0,78 / 0,78** | 0,68 / 0,67 | 0,67 / 0,67 |
+| 3 pasy (TEST), model / pomiar | **1,00 / 1,01** | 0,91 / 0,92 | 1,05 / 1,05 | 1,03 / 1,03 |
+| 4 ulice zawyżone, model / pomiar | 1,62 / 1,62 | **1,49 / 1,48** | 1,78 / 1,77 | 1,74 / 1,77 |
+
+![wyniki](wyniki.png)
+
+**Jak czytać wykres.** Słupek = średnia z 2 seedów, białe kropki = poszczególne seedy. Po lewej iloraz sum model / pomiar (1,0 = zgodność), po prawej %RMSE (mniej = lepiej). TEST = połowa przekrojów 2018 nieużyta do doboru wartości. Źródło: Mapa akustyczna 2018.
+
+- **B i B2 odpadają.** Prawdziwe klasy z BDOT poprawiają B (screenlines 13,0 → 9,4%, liczniki dopasowania 29,1 → 26,5%), ale oba warianty są gorsze od N1. Współczynniki 0,6 / 0,5 / 0,4 z WR-D-23 dotyczą granic planistycznych; użyte jako przepustowość dają za dużo na ulicach GP i G z 2–3 pasami i za mało na jednopasowych Z.
+- **A jest lepszy od N1 na mapie 2018, SMH i screenlines**, ponad rozrzut 2 seedów, ale na połowie TEST tylko o ok. 1 pp. GPR bez zmian.
+- **Koszt A:** kordon centrum −7% zamiast −2,4%, gorsze liczniki dopasowania, suma ruchu na przekrojach 0,92–0,93 zamiast 0,95–0,96. Tło było estymowane na sieci N1, więc porównanie nie jest w pełni równe: A wymaga ponownej estymacji tła.
+- **Żaden wariant nie usuwa** niedoboru na ulicach jednopasowych (0,78) ani nadmiaru na czterech ulicach (1,48). Przepustowość to tylko część przyczyny.
+
+**Rekomendacja:** B i B2 odrzucić. A z poprawką `lanes=1` (jak w B2) i tłem estymowanym na tej sieci porównać z N1; bazę zmienić dopiero, gdy przewaga się utrzyma. Do decyzji użytkownika; do tego czasu baza = N1 (D14).

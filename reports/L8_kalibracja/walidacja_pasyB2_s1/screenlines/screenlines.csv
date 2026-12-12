@@ -1,0 +1,5 @@
+run,line,src,n,obs_sum,model_sum,ratio,err_pct,pct_rmse_sections,n_fit
+walidacja_pasyB2_s1,kordon_miasta,2018,35,516228,547050,1.06,6.0,58.6,0
+walidacja_pasyB2_s1,kordon_centrum,2018,39,1230024,1222390,0.994,-0.6,23.6,0
+walidacja_pasyB2_s1,przekroj_NS,2018,35,791796,876410,1.107,10.7,48.6,0
+walidacja_pasyB2_s1,przekroj_EW,2018,41,993772,1194260,1.202,20.2,47.6,0

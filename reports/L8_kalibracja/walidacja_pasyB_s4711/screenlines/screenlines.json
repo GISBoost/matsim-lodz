@@ -1,0 +1,46 @@
+{
+ "lines": "ZAŁOŻENIE: see module docstring",
+ "runs": {
+  "walidacja_pasyB_s4711": {
+   "lines": {
+    "kordon_miasta|2018": {
+     "n": 35,
+     "obs_sum": 516228,
+     "model_sum": 561700,
+     "ratio": 1.088,
+     "err_pct": 8.8,
+     "pct_rmse_sections": 60.6,
+     "n_fit": 0
+    },
+    "kordon_centrum|2018": {
+     "n": 39,
+     "obs_sum": 1230024,
+     "model_sum": 1279790,
+     "ratio": 1.04,
+     "err_pct": 4.0,
+     "pct_rmse_sections": 22.2,
+     "n_fit": 0
+    },
+    "przekroj_NS|2018": {
+     "n": 35,
+     "obs_sum": 791796,
+     "model_sum": 906750,
+     "ratio": 1.145,
+     "err_pct": 14.5,
+     "pct_rmse_sections": 49.4,
+     "n_fit": 0
+    },
+    "przekroj_EW|2018": {
+     "n": 41,
+     "obs_sum": 993772,
+     "model_sum": 1234230,
+     "ratio": 1.242,
+     "err_pct": 24.2,
+     "pct_rmse_sections": 47.3,
+     "n_fit": 0
+    }
+   },
+   "mean_abs_err_pct": 12.9
+  }
+ }
+}

@@ -1,0 +1,5 @@
+run,line,src,n,obs_sum,model_sum,ratio,err_pct,pct_rmse_sections,n_fit
+walidacja_pasyA_s1,kordon_miasta,2018,35,516228,527510,1.022,2.2,48.8,0
+walidacja_pasyA_s1,kordon_centrum,2018,39,1230024,1143750,0.93,-7.0,26.2,0
+walidacja_pasyA_s1,przekroj_NS,2018,35,791796,829970,1.048,4.8,34.3,0
+walidacja_pasyA_s1,przekroj_EW,2018,41,993772,1057050,1.064,6.4,31.3,0
