@@ -6,9 +6,10 @@ Baza: N1 + tło z CV, 10%, średnia 2 seedów, mapa 2018 (przypięcie v2).
 ## Wnioski
 
 1. **Liczba pasów jest dobra.** Model czyta ją z OSM poprawnie, a OSM zgadza się z ortofotomapą w obejrzanych miejscach.
-2. **Błąd zależy od liczby pasów, nie od klasy drogi.** Ulice z jednym pasem na kierunek mają 0,71–0,72 pomiaru, z dwoma 0,93–0,95, z trzema 1,00–1,08 (dwie niezależne połowy przekrojów). SPSA stroił klasy, więc tego nie wychwycił.
+2. **Błąd zależy bardziej od liczby pasów niż od klasy drogi** (także po użyciu klas urzędowych z BDOT10k, §4). Ulice z jednym pasem na kierunek mają 0,71–0,72 pomiaru, z dwoma 0,93–0,95, z trzema 1,00–1,08 (dwie niezależne połowy przekrojów). SPSA stroił klasy, więc tego nie wychwycił.
 3. **Geometria:** linki są cięciwami. Nie zmienia to długości ani czasu jazdy, ale utrudnia przypinanie pomiarów.
-4. **Buspasy są liczone jako zwykłe pasy** (ok. 7,5 km primary: Kopcińskiego, Inflancka, Palki, Aleksandrowska).
+4. **Klasy OSM nie odpowiadają polskim klasom dróg.** W Łodzi tylko 46% długości `primary` to GP, 51% to G. Klasę bierzemy z BDOT10k (§4), a wariant B (§6) był policzony na błędnym założeniu.
+5. **Buspasy są liczone jako zwykłe pasy** (ok. 7,5 km primary: Kopcińskiego, Inflancka, Palki, Aleksandrowska).
 
 ![iloraz](pasy_iloraz.png)
 
@@ -53,23 +54,48 @@ Ocena wzrokowa jednej osoby (agenta), bez pomiaru szerokości. InterSIT nie był
 
 ## 4. Polskie wytyczne
 
-**WR-D-23 (wersja 02, obowiązuje od 2026-07-13), tab. 5.2.1**, obszar aglomeracji, drogi ze skrzyżowaniami: górna granica natężenia dobowego przy zalecanych warunkach ruchu. Klasy przypisane jako ZAŁOŻENIE: primary = GP, secondary = G, tertiary = Z.
+### Klasa drogi: BDOT10k zamiast klasy OSM (`bdot_klasy.py`)
 
-| klasa i przekrój | Qmax [tys./dobę] | pomiar 2018, średnia | model, średnia | przekroje z pomiarem > Qmax | z modelem > Qmax |
-|---|---|---|---|---|---|
-| A 2/2 (węzły) | 66 | 41,3 | 46,5 | 0% | 0% |
-| GP 1/2 | 15 | 18,4 | 12,3 | 91% | 15% |
-| GP 2/2 | 39 | 26,3 | 27,1 | 9% | 11% |
-| GP 2/3 | 58 | 34,5 | 39,4 | 14% | 0% |
-| G 1/2 | 11 | 16,9 | 11,6 | 82% | 54% |
-| G 2/2 | 31 | 21,7 | 21,4 | 5% | 9% |
-| G 2/3 | 45 | 33,8 | 31,2 | 29% | 19% |
-| Z 1/2 | 7 | 9,6 | 6,9 | 60% | 47% |
-| Z 2/2 | 21 | 15,0 | 11,9 | 18% | 4% |
+Źródło: `OT_SKJZ_L`, pole `KLASADROGI` (5 powiatów ŁOM, paczki z 2025–2026). Dopasowanie do linków: punkt co 20 m na geometrii OSM, najbliższa jezdnia BDOT do 15 m i 30°, pierwszeństwo ma zgodna nazwa ulicy.
+
+![klasy](bdot_klasy.png)
+
+**Jak czytać wykres.** Po lewej jeden pasek = jedna klasa OSM, kolory = klasa urzędowa z BDOT10k (udział w długości linków w Łodzi, kierunki liczone osobno). Po prawej słupek = suma natężeń modelu / suma pomiarów 2018 na przekrojach danej klasy urzędowej i liczby pasów (1,0 = zgodność), n = liczba przekrojów. Skrypt `wykres_bdot.py`.
+
+| OSM w Łodzi | km | GP | G | Z | L | inne |
+|---|---|---|---|---|---|---|
+| primary | 128 | **46%** | **51%** | 2% | 0% | 0% |
+| secondary | 185 | 12% | **45%** | **40%** | 0% | 2% |
+| tertiary | 628 | 2% | 1% | **74%** | 19% | 5% |
+
+- **Założenie „primary = GP, secondary = G, tertiary = Z” jest błędne** dla około połowy primary i secondary. `primary` w klasie G: Bartoszewskiego, Jana Pawła II, Aleksandrowska, Brzezińska, Inflancka i część Włókniarzy. `secondary` w klasie GP: Rokicińska, Rzgowska, Bandurskiego.
+- Kontrola: bez użycia nazwy przy wyborze jezdni nazwa ulicy zgadza się na 97,5% długości. Na 5% długości linków jedna klasa ma < 80% punktów (końce ulic, węzły).
+- Ograniczenia: poza 5 powiatami (bufor sieci) klasy z BDOT nie ma. 4,4 km secondary i 0,9 km Pabianickiej (`primary_link`) dostaje klasę „wewnętrzna”: do wyjaśnienia przed użyciem w sieci. BDOT nie ma liczby pasów (`LICZBAJEZDNIDROGI` puste), ma szerokość nawierzchni.
+- **Szerokość BDOT a pasy OSM:** mediana na pas 3,5 m na primary z trzema pasami i 3,5 m na secondary dwukierunkowych 1 + 1. Podejrzane są drogi dwukierunkowe z `lanes=1`, które model liczy jako 0,5 pasa na kierunek (400 poj./h): ok. 7,5 km secondary w klasie G poza Łodzią (Główna, Piotrkowska) ma w BDOT ok. 6 m, czyli dwa pasy. Na Bartoszewskiego linki 1-pasowe to jezdnie zbiorcze i łącznice (ortofoto), więc OSM jest dobre.
+
+### Wartości graniczne
+
+**WR-D-23 (wersja 02, obowiązuje od 2026-07-13), tab. 5.2.1**, obszar aglomeracji, drogi ze skrzyżowaniami (A: węzły), górna granica natężenia dobowego przy zalecanych warunkach ruchu, klasa z BDOT10k:
+
+| klasa i przekrój | n | Qmax [tys./dobę] | pomiar 2018, średnia | model, średnia | model / pomiar | pomiar > Qmax | model > Qmax |
+|---|---|---|---|---|---|---|---|
+| A 2/2 | 42 | 66 | 41,3 | 46,5 | 1,13 | 0% | 0% |
+| A 2/3 | 9 | 104 | 47,4 | 54,6 | 1,15 | 0% | 0% |
+| G 1/2 | 68 | 11 | 18,4 | 12,8 | 0,70 | 91% | 76% |
+| G 2/2 | 171 | 31 | 24,3 | 25,2 | 1,04 | 9% | 15% |
+| G 2/3 | 254 | 45 | 35,4 | 36,3 | 1,03 | 28% | 34% |
+| G 2/4 | 51 | 62 | 47,8 | 42,9 | 0,90 | 0% | 0% |
+| GP 1/2 | 12 | 15 | 21,3 | 10,9 | 0,51 | 100% | 0% |
+| GP 2/2 | 118 | 39 | 21,7 | 22,9 | 1,06 | 1% | 8% |
+| GP 2/3 | 231 | 58 | 34,6 | 38,2 | 1,10 | 3% | 0% |
+| GP 2/4 | 43 | 78 | 28,4 | 35,7 | 1,26 | 0% | 0% |
+| Z 1/2 | 691 | 7 | 10,9 | 7,7 | 0,70 | 68% | 54% |
+| Z 2/2 | 298 | 21 | 17,2 | 14,0 | 0,81 | 29% | 10% |
+| Z 2/3 | 75 | 32 | 21,1 | 19,1 | 0,91 | 13% | 9% |
 
 - To granice planistyczne, a nie fizyczna przepustowość (WR-D-23 rozdz. 5.2 ust. 2), więc ulica może je przekraczać.
 - Ulice 1/2 w Łodzi przenoszą według mapy 2018 więcej, niż zaleca wytyczna. Model trzyma je blisko granicy.
-- **Pabianicka, Bartoszewskiego, Śmigłego-Rydza i Sikorskiego** mają w modelu 1,5–2,6× pomiaru, a mimo to mieszczą się w Qmax dla 2/3 (58 tys.). Liczba pasów ani przepustowość tego nie ograniczą; przyczyną jest wybór trasy albo popyt.
+- **Pabianicka, Bartoszewskiego, Śmigłego-Rydza i Sikorskiego** mają w modelu 1,5–2,6× pomiaru, a mimo to mieszczą się w Qmax dla 2/3 (58 tys. dla GP: Pabianicka, Śmigłego-Rydza; 45 tys. dla G: Bartoszewskiego, Sikorskiego; Pabianicka i Bartoszewskiego blisko granicy). Liczba pasów ani przepustowość tego nie ograniczą; przyczyną jest wybór trasy albo popyt.
 
 **GDDKiA 2019, tom II (projekt instrukcji), tab. 5.4:** przepustowość bazowa bez skrzyżowań, w pojazdach umownych na godzinę na pas: autostrady 2050–2250 (90–130 km/h), drogi S 2000–2150 (90–120), dwujezdniowe GP i G 1850–2000 (80–110). Model: motorway i trunk 2000, primary poza miastem 1500.
 **GDDKiA 2025, zarządzenie nr 18 (jednojezdniowe zamiejskie):** 1380 poj./h na pas w bardzo dobrych warunkach. Model: 1500.
@@ -92,5 +118,7 @@ W obu odjęte buspasy (108 linków), plany i tło bez zmian, kontrola = N1+CV (2
 |---|---|---|
 | A (liczba pasów) | 1 pas 1100, 2 pasy 812, 3 i więcej 778 | 855 × współczynniki wykorzystania pasów HCM 2000 (0,95 / 0,91); 1100 = ZAŁOŻENIE wsparte p95 pomiaru na połowie FIT |
 | B (wytyczne) | primary 1110, secondary 925, tertiary 740 | 1850 (GDDKiA 2019) × 0,6 / 0,5 / 0,4 (WR-D-23); ZAŁOŻENIE: klasy i przeniesienie współczynników na przepustowość |
+
+**Wariant B ma błędne klasy** (primary = GP itd., §4). Wersja na klasach BDOT10k zmieniłaby przepustowość na ok. połowie primary (1110 → 925) i ok. połowie secondary (925 → 740 lub 1110).
 
 <!-- WYNIKI -->

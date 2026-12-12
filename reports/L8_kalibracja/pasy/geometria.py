@@ -1,35 +1,17 @@
 """L8 (pasy): przebieg jezdni z OSM zamiast cięciw MATSim. 1) odsunięcie cięciwy od osi jezdni, 2) mapa 2018 dopasowana do prawdziwej geometrii
-(reguła jak wersja 2 w pomiary_lodz.py + każda linia 2018 ma własną jezdnię), 3) natężenia vs Qgr z WR-D-23 tab. 5.2.1 (obszar aglomeracji, skrzyżowania).
+(reguła jak wersja 2 w pomiary_lodz.py + każda linia 2018 ma własną jezdnię), 3) natężenia vs Qgr z WR-D-23 tab. 5.2.1 (obszar aglomeracji, skrzyżowania); klasy dróg z bdot_klasy.csv (uruchom wcześniej bdot_klasy.py).
 Użycie: uv run python -W ignore reports/L8_kalibracja/pasy/geometria.py"""
 import json, math
 from pathlib import Path
-import numpy as np, osmium, pandas as pd
+import numpy as np, pandas as pd
+import osmgeom
 from pyproj import Transformer
 from shapely import STRtree
 from shapely.geometry import LineString, Point
 
 D = Path("reports/L8_kalibracja/pasy"); VAL = Path("scenarios/lodz/validation"); HALF, PAR, MATCH = 60, 30, 15.0
-L = pd.read_csv(D / "linki.csv", low_memory=False, dtype={"way": str}); L = L[L.kl.isin(["motorway", "trunk", "primary", "secondary", "tertiary"]) | (L.typ == "unclassified")].reset_index(drop=True)
-import gzip
-from lxml import etree
-ft = {e.get("id"): (e.get("from"), e.get("to")) for _, e in etree.iterparse(gzip.open("scenarios/lodz/network_l8_n1.xml.gz"), tag="link")}
-want = set(L.way.dropna()); W = {}
-class H(osmium.SimpleHandler):
-    def way(self, w):
-        if str(w.id) in want: W[str(w.id)] = [(str(n.ref), n.lon, n.lat) for n in w.nodes]
-H().apply_file("data/raw/osm/lodzkie-261015.osm.pbf", locations=True)
-tr = Transformer.from_crs(4326, 2180, always_xy=True); bad = 0
-def geom(r):
-    global bad
-    ch = LineString([(r.x0, r.y0), (r.x1, r.y1)]); a, b = ft[r.link]; w = W.get(r.way)
-    if not w: bad += 1; return ch
-    ids = [n[0] for n in w]; c = [(i, j) for i in range(len(ids)) if ids[i] == a for j in range(len(ids)) if ids[j] == b and i != j]
-    if not c: bad += 1; return ch
-    i, j = min(c, key=lambda q: abs(q[0] - q[1])); s = w[i:j + 1] if i < j else w[j:i + 1][::-1]
-    return LineString(tr.transform(p[1], p[2]) for p in s)
-L["g"] = [geom(r) for r in L.itertuples()]; L["ch"] = [LineString([(r.x0, r.y0), (r.x1, r.y1)]) for r in L.itertuples()]
+L = osmgeom.load()
 L["off"] = [g.hausdorff_distance(c) for g, c in zip(L.g, L.ch)]
-print("linki bez geometrii OSM:", bad, "z", len(L))
 for k in ("motorway", "trunk", "primary", "secondary", "tertiary"):
     q = L[L.kl == k]; print(k, "odsunięcie cięciwy: >10 m", f"{(q.off > 10).mean():.1%} linków, {q.dl[q.off > 10].sum() / q.dl.sum():.1%} km; >15 m {q.dl[q.off > 15].sum() / q.dl.sum():.1%} km; maks. {q.off.max():.0f} m")
 
@@ -72,16 +54,16 @@ for lab, gs, strict in (("cięciwy, reguła v2", list(L.ch), False), ("cięciwy 
     q["main"] = q.links.map(lambda s: max(s.split(), key=lambda l: ({"motorway": 5, "trunk": 4, "primary": 3, "secondary": 2, "tertiary": 1}.get(I.kl[l], 0), I.pasy[l])))
     q["kl"] = q.main.map(I.kl); q["ulica"] = q.main.map(I["name"]); print(lab, "|", rm(q), "|", "; ".join(f"{k}: {rm(q[q.kl == k])}" for k in ("motorway", "primary", "secondary", "tertiary")))
 
-# --- WR-D-23 tab. 5.2.1, obszar aglomeracji, drogi ze skrzyżowaniami, Qmax [tys./dobę]; ZAŁOŻENIE: primary = GP, secondary = G, tertiary = Z ----
-Q = {("primary", "1/2"): 15, ("primary", "2/2"): 39, ("primary", "2/3"): 58, ("primary", "2/4"): 78, ("secondary", "1/2"): 11, ("secondary", "2/2"): 31, ("secondary", "2/3"): 45,
-     ("tertiary", "1/2"): 7, ("tertiary", "2/2"): 21, ("tertiary", "2/3"): 32, ("motorway", "2/2"): 66, ("motorway", "2/3"): 104}
+# --- WR-D-23 tab. 5.2.1, obszar aglomeracji, drogi ze skrzyżowaniami (A: węzły), Qmax [tys./dobę]; klasa drogi z BDOT10k (bdot_klasy.py) ----
+Q = {("A", "2/2"): 66, ("A", "2/3"): 104, ("GP", "1/2"): 15, ("GP", "2/2"): 39, ("GP", "2/3"): 58, ("GP", "2/4"): 78, ("G", "1/2"): 11, ("G", "2/2"): 31, ("G", "2/3"): 45, ("G", "2/4"): 62,
+     ("Z", "1/2"): 7, ("Z", "2/2"): 21, ("Z", "2/3"): 32}
 def ppd(s):
     ls = s.split(); p = [I.pasy[l] for l in ls]
     if len(ls) != 2: return None
     return "1/2" if sum(p) <= 2 else f"2/{int(min(p))}"
-q["ppd"] = q.links.map(ppd); q["Qmax"] = [Q.get((k, p), np.nan) for k, p in zip(q.kl, q.ppd)]; z = q[q.Qmax.notna()]
+q["ppd"] = q.links.map(ppd); q["bdot"] = q.main.map(pd.read_csv(D / "bdot_klasy.csv", low_memory=False).set_index("link").bdot); q["Qmax"] = [Q.get((k, p), np.nan) for k, p in zip(q.bdot, q.ppd)]; z = q[q.Qmax.notna()]
 q.to_csv(D / "przekroje_osmgeom.csv", index=False, lineterminator="\n")
-t = z.groupby(["kl", "ppd"]).apply(lambda g: pd.Series({"n": len(g), "Qmax_tys": g.Qmax.iloc[0], "pomiar_sr": g.sdr.mean() / 1e3, "model_sr": g.m.mean() / 1e3, "model_do_pomiaru": g.m.sum() / g.sdr.sum(),
+t = z.groupby(["bdot", "ppd"]).apply(lambda g: pd.Series({"n": len(g), "Qmax_tys": g.Qmax.iloc[0], "pomiar_sr": g.sdr.mean() / 1e3, "model_sr": g.m.mean() / 1e3, "model_do_pomiaru": g.m.sum() / g.sdr.sum(),
      "pomiar>Qmax_%": (g.sdr > g.Qmax * 1e3).mean() * 100, "model>Qmax_%": (g.m > g.Qmax * 1e3).mean() * 100})).round(2); print(t.to_string()); t.to_csv(D / "wrd23_porownanie.csv", lineterminator="\n")
 u = q[q.kl.isin(["motorway", "primary"])].assign(e2=lambda g: (g.m - g.sdr) ** 2).groupby("ulica").agg(n=("m", "size"), pomiar=("sdr", "median"), model=("m", "median"), ppd=("ppd", lambda s: s.mode().iloc[0] if len(s.mode()) else ""), e2=("e2", "sum"))
 u["udz"] = u.e2 / u.e2.sum(); u["iloraz"] = u.model / u.pomiar; print(u.sort_values("e2", ascending=False).drop(columns="e2").head(14).round(2).to_string())
