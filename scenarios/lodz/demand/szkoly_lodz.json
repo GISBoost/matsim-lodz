@@ -1,0 +1,27 @@
+{
+ "szkoly": 307,
+ "uczniowie": 92716,
+ "tier": {
+  "T1": 267,
+  "T2": 28,
+  "T1f": 10,
+  "brak": 2
+ },
+ "nieumiejscowione": 2,
+ "uczniowie_nieumiejscowieni": 466,
+ "wg_grupy": {
+  "DOR": {
+   "n": 39,
+   "uczniowie": 7746.0
+  },
+  "PP": {
+   "n": 118,
+   "uczniowie": 35302.0
+  },
+  "SP": {
+   "n": 150,
+   "uczniowie": 49668.0
+  }
+ },
+ "adresy_osm": 260537
+}

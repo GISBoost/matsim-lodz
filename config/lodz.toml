@@ -87,6 +87,16 @@ entry_road_types = ["motorway", "trunk", "primary", "secondary"]
 entry_zone_m = 1000
 snap_exclude_types = ["motorway", "motorway_link", "trunk", "trunk_link", "boundary_turnaround"]
 max_border_km = 100
+# A1 (docs/projekt/plan_tryby_pt_aktywnosci.md): pełne plany dnia mieszkańców Łodzi (pipeline/day_plans.py). "off" = dotychczasowe plany bajt w bajt.
+# "on": mieszkańcy 6+ (próbka = sample) dostają plan dnia z dzienniczków EMP 2019 przeważonych do GUS Mobilność 2024 (łódzkie); osoby kind=resident i wyjścia
+# errands nie są wtedy zapisywane (zastępuje je plan dnia), przyjeżdżający, wyjeżdżający, tło i ciężkie bez zmian.
+day_plans = "off"
+day_seed = 41
+emp_tuu = 7                 # EMP: gminy w jednostkach miejskich 200 tys.-2 mln mieszkańców (TUU2017_RES)
+rake_ridge = 0.001          # regularyzacja raking (miękkie ograniczenia)
+day_students_total = 65000  # ZAŁOŻENIE (rząd wielkości, bez BDL): studenci uczelni Łodzi, tylko do wag uczelni wobec szkół policealnych
+day_schools = "scenarios/lodz/demand/szkoly_lodz.csv"
+day_shop_c_share = 0.3174   # udział zakupów w centrach handlowych wśród zakupów: GUS tabl. 10, łódzkie, 102892 / (102892 + 229380)
 
 [counts]
 # L4 (pipeline/pomiary_lodz.py): przekrój pomiarowy prostopadły do drogi, połowa długości [m] (ZAŁOŻENIE: obejmuje jezdnie podwójne;

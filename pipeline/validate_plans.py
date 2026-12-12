@@ -2,6 +2,7 @@
 
 Użycie: uv run python -W ignore pipeline/validate_plans.py <plans.xml.gz> <sample> <out_dir> [klucz=wartość ...]
   (sample i out_dir wymagane, out_dir musi istnieć: brak domyślnych katalogów, by nie nadpisać raportu fazy; klucz=wartość jak w plans.py, np. jobs_total=17486)
+A1 (day_plans = on): osoby z atrybutem dayplan sprawdza validate_day_plans.py (kryteria GUS, SIO, GBR), raport w kluczu day_plans i w <out_dir>/a1_walidacja.{json,png}.
 Test (TASKS F4): każda osoba ma dokładnie home-car-work-car-home (D31: albo home-car-work-walk-work-car-home); współrzędne w obszarze sieci; praca w Łodzi;
 liczba osób = round(sample x (pracujący w Łodzi + przyjeżdżający)); ten sam sha256 po ponownym uruchomieniu plans.py.
 Wyjście: <out_dir>/plans_<N>pct_plans.{json,png}. Kod 1, gdy test nie przechodzi; kod 2, gdy brak argumentów lub out_dir nie istnieje.
@@ -48,6 +49,7 @@ CHAINS = [["home", "car"] + e + ["work", "car"] + s + ["home"]  # D35 (chains = 
 ERR = ([], [])  # D32: zakupy i usługi (kind=errand): (poprawne, złe łańcuchy)
 BG = {"tlo": ([], []), "ciezkie": ([], [])}  # D19/K2-2, D20: subpopulacja -> (poprawne, złe łańcuchy)
 veh_attr = 0
+DAYN = 0  # A1: osoby z planem dnia (atrybut dayplan), sprawdza je validate_day_plans.py
 with gzip.open(path, "rb") as f:
     for _, el in etree.iterparse(f, tag="person"):
         plans = el.findall("plan")
@@ -56,6 +58,10 @@ with gzip.open(path, "rb") as f:
         at = {a.get("name"): a.text for a in el.iter("attribute")}
         sub = at.get("subpopulation")
         veh_attr += at.get("vehicles") == '{"car":"%s"}' % el.get("id")
+        if at.get("dayplan") == "1":
+            DAYN += 1
+            el.clear()
+            continue
         if at.get("kind") == "errand":  # D32/D36: home -> shop|service|visit|leisure|health|escort -> home, start z end_time, pobyt z max_dur
             ok = (len(seq) == 5 and seq[:2] == ["home", "car"] and seq[3:] == ["car", "home"] and acts[0].get("end_time")
                   and seq[2] in ("shop", "service", "visit", "leisure", "health", "escort")  # D36: pozostałe cele dom–X
@@ -101,6 +107,8 @@ with tempfile.TemporaryDirectory() as d:
     sha2 = hashlib.sha256((Path(d) / "plans.xml.gz").read_bytes()).hexdigest()
 
 meta = pd.read_csv(path.with_name(path.name.removesuffix(".xml.gz") + "_meta.csv"))
+if DAYN:  # A1: kind=resident zastąpione planami dnia
+    expected -= int((meta.kind == "resident").sum())
 meta["dep_h"] = meta.dep_s / 3600  # wyjazd z domu albo wjazd na granicę (profil D14, D16/A)
 link_type = {}
 with gzip.open("scenarios/lodz/network.xml.gz", "rb") as f:
@@ -140,7 +148,7 @@ if veh_report["heavy"]:  # D20: plik pojazdów, każda osoba ma swój pojazd, ci
     types = {v.get("id"): v.get("type") for v in vt.findall("v:vehicle", ns)}
     pce = {t.get("id"): float(t.find("v:passengerCarEquivalents", ns).get("pce")) for t in vt.findall("v:vehicleType", ns)}
     hid = {x["id"] for x in BG["ciezkie"][0]}
-    n_all = len(df) + len(bad_chain) + sum(len(a) + len(b) for a, b in BG.values()) + len(ERR[0]) + len(ERR[1])
+    n_all = len(df) + len(bad_chain) + sum(len(a) + len(b) for a, b in BG.values()) + len(ERR[0]) + len(ERR[1]) + DAYN
     veh_report.update(vehicles=len(types), persons_all=n_all, persons_with_vehicle_attr=veh_attr, pce=pce,
                       heavy_type_ok=all(types.get(i) == "ciezki" for i in hid),
                       others_car=sum(t == "car" for t in types.values()) == len(types) - len(hid))
@@ -182,14 +190,18 @@ report = {
               "departure_by_hour": meta.dep_h.astype(int).value_counts().sort_index().to_dict()},
 }
 err_csv = path.with_name(path.name.removesuffix(".xml.gz") + "_errands.csv")
-err_expected = len(pd.read_csv(err_csv)) if err_csv.exists() else 0
+err_expected = len(pd.read_csv(err_csv)) if err_csv.exists() and not DAYN else 0
 report["errands"] = {"ok_chain": len(ERR[0]), "bad_chain": len(ERR[1]), "expected": err_expected}
-report["ok"] = (report["deterministic"] and not bad_chain and not ERR[1] and len(ERR[0]) == err_expected and report["persons"] == expected
+if DAYN:
+    import validate_day_plans
+    report["day_plans"] = validate_day_plans.report(path, P["sample"], OUT)
+    report["day_plans"]["osoby_w_xml"] = DAYN
+report["ok"] = (report["deterministic"] and (not DAYN or (report["day_plans"]["ok"] and report["day_plans"]["osoby"] == DAYN)) and not bad_chain and not ERR[1] and len(ERR[0]) == err_expected and report["persons"] == expected
                 and report["home_outside_area"] == 0 and report["work_outside_gmina"] == 0 and report["return_home_differs"] == 0
                 and report["outbound"]["home_outside_gmina"] == 0 and report["outbound"]["work_inside_gmina"] == 0
                 and bad_snap == 0 and missing_link == 0 and start_ok
                 and tlo_report["ok"] and heavy_report["ok"] and veh_report["ok"])
-json.dump(report, open(f"{OUT}/{PHASE}_plans.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+json.dump(report, open(f"{OUT}/{PHASE}_plans.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
 
 # --- mapa: domy, praca, wjazdy -------------------------------------------------------------------------
 fig = plt.figure(figsize=(16, 8))

@@ -468,12 +468,47 @@ if P.get("chains", "off") == "on":
             meta.loc[idx, f"{col}_link"] = [min(D, key=lambda d: cost(a, d) + cost(d, b_)) for D, a, b_ in
                                             zip(cand_lists(meta[f"{col}_x"][idx], meta[f"{col}_y"][idx]), meta[a_col][idx], meta[b_col][idx])]
 
+# --- A1: plany dnia wszystkich mieszkańców (day_plans = "on", day_plans.py, własny seed) ---------------------------------------------
+DAY = P.get("day_plans", "off") == "on"
+if DAY:
+    import day_plans
+
+    def _home_point(o, r_):
+        c = homes_in(o)
+        if len(c):
+            h = c.iloc[r_.choice(len(c), p=(c.area_m2 / c.area_m2.sum()).to_numpy())]
+            return h.pt.x, h.pt.y, h.hid
+        x0, y0, x1, y1 = obwody[o].bounds
+        while True:
+            q = Point(r_.uniform(x0, x1), r_.uniform(y0, y1))
+            if obwody[o].contains(q):
+                return q.x, q.y, "random_point"
+
+    dp_persons, dp_acts, dp_sch = day_plans.draw(P, _home_point, work_b, gmina_city)
+    xs, ys = dp_acts.x.to_numpy(), dp_acts.y.to_numpy()
+    cl = cand_lists(xs, ys) if P["snap_mode"] == "route" else [[l] for l in snap_links(xs, ys)]
+    # link aktywności: przy nodze autem kandydat zgodny z kierunkiem jazdy (iloczyn skalarny wektora linku z wektorem podróży), bez zawrotek; inaczej najbliższy
+    lv = lambda l: np.array([nodes[lk[l][1]].x - nodes[lk[l][0]].x, nodes[lk[l][1]].y - nodes[lk[l][0]].y])
+    dp_link, X, Y, MN, PID = [None] * len(dp_acts), xs, ys, dp_acts.mode_next.to_numpy(), dp_acts.person.to_numpy()
+    for i, c in enumerate(cl):
+        if len(c) > 1:
+            v = np.zeros(2)
+            if i > 0 and PID[i - 1] == PID[i] and MN[i - 1] == "car":
+                d_ = np.array([X[i] - X[i - 1], Y[i] - Y[i - 1]]); v += d_ / (np.linalg.norm(d_) + 1e-9)
+            if i + 1 < len(PID) and PID[i + 1] == PID[i] and MN[i] == "car":
+                d_ = np.array([X[i + 1] - X[i], Y[i + 1] - Y[i]]); v += d_ / (np.linalg.norm(d_) + 1e-9)
+            c = [max(c, key=lambda l: float(lv(l) @ v) / (np.linalg.norm(lv(l)) + 1e-9))] if v.any() else c[:1]
+        dp_link[i] = c[0]
+    dp_acts["link"] = dp_link
+
 # --- plans.xml.gz (bez tras; mtime=0, żeby sha256 był powtarzalny) ------------------------------------
 if P["attributes"] == "on":  # D30: wiek, płeć, prawo jazdy, carAvail; osobny generator (attr_seed), reszta planów bez zmian
     from attributes import Attrs
     meta = meta.join(Attrs(P).agents(meta))
 root = etree.Element("population")
 for r in meta.itertuples():
+    if DAY and r.kind == "resident":  # A1: zastąpiony planem dnia
+        continue
     person = etree.SubElement(root, "person", id=r.person)
     attrs = etree.SubElement(person, "attributes")  # subpopulation wymagana przez TripAnalysis (SimWrapper)
     for name, val in (("subpopulation", "person"), ("kind", r.kind)):
@@ -509,7 +544,7 @@ for sub, df in (("tlo", bg), ("ciezkie", hv)):  # D19/K2-2, D20: jedna podróż 
                          end_time=f"{r.start_s // 3600:02d}:{r.start_s // 60 % 60:02d}:{r.start_s % 60:02d}")
         etree.SubElement(plan, "leg", mode="car")
         etree.SubElement(plan, "activity", type="tlo_end", link=r.d_link, x=f"{r.d_x:.1f}", y=f"{r.d_y:.1f}")
-for r in er.itertuples():  # D32: kierowca jedzie autem z domu do sklepu lub punktu usługowego i wraca
+for r in (er.iloc[:0] if DAY else er).itertuples():  # D32 (przy day_plans = on zastąpione planem dnia): kierowca jedzie autem z domu do sklepu lub punktu usługowego i wraca
     person = etree.SubElement(root, "person", id=r.person)
     attrs = etree.SubElement(person, "attributes")
     for name, val in (("subpopulation", "person"), ("kind", "errand")):
@@ -525,6 +560,25 @@ for r in er.itertuples():  # D32: kierowca jedzie autem z domu do sklepu lub pun
                      max_dur=r.dur if isinstance(getattr(r, "dur", None), str) else P["errand_dur"])  # D36: czas wg typu
     etree.SubElement(plan, "leg", mode="car")
     etree.SubElement(plan, "activity", **home, link=r.home_link_end)
+if DAY:  # A1: plany dnia mieszkańców (osoby, aktywności z linkami, nogi z trybem); godziny jako end_time
+    hhmmss = lambda v: f"{int(v) // 3600:02d}:{int(v) // 60 % 60:02d}:{int(v) % 60:02d}"
+    pr = dp_persons.set_index("person")
+    for pid, g in dp_acts.groupby("person", sort=False):
+        a = pr.loc[pid]
+        person = etree.SubElement(root, "person", id="d" + pid)
+        attrs = etree.SubElement(person, "attributes")
+        for name, val, cls in (("subpopulation", "person", "String"), ("kind", "resident", "String"), ("age", str(int(a.age)), "Integer"), ("sex", a.sex, "String"),
+                               ("license", "yes" if a.license else "no", "String"), ("carAvail", a.carAvail, "String"), ("dayplan", "1", "String")):
+            etree.SubElement(attrs, "attribute", name=name, **{"class": "java.lang." + cls}).text = val
+        plan = etree.SubElement(person, "plan", selected="yes")
+        rows_ = list(g.itertuples())
+        for q, x_ in enumerate(rows_):
+            kw = dict(type=x_.type, link=x_.link, x=f"{x_.x:.1f}", y=f"{x_.y:.1f}")
+            if q < len(rows_) - 1:
+                kw["end_time"] = hhmmss(x_.end_s)
+            etree.SubElement(plan, "activity", **kw)
+            if q < len(rows_) - 1:
+                etree.SubElement(plan, "leg", mode=x_.mode_next)
 if len(hv):  # D20: pojazdy z pliku (qsim.vehiclesSource=fromVehiclesData): osobowy pce 1, ciężarowy heavy_pce i 80 km/h
     for person in root:
         etree.SubElement(person[0], "attribute", name="vehicles", **{"class": "org.matsim.vehicles.PersonVehicles"}).text =             '{"car":"%s"}' % person.get("id")
@@ -536,6 +590,10 @@ stem = OUT.name.removesuffix(".xml.gz")
 meta.to_csv(OUT.with_name(stem + "_meta.csv"), index=False)
 strata.to_csv(OUT.with_name(stem + "_strata.csv"), index=False)
 bg.to_csv(OUT.with_name(stem + "_tlo.csv"), index=False)
+if DAY:
+    dp_persons.to_csv(OUT.with_name(stem + "_dayplans_persons.csv"), index=False)
+    dp_acts.to_csv(OUT.with_name(stem + "_dayplans_acts.csv"), index=False)
+    dp_sch.to_csv(OUT.with_name(stem + "_dayplans_schools.csv"), index=False)
 if len(er):
     er.to_csv(OUT.with_name(stem + "_errands.csv"), index=False)
 if len(hv):
