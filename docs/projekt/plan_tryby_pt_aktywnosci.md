@@ -41,6 +41,8 @@ Data: 2026-12-12. Stan: **przyjęty przez użytkownika 2026-12-12, A0–A2 w tok
 
 **Sprzeczność do rozstrzygnięcia: udział komunikacji publicznej.** Badanie 2021 daje ok. 16%. Liczba pasażerów oznacza 500–610 tys. wsiadań w dniu roboczym, co przy 1,3 wsiadania na podróż i 85% mieszkańców wśród pasażerów (ZAŁOŻENIA, także dzielnik 300 dni) daje **28–34%** podróży. SUMP ŁOM podaje 47,1% podróży zrównoważonych razem.
 
+**Uzupełnienie 2026-12-13:** w podpróbie Łodzi z pilotażu GUS 2015 (429 osób 16+) komunikacja ma 41,7%, w 2013 r. 45,5% ([tabela badań](../../reports/podzial_zadan/podzial_zadan.md)). Cel S (25%) leży między badaniami z 2015 i 2021; wartości S bez zmian.
+
 | podział docelowy | kierowca | pasażer | komunikacja | pieszo | rower | podstawa |
 |---|---|---|---|---|---|---|
 | **S (proponowany)** | 42 | 11 | 25 | 18 | 4 | 47,1% zrównoważonych (SUMP); podział w środku = ZAŁOŻENIE między GUS a liczbą pasażerów |

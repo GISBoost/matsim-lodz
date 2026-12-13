@@ -30,25 +30,26 @@ gus.append(("inne", 100 - sum(v for _, v in gus)))
 b21 = [("kierowca", 65.18), ("pasażer", 5.49), ("komunikacja", 9.00 + 6.36 + 0.24 + 0.23 + 0.21), ("pieszo", 10.80), ("rower", 1.35)]
 b21.append(("inne", 100 - sum(v for _, v in b21)))
 rows = [
-    ("Łódź 1994\n(badanie)", [("samochód (razem)", 20), ("komunikacja", 52), ("pieszo", 27), ("rower", 1)]),
-    ("Łódź 2013\n(badanie)", [("samochód (razem)", 25), ("komunikacja", 45), ("pieszo", 27), ("rower", 2)]),
+    ("Łódź 1995\n(badanie)", [("samochód (razem)", 20), ("komunikacja", 52), ("pieszo", 27), ("rower", 1)]),
+    ("Łódź 2013\n(badanie)", [("samochód (razem)", 24.6), ("komunikacja", 45.5), ("pieszo", 27.4), ("rower", 1.8), ("inne", 0.7)]),
+    ("Łódź 2015\n(GUS pilotaż, 16+)", [("samochód (razem)", 42.1), ("komunikacja", 35.1 + 4.3 + 2.3), ("pieszo", 10.8), ("rower", 3.9), ("inne", 1.6)]),
     ("Łódź 2021\n(MGR, pandemia)", b21),
     ("woj. łódzkie 2024\n(GUS)", gus),
     ("Cel do modelu\n(propozycja)", [("kierowca", 42), ("pasażer", 11), ("komunikacja", 25), ("pieszo", 18), ("rower", 4)]),
 ]
-fig, ax = plt.subplots(figsize=(13, 7.6))
+fig, ax = plt.subplots(figsize=(13, 8.6))
 for i, (_, p) in enumerate(rows):
-    assert sum(v for _, v in p) <= 100.01
+    assert sum(v for _, v in p) <= 100.11  # published 2015 shares are rounded
     stack(ax, i, p, C, lambda k, v: f"{v:.0f}%", 2.5)
-ax.axhline(3.5, color="#888", ls="--", lw=1)
+ax.axhline(len(rows) - 1.5, color="#888", ls="--", lw=1)
 ax.set_yticks(range(len(rows)), [r[0] for r in rows]); ax.invert_yaxis(); ax.set_xlim(0, 100); ax.set_xlabel("% podróży w dniu roboczym")
 ax.set_title("Czym podróżują mieszkańcy: Łódź i województwo", fontsize=16, loc="left", pad=44)
 ax.legend([plt.Rectangle((0, 0), 1, 1, color=c) for c in C.values()], C.keys(), ncol=7, loc="lower left", bbox_to_anchor=(0, 1.0), frameon=False, fontsize=10)
 for s in ("top", "right", "left"): ax.spines[s].set_visible(False)
-fig.text(0.02, 0.015, "Jak czytać: jeden pasek = jedno badanie, 100% = wszystkie podróże w dniu roboczym; kolor = środek transportu. Badania 1994 i 2013 nie dzielą aut na kierowcę i pasażera.\n"
-         "Badania mają różne metody i obszary, więc różnic między paskami nie wolno brać za czysty trend. Rok 2014 pominięty: udziały w artykule sumują się do 112%.\n"
+fig.text(0.02, 0.015, "Jak czytać: jeden pasek = jedno badanie, 100% = wszystkie podróże w dniu roboczym; kolor = środek transportu. Badania 1995, 2013 i 2015 nie dzielą aut na kierowcę i pasażera.\n"
+         "Badania mają różne metody i obszary, więc różnic między paskami nie wolno brać za czysty trend. Rok 2014 pominięty: można było wskazać kilka środków w jednej podróży (suma 112%).\n"
          "GUS liczy podróż przy każdym użytym środku, nie podaje osobno tramwaju (może być w „inne”). Dolny pasek to ZAŁOŻENIE, nie pomiar.\n"
-         "Źródło: Wiśniewski i in. 2023 (MGR 31(1), tab. 3 i s. 21), GUS Mobilność 2024 tabl. 13. Skrypt: reports/podzial_zadan/wykresy.py", fontsize=8.8, color="#bbb")
+         "Źródło: Wójcik 2020, rozdz. 5 (badania 1995, 2013, 2015); Wiśniewski i in. 2023, MGR 31(1), tab. 3 (2021); GUS Mobilność 2024 tabl. 13. Skrypt: reports/podzial_zadan/wykresy.py", fontsize=8.8, color="#bbb")
 fig.subplots_adjust(left=0.15, right=0.98, top=0.86, bottom=0.2)
 fig.savefig(OUT / "podzial_modalny.png", dpi=150)
 
