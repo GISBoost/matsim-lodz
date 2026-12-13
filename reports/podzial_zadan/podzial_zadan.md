@@ -23,7 +23,7 @@ Wiersze 1995–2015: Wójcik 2020, rozdz. 5.2–5.6 (opis badań, nie same rapor
 **Co z tego wynika dla modelu:**
 
 - Udział komunikacji spada z 52% (1995) do ok. 42% (2015), a potem jest skok do 16% (2021). Część skoku to metoda i pandemia; ankieta CATI z 2022 r. (500 os.) daje między jesienią 2019 a 2022 tylko −2,6 pp komunikacji i +2,6 pp auta. Pytała jednak o zachowania z pamięci, więc to wskazówka, nie dowód.
-- Cel S (komunikacja 25%) leży między badaniami z 2015 i 2021. Warianty B2021 (16%) i GUS (10%, województwo) leżą poniżej wszystkich badań ankietowych z lat 1995–2015. S pozostaje ZAŁOŻENIEM.
+- Cel S2 (decyzja D16: kierowca 46, pasażer 12, komunikacja 20, pieszo 16, rower 6) leży między badaniami z 2015 i 2021: komunikacja 42% i 16%, auto 42% i 71%. To ZAŁOŻENIE, nie pomiar. Wariant z 10% komunikacji (GUS, województwo) odrzucony.
 - Ruchliwość w badaniach Łodzi z lat 1995–2015 to 2,1–2,4 podróży na osobę. Model przyjmuje 1,84 (województwo, GUS 2024), więc liczba podróży może być zaniżona, o ile definicje podróży są porównywalne (nie sprawdzono).
 - Niedziela 2021: auto 70,6% jak w dzień roboczy, ale pasażer 16,0% zamiast 5,5%, komunikacja miejska 7,9% zamiast 15,4%. Ważne dopiero przy modelu weekendu.
 

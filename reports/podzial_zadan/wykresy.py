@@ -35,7 +35,7 @@ rows = [
     ("Łódź 2015\n(GUS pilotaż, 16+)", [("samochód (razem)", 42.1), ("komunikacja", 35.1 + 4.3 + 2.3), ("pieszo", 10.8), ("rower", 3.9), ("inne", 1.6)]),
     ("Łódź 2021\n(MGR, pandemia)", b21),
     ("woj. łódzkie 2024\n(GUS)", gus),
-    ("Cel do modelu\n(propozycja)", [("kierowca", 42), ("pasażer", 11), ("komunikacja", 25), ("pieszo", 18), ("rower", 4)]),
+    ("Cel do modelu\n(S2, od 13.12.2026)", [("kierowca", 46), ("pasażer", 12), ("komunikacja", 20), ("pieszo", 16), ("rower", 6)]),
 ]
 fig, ax = plt.subplots(figsize=(13, 8.6))
 for i, (_, p) in enumerate(rows):

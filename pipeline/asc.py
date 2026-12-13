@@ -2,13 +2,13 @@
 update (one round): ASC_m += ln(target_m / share_m) - ln(target_walk / share_walk), walk stays 0. No matsim-tools.
 Warm start: only the SELECTED plan of every person goes to the next round, scores dropped (the other plans were scored with old constants).
   uv run python -I pipeline/asc.py selftest
-  uv run python -I pipeline/asc.py run --target S --state state --first 1 --last 4 --iterations 50 [--plans f] [--vehicles f] [--set key=value ...]
-  uv run python -I pipeline/asc.py run --target S --state state --confirm --seed 1 --iterations 50     (constants from state, no update)"""
+  uv run python -I pipeline/asc.py run --target S2 --state state --first 1 --last 4 --iterations 50 [--plans f] [--vehicles f] [--set key=value ...]
+  uv run python -I pipeline/asc.py run --target S2 --state state --confirm --seed 1 --iterations 50     (constants from state, no update)"""
 import argparse, csv, gzip, io, json, math, os, re, subprocess, sys
 from pathlib import Path
 
-TARGETS = {"S": dict(car=42, ride=11, pt=25, walk=18, bike=4), "B2021": dict(car=66, ride=6, pt=16, walk=11, bike=1),
-           "GUS": dict(car=50.0, ride=12.8, pt=10.4, walk=21.4, bike=5.4)}  # GUS 2024 tab. 13, lodzkie, 5 modes scaled to 100%
+TARGETS = {"S2": dict(car=46, ride=12, pt=20, walk=16, bike=6),  # current target, user decision D16 (DECISIONS.md)
+           "S": dict(car=42, ride=11, pt=25, walk=18, bike=4), "B2021": dict(car=66, ride=6, pt=16, walk=11, bike=1)}  # earlier targets
 START = dict(car=-0.53, ride=-1.24, pt=0.40, bike=-1.35, walk=0.0)  # config_10pct.xml (Berlin 6.3 starting values)
 TOL_PP = 0.5
 
@@ -54,6 +54,7 @@ def selected_plans(src_zst, dst_gz):
 
 
 def selftest():
+    assert all(sum(t.values()) == 100 for t in TARGETS.values()), TARGETS
     t = TARGETS["S"]; a = dict(START)
     u = update({m: 0.0 for m in START}, t, t); assert all(abs(v) < 1e-9 for v in u.values()), u  # on target: no change
     sh = dict(car=36, ride=28, pt=21, walk=11, bike=4)  # A3 result
@@ -109,7 +110,7 @@ def run(a):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest": selftest(); sys.exit()
-    ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--target", default="S", choices=TARGETS); ap.add_argument("--state", default="state")
+    ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--target", default="S2", choices=TARGETS); ap.add_argument("--state", default="state")
     ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=4); ap.add_argument("--iterations", type=int, default=50)
     ap.add_argument("--confirm", action="store_true"); ap.add_argument("--seed", type=int, default=4711); ap.add_argument("--sample", type=float, default=0.1)
     ap.add_argument("--config", default="scenarios/lodz_modes/config_10pct.xml"); ap.add_argument("--plans", default="scenarios/lodz_modes/plans_a3_10pct.xml.gz")

@@ -41,13 +41,14 @@ Data: 2026-12-12. Stan: **przyjęty przez użytkownika 2026-12-12, A0–A2 w tok
 
 **Sprzeczność do rozstrzygnięcia: udział komunikacji publicznej.** Badanie 2021 daje ok. 16%. Liczba pasażerów oznacza 500–610 tys. wsiadań w dniu roboczym, co przy 1,3 wsiadania na podróż i 85% mieszkańców wśród pasażerów (ZAŁOŻENIA, także dzielnik 300 dni) daje **28–34%** podróży. SUMP ŁOM podaje 47,1% podróży zrównoważonych razem.
 
-**Uzupełnienie 2026-12-13:** w podpróbie Łodzi z pilotażu GUS 2015 (429 osób 16+) komunikacja ma 41,7%, w 2013 r. 45,5% ([tabela badań](../../reports/podzial_zadan/podzial_zadan.md)). Cel S (25%) leży między badaniami z 2015 i 2021; wartości S bez zmian.
+**Uzupełnienie 2026-12-13:** w podpróbie Łodzi z pilotażu GUS 2015 (429 osób 16+) komunikacja ma 41,7%, w 2013 r. 45,5% ([tabela badań](../../reports/podzial_zadan/podzial_zadan.md)). Cel S2 (20%) leży między badaniami z 2015 i 2021.
 
 | podział docelowy | kierowca | pasażer | komunikacja | pieszo | rower | podstawa |
 |---|---|---|---|---|---|---|
-| **S (proponowany)** | 42 | 11 | 25 | 18 | 4 | 47,1% zrównoważonych (SUMP); podział w środku = ZAŁOŻENIE między GUS a liczbą pasażerów |
+| **S2 (obowiązuje, D16)** | 46 | 12 | 20 | 16 | 6 | decyzja użytkownika 2026-12-13; podział auta i pieszo = ZAŁOŻENIE |
+| S (poprzedni) | 42 | 11 | 25 | 18 | 4 | 47,1% zrównoważonych (SUMP); podział w środku = ZAŁOŻENIE między GUS a liczbą pasażerów |
 | B2021 (wariant) | 66 | 6 | 16 | 11 | 1 | badanie 2021, tab. 3, zaokrąglone |
-| GUS (wariant) | 48 | 12 | 10 | 21 | 5 | GUS tabl. 13, województwo, znormalizować do 100% |
+| GUS (odrzucony, D16) | 48 | 12 | 10 | 21 | 5 | GUS tabl. 13, województwo, znormalizować do 100% |
 
 ## 3. Rozwiązania techniczne
 
@@ -74,10 +75,10 @@ Każdy etap: opcja w configu (`off` odtwarza bazę bajt w bajt), test skryptem, 
 | **A1 plany dnia** | wszyscy mieszkańcy Łodzi, 10%; przeważone dzienniczki; szkoła i uczelnia; łańcuchy; pasażerowie i dzieci bez auta | `pipeline/day_plans.py`, `pipeline/szkoly.py`, rozszerzenie `validate_plans.py` | ruchliwość 1,84 ± 2%, osoby bez podróży 26,7% ± 1 pp, pary celów GUS ± 1 pp, uczniowie na szkołę r > 0,9, sha256 powtarzalny | 2–3 sesje |
 | **A2 komunikacja** | kolej do rozkładu, dojście pieszo, przesiadki; porównanie czasów z rozkładu i zrealizowanego GTFS | `pipeline/build_lodz_pt.sh`, `pipeline/pt_czasy.py` | 30 par punktów: czas modelu w ±20% planera (easy-OTP lub easy-R5), każda linia ma kursy jak w GTFS | 1–2 sesje |
 | **A3 wybór trybu** | scoring w zł, ceny, `SubtourModeChoice`, `carAvail`; tło i ciężarówki tylko zmieniają trasę | `scenarios/lodz_modes/config_10pct.xml`, workflow `modes.yml` | brak aut u osób `never`, auto i rower wracają do domu, udziały stabilne w ostatnich 10 iteracjach | 1–2 sesje |
-| **A4 stałe ASC** | 5–8 runów × 50 iteracji do podziału S, potem wariant B2021; seedy 4711 i 1 | `pipeline/asc.py` | każdy tryb ± 1 pp; kontrola bez dopasowania: podział wg odległości i celu, wsiadania 380–500 tys./dobę | 1 sesja + noc na GHA |
+| **A4 stałe ASC** | 5–8 runów × 50 iteracji do podziału S2 (D16; wcześniej S); seedy 4711 i 1 | `pipeline/asc.py` | każdy tryb ± 1 pp; kontrola bez dopasowania: podział wg odległości i celu, wsiadania 380–500 tys./dobę | 1 sesja + noc na GHA |
 | **A5 tło** | nowa estymacja tła na nowym popycie (to dopasowanie: **dopiero za osobną zgodą**) | istniejący `background_od.py` | walidacja nie gorsza niż N1 ponad rozrzut seedów | 1 sesja + GHA |
 | **A6 nowa baza** | walidacja: natężenia, screenlines, pasażerowie, czasy; decyzja o przełączeniu | raport końcowy | decyzja użytkownika | 1 sesja |
-| **A7 dane z badania** | wymiana dzienniczków EMP i podziału S na Łódzkie Badanie Ruchu | te same skrypty, inne wejście | jak A1 i A4 | gdy dane będą dostępne |
+| **A7 dane z badania** | wymiana dzienniczków EMP i podziału S2 na Łódzkie Badanie Ruchu | te same skrypty, inne wejście | jak A1 i A4 | gdy dane będą dostępne |
 
 Kolejność: A0 → A1 i A2 (niezależne) → A3 → A4 → A5 → A6. Pierwszy wynik z podziałem zadań jest po A4.
 
@@ -102,7 +103,7 @@ Kolejność: A0 → A1 i A2 (niezależne) → A3 → A4 → A5 → A6. Pierwszy 
 
 1. Zakres populacji: sama Łódź (rekomendacja) czy od razu cały ŁOM.
 2. Plany dnia: przeważone dzienniczki EMP (rekomendacja) czy prosty generator z tablic GUS.
-3. Podział docelowy: S (rekomendacja), z B2021 jako wariantem.
+3. Podział docelowy: rozstrzygnięte, S2 (D16).
 4. Komunikacja na pseudo-sieci bez korków w pierwszej wersji (rekomendacja).
 5. Czy użytkownik zwróci się do UMŁ / ZDiT o: zagregowane wyniki ankiet Łódzkiego Badania Ruchu, liczbę wsiadań na linię lub przystanek, licencję GTFS.
 
