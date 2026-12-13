@@ -79,7 +79,13 @@ def run(a):
                f"--config:controller.writeEventsInterval={a.iterations if a.confirm else 0}"] + [f"--config:{x}" for x in a.set]
         print(" ".join(cmd), flush=True)
         # the config sits in state/, so inputs relative to scenarios/lodz_modes are given absolute
-        subprocess.run(cmd, check=True); import shutil; shutil.copy(cfg, st / f"config_{tag}.xml")
+        import shutil, time
+        for k in range(3):  # matsim.org sometimes serves a broken DTD: retry early crashes only
+            t0 = time.time(); rc = subprocess.run(cmd).returncode
+            if rc == 0: break
+            if k == 2 or time.time() - t0 > 900: raise SystemExit(f"MATSim failed, exit {rc}")
+            shutil.rmtree(out, ignore_errors=True); time.sleep(60)
+        shutil.copy(cfg, st / f"config_{tag}.xml")
         sh, n = shares(f"{out}/output_trips.csv.zst")
         err = {m: sh[m] - tgt[m] for m in sh}
         row = dict(tag=tag, trips=n, **{f"asc_{m}": round(v, 4) for m, v in S["asc"].items()}, **{f"share_{m}": round(v, 2) for m, v in sh.items()}, max_abs_err_pp=round(max(abs(v) for v in err.values()), 2))
