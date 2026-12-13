@@ -7,7 +7,8 @@ Warm start: only the SELECTED plan of every person goes to the next round, score
 import argparse, csv, gzip, io, json, math, os, re, subprocess, sys
 from pathlib import Path
 
-TARGETS = {"S": dict(car=42, ride=11, pt=25, walk=18, bike=4), "B2021": dict(car=66, ride=6, pt=16, walk=11, bike=1)}
+TARGETS = {"S": dict(car=42, ride=11, pt=25, walk=18, bike=4), "B2021": dict(car=66, ride=6, pt=16, walk=11, bike=1),
+           "GUS": dict(car=50.0, ride=12.8, pt=10.4, walk=21.4, bike=5.4)}  # GUS 2024 tab. 13, lodzkie, 5 modes scaled to 100%
 START = dict(car=-0.53, ride=-1.24, pt=0.40, bike=-1.35, walk=0.0)  # config_10pct.xml (Berlin 6.3 starting values)
 TOL_PP = 0.5
 
