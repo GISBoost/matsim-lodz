@@ -1,7 +1,7 @@
 """A3 analysis of a modes run. usage: analyze_a3.py <output_dir> <transitVehicles.xml.gz> <sample=0.1> <out.json>
 - modestats of the last 10 iterations (max change in pp per mode)
 - residents (person id 'dp*') trip shares by main mode: all, by end activity, by euclidean distance band
-- tours (home to home) of the final selected plans: car or bike mixed with another mode (should be 0), car legs of carAvail=never
+- car legs of carAvail=never
 - boardings x 1/sample, transit vehicle load (max occupancy x 1/sample vs seats+standing), stuckAndAbort"""
 import collections, gzip, io, json, os, sys
 import numpy as np, pandas as pd, zstandard
@@ -21,24 +21,16 @@ res["residents_trips"] = int(len(r)); res["residents_modes_pct"] = pct(r.main_mo
 res["residents_by_end_activity_pct"] = {a: pct(g.main_mode) | {"n": int(len(g))} for a, g in r.groupby("end_activity_type") if len(g) >= 30}
 r["band"] = pd.cut(r.euclidean_distance / 1000, [0, 1, 2, 5, 10, 20, 1e9], labels=["<1", "1-2", "2-5", "5-10", "10-20", ">20"])
 res["residents_by_distance_km_pct"] = {str(b): pct(g.main_mode) | {"n": int(len(g))} for b, g in r.groupby("band", observed=True)}
-# plans
-bad = collections.Counter(); never_car = 0
+# plans: car legs of carAvail=never (home-return of car and bike: chain_check.py, from trips with main modes)
+never_car = 0
 with zr(f"{d}/output_plans.xml.zst") as f:
     for _, p in etree.iterparse(f, tag="person"):
         at = {a.get("name"): a.text for a in p.iter("attribute")}
-        sel = [x for x in p.findall("plan") if x.get("selected") == "yes"][0]
-        tour = []; tours = []
-        for el in sel:
-            if el.tag == "leg": tour.append(el.get("mode"))
-            elif el.tag == "activity" and el.get("type") == "home" and tour: tours.append(tour); tour = []
-        if tour: tours.append(tour)
-        for t in tours:
-            s = set(t)
-            if len(s) > 1 and ({"car", "bike"} & s): bad["tours_mixed_car_or_bike"] += 1
-        bad["tours"] += len(tours)
-        if at.get("carAvail") == "never": never_car += sum(m == "car" for t in tours for m in t)
+        if at.get("carAvail") == "never":
+            sel = [x for x in p.findall("plan") if x.get("selected") == "yes"][0]
+            never_car += sum(l.get("mode") == "car" for l in sel.findall("leg"))
         p.clear()
-res["tours"] = dict(bad); res["car_legs_never"] = never_car
+res["car_legs_never"] = never_car
 # vehicle capacity
 cap = {}; vt = {}
 with gzip.open(tv, "rb") as f:
