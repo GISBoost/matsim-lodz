@@ -1,7 +1,7 @@
 {
-  "plans": "scenarios\\lodz\\plans_a1_N1_10pct.xml.gz",
-  "sha256": "aa530db93de308cf8a60a6c15d0afe9639659d8621a8ddb435fae60164ef077c",
-  "sha256_rerun": "aa530db93de308cf8a60a6c15d0afe9639659d8621a8ddb435fae60164ef077c",
+  "plans": "scenarios\\lodz\\plans_a1b_N1_10pct.xml.gz",
+  "sha256": "1b547faff84e4dfa446d0002d19b01579bc0db94cf24d2089dcc98e815c06145",
+  "sha256_rerun": "1b547faff84e4dfa446d0002d19b01579bc0db94cf24d2089dcc98e815c06145",
   "deterministic": true,
   "persons": 4929,
   "expected": 4929,
@@ -127,9 +127,9 @@
   },
   "vehicles": {
     "heavy": true,
-    "vehicles": 115333,
-    "persons_all": 115333,
-    "persons_with_vehicle_attr": 115333,
+    "vehicles": 112950,
+    "persons_all": 112950,
+    "persons_with_vehicle_attr": 112950,
     "pce": {
       "car": 1.0,
       "ciezki": 2.5
@@ -250,41 +250,47 @@
     "expected": 0
   },
   "day_plans": {
-    "osoby": 61089,
-    "nogi": 111840,
+    "osoby": 58706,
+    "nogi": 115001,
     "kryteria": {
       "ruchliwosc": {
-        "model": 1.8307714973235771,
+        "model": 1.9589309440261642,
         "gus": 1.8442711213972163,
-        "blad_pct": -0.7319761133282698,
-        "ok": true
+        "blad_pct": 6.21708062869204,
+        "cel_a1b": 1.9619345100933512,
+        "blad_wzgl_celu_a1b_pct": -0.15309206559825927,
+        "ok": true,
+        "ok_wzgledem_gus_1844": false
       },
       "bez_podrozy": {
-        "model": 0.26823159652310563,
+        "model": 0.2274724900350901,
         "gus": 0.2667615030242485,
-        "blad_pp": 0.1470093498857128,
-        "ok": true
+        "blad_pp": -3.9289012989158407,
+        "cel_a1b": 0.22752718041662257,
+        "blad_pp_celu_a1b": -0.005469038153246841,
+        "ok": true,
+        "ok_wzgledem_gus": false
       },
       "pary": {
-        "max_blad_pp": 0.15661797988855142,
-        "ok": true
+        "max_blad_pp": 1.1048761507196068,
+        "ok": false
       },
       "uczniowie_r": {
-        "SP": 0.9423719868002033,
-        "PP": 0.9561543717863006,
-        "UNI": 0.8564982363400221,
-        "SP_PP": 0.77065537554215,
+        "SP": 0.9283927908470995,
+        "PP": 0.9605106430876724,
+        "UNI": 0.88647745259852,
+        "SP_PP": 0.9296571468250189,
         "ok": true,
-        "uwaga": "kryterium liczone osobno dla SP i PP; r łączne SP+PP jest niższe, bo szkoły ponadpodstawowe są w planach wypełnione w 31% (SP 83%), UNI poza kryterium"
+        "uwaga": "kryterium liczone osobno dla SP i PP; UNI poza kryterium (waga uczelni = BDL P3226, tylko mieszkańcy w planach)"
       }
     },
     "k": {
       "model": [
-        0.2682,
+        0.2275,
         0.0121,
-        0.517,
-        0.0693,
-        0.1047,
+        0.5573,
+        0.0695,
+        0.1049,
         0.0146,
         0.0142
       ],
@@ -301,74 +307,74 @@
     "pary": [
       {
         "para": "home-work",
-        "model": 0.18618562231759656,
-        "gus": 0.18461944251871104
+        "model": 0.1735028391057469,
+        "gus": 0.17354723337299943
       },
       {
         "para": "home-school",
-        "model": 0.0671942060085837,
-        "gus": 0.06662004482972587
+        "model": 0.10361649029138877,
+        "gus": 0.0925677287841927
       },
       {
         "para": "home-shop",
-        "model": 0.0848175965665236,
-        "gus": 0.08394760298406706
+        "model": 0.07901670420257215,
+        "gus": 0.07891300096794109
       },
       {
         "para": "home-service",
-        "model": 0.006536123032904149,
-        "gus": 0.006493539304836073
+        "model": 0.006086903592142677,
+        "gus": 0.006104101311208955
       },
       {
         "para": "home-visit",
-        "model": 0.017829041487839772,
-        "gus": 0.017700970771746358
+        "model": 0.016660724689350526,
+        "gus": 0.016639387832305726
       },
       {
         "para": "home-leisure",
-        "model": 0.02299713876967096,
-        "gus": 0.022779432897904243
+        "model": 0.021495465256823852,
+        "gus": 0.021413278597873047
       },
       {
         "para": "home-escort",
-        "model": 0.03723175965665236,
-        "gus": 0.037069665959928125
+        "model": 0.03483447970017652,
+        "gus": 0.034846481397834174
       },
       {
         "para": "home-health",
-        "model": 0.019983905579399143,
-        "gus": 0.01980678549845279
+        "model": 0.018625924991956592,
+        "gus": 0.01861891022079404
       },
       {
         "para": "escort-work",
-        "model": 0.008565808297567954,
-        "gus": 0.008556151353886017
+        "model": 0.008078190624429353,
+        "gus": 0.008043012022620904
       },
       {
         "para": "work-home",
-        "model": 0.16844599427753934,
-        "gus": 0.16711604188689083
+        "model": 0.15722471978504535,
+        "gus": 0.15709356677738212
       },
       {
         "para": "pozostałe",
-        "model": 0.38021280400572255,
-        "gus": 0.3852903219938516
+        "model": 0.38085755776036734,
+        "gus": 0.3922132987148479
       }
     ],
     "czas": {
       "model": [
-        0.0573,
-        0.1092,
-        0.1799,
-        0.1722,
-        0.1441,
-        0.1233,
-        0.1368,
-        0.0486,
-        0.0157,
-        0.0083,
-        0.004,
-        0.0006
+        0.0464,
+        0.1132,
+        0.1752,
+        0.1673,
+        0.149,
+        0.1263,
+        0.14,
+        0.0535,
+        0.0165,
+        0.009,
+        0.0031,
+        0.0005
       ],
       "gus": [
         0.0399,
@@ -384,54 +390,60 @@
         0.0133,
         0.0097
       ],
-      "mediana_min": 19.410616466718277,
-      "srednia_min": 21.589592258784855,
-      "tv": 0.19917521286971926
+      "mediana_min": 19.929605704469274,
+      "srednia_min": 21.989649293268293,
+      "tv": 0.1944794935322536
     },
     "szkoly": {
       "SP": {
-        "n_szkol": 149,
-        "r": 0.9423719868002033,
-        "uczniowie_model": 40740.0,
-        "uczniowie_sio": 49211.0
+        "n_szkol": 147,
+        "max_wypelnienie": 1.4285714285714286,
+        "wypelnienie": 0.892235677215834,
+        "r": 0.9283927908470995,
+        "uczniowie_model": 43840.0,
+        "uczniowie_sio": 49135.0
       },
       "PP": {
-        "n_szkol": 118,
-        "r": 0.9561543717863006,
-        "uczniowie_model": 10970.0,
-        "uczniowie_sio": 35302.0
+        "n_szkol": 111,
+        "max_wypelnienie": 1.3636363636363635,
+        "wypelnienie": 0.7284627092846271,
+        "r": 0.9605106430876724,
+        "uczniowie_model": 23930.0,
+        "uczniowie_sio": 32850.0
       },
       "UNI": {
-        "n_szkol": 266,
-        "r": 0.8564982363400221,
-        "uczniowie_model": 19340.0,
-        "uczniowie_sio": 72737.0
+        "n_szkol": 275,
+        "max_wypelnienie": 1.1904761904761905,
+        "wypelnienie": 0.2787877161678093,
+        "r": 0.88647745259852,
+        "uczniowie_model": 20780.0,
+        "uczniowie_sio": 74537.0
       }
     },
     "godziny": {
       "praca": {
-        "tv": 0.17852816901945273,
-        "mediana_h": 7.846235212945458
+        "tv": 0.16319888125234464,
+        "mediana_h": 7.742621555520509
       },
       "inne": {
-        "tv": 0.2266301676949132,
-        "mediana_h": 11.308852258224386
+        "tv": 0.2213603956157346,
+        "mediana_h": 11.156487177654796
       }
     },
     "tryby": {
-      "car": 0.366,
-      "pt": 0.2375,
-      "walk": 0.1728,
-      "ride": 0.1504,
-      "bike": 0.0734
+      "car": 0.3333,
+      "pt": 0.2417,
+      "walk": 0.1838,
+      "ride": 0.1661,
+      "bike": 0.0751
     },
     "auto_dzieci": 0,
     "auto_carAvail_never": 0,
     "lancuchy_zamkniete": true,
-    "odleglosc_mediana_km": 5.695699251737247,
+    "odleglosc_mediana_km": 5.576353936931196,
     "wykluczeni_wyjezdzajacy": null,
-    "ok": true,
-    "osoby_w_xml": 61089
+    "ok": false,
+    "osoby_w_xml": 58706
   },
-  "ok": true
+  "ok": false
 }

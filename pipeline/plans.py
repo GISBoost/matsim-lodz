@@ -6,6 +6,7 @@ Uruchom: uv run python -W ignore pipeline/plans.py [plans.xml.gz [sample [klucz=
 Wyjścia: scenarios/lodz/plans.xml.gz (domyślnie), scenarios/lodz/plans_meta.csv (osoba -> źródło, obwód/gmina, budynki).
 """
 import gzip
+import json
 import sys
 from collections import defaultdict
 import tomllib
@@ -594,6 +595,7 @@ if DAY:
     dp_persons.to_csv(OUT.with_name(stem + "_dayplans_persons.csv"), index=False)
     dp_acts.to_csv(OUT.with_name(stem + "_dayplans_acts.csv"), index=False)
     dp_sch.to_csv(OUT.with_name(stem + "_dayplans_schools.csv"), index=False)
+    OUT.with_name(stem + "_dayplans_raking.json").write_text(json.dumps(dp_persons.attrs["raking"] | dict(uczniowie=dp_persons.attrs["uczniowie"]), indent=1, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o)), encoding="utf-8")
 if len(er):
     er.to_csv(OUT.with_name(stem + "_errands.csv"), index=False)
 if len(hv):

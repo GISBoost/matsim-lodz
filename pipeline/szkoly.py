@@ -7,7 +7,7 @@ Wyjścia: scenarios/lodz/demand/szkoly_lodz.csv (szkoła, typ, grupa, uczniowie,
 Położenie (EPSG:2180), kolejne poziomy: T1 = ten sam adres w OSM (ulica + numer; T1f: ulica dopasowana po ostatnim członie nazwy, gdy pasuje dokładnie jedna), T2 = ta sama ulica, najbliższy numer, T3 = środek ulicy
 (średnia punktów adresowych ulicy), brak = nie umiejscowiona (raport podaje liczbę). Bez geokodera zewnętrznego.
 Grupy: SP (szkoła podstawowa, uczniowie bez oddziałów przedszkolnych), PP (ponadpodstawowe: LO, technikum, branżowa I stopnia, szkoły artystyczne
-ogólnokształcące i licea plastyczne), DOR (policealne, branżowa II stopnia: osoby 19+, traktowane jak uczelnie).
+ogólnokształcące i licea plastyczne), DOR (policealne, branżowa II stopnia: osoby 19+, traktowane jak uczelnie), ADU (szkoły dla dorosłych wg kategorii uczniów SIO; przydział dorosłym jak DOR).
 """
 import json
 import re
@@ -115,6 +115,7 @@ if __name__ == "__main__":
     d = pd.read_excel(SIO)
     d = d[(d.idTerytPowiat == 1061) & (d["Czy szkoła"] == 1) & d["Typ podmiotu"].isin(GROUP)].copy()
     d["grupa"] = d["Typ podmiotu"].map(GROUP)
+    d.loc[d["Kategoria uczniów"] == "Dorośli", "grupa"] = "ADU"   # LO i SP dla dorosłych: uczniowie to dorośli (A1b), nie młodzież SP/PP
     d["uczniowie"] = (d.ucz_ogolem.fillna(0) - d["w tym_w oddz_przedszk"].fillna(0)).clip(lower=0)
     d = d[d.uczniowie > 0].reset_index(drop=True)
     d = d.rename(columns={"Ulica": "ulica", "Numer domu": "numer", "Miejscowość": "miejsc"})

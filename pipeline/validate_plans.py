@@ -258,5 +258,5 @@ fig.text(0.01, 0.005, "Jak czytać: lewa mapa = domy agentów (punkty: mieszkań
          "(zielone; kwadraty = wyjazd poza ŁOM); środkowa = budynki pracy w Łodzi (wielkość = liczba agentów); histogramy: odległość dom–praca w linii prostej "
          "i godzina wyjazdu z domu wobec profilu GBR Gdańsk 2022 (czerwona linia). Źródła: GUS NSP 2021, BDL 2024, BDOT10k, OSM. Skrypt: pipeline/validate_plans.py", fontsize=7, wrap=True)
 fig.savefig(f"{OUT}/{PHASE}_plans.png", dpi=120)
-print(json.dumps(report, indent=1, ensure_ascii=False))
+print(json.dumps(report, indent=1, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
 sys.exit(0 if report["ok"] else 1)

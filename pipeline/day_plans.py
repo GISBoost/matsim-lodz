@@ -103,8 +103,8 @@ def features(ind, t, strata_keys):
     T = np.zeros((n, 12)); np.add.at(T, (r, np.searchsorted(EDGES_T, t.DUREE.to_numpy(), side="left")), 1)
     S = np.zeros((n, len(strata_keys)))
     sk = {s: i for i, s in enumerate(strata_keys)}
-    for i, (b, e, s) in enumerate(zip(ind.band, ind.emp, ind.sex)):
-        S[i, sk[(int(b), bool(e), s)]] = 1
+    for i, (b, e, s, c) in enumerate(zip(ind.band, ind.emp, ind.sex, ind.sch)):
+        S[i, sk[(int(b), bool(e), s, bool(c))]] = 1
     return S, K, D, O, Pp, T
 
 
@@ -124,32 +124,96 @@ def tilt(A, b, w0, mu=1e-3):
     return np.exp(s - logsumexp(s)), res
 
 
+AGE_GROUPS = [("5-9", 5, 9), ("10-14", 10, 14), ("15-19", 15, 19), ("20-24", 20, 24), ("25-29", 25, 29), ("30-34", 30, 34), ("35-39", 35, 39), ("40-44", 40, 44),
+              ("45-49", 45, 49), ("50-54", 50, 54), ("55-59", 55, 59), ("60-64", 60, 64), ("65-69", 65, 69), ("70-74", 70, 74), ("75-79", 75, 79),
+              ("80-84", 80, 84), ("85+", 85, 200)]
+BDL = "data/raw/g_atrybuty/bdl_a1b_lodz.json"
+
+
+def age_weights(full):
+    """A1b: waga osoby = BDL 2025 (P2137, grupa 5-letnia) / liczba osób modelu w grupie; rozkład roczników wewnątrz grupy z NSP 2021 (population_lodz.csv)."""
+    bdl = json.loads(Path(BDL).read_text(encoding="utf-8"))["wiek_P2137"]
+    wa = pd.Series(np.nan, index=full.index)
+    for k, lo, hi in AGE_GROUPS:
+        m = (full.age >= lo) & (full.age <= hi)
+        wa[m] = bdl[f"P2137 {k}"]["wartosci"]["2025"] / m.sum()
+    return wa
+
+
+def school_numbers(P):
+    """Uczniowie (młodzież) mieszkający w Łodzi = uczniowie szkół (SIO 30.09.2025, bez dorosłych i oddz. przedszk.) - przyjeżdżający + wyjeżdżający (BDL P4621, P4622, 2024)."""
+    s = pd.read_csv(P["day_schools"])
+    b = json.loads(Path(BDL).read_text(encoding="utf-8"))["inne"]
+    v = lambda k: b[k]["wartosci"]["2024"]
+    sp = s.uczniowie[s.grupa == "SP"].sum() - v("P4621 uczniowie szkół podstawowych przyjeżdżający") + v("P4621 uczniowie szkół podstawowych wyjeżdżający")
+    pp = s.uczniowie[s.grupa == "PP"].sum() - v("P4622 uczniowie szkół ponadpodstawowych przyjeżdżający") + v("P4622 uczniowie szkół ponadpodstawowych wyjeżdżający")
+    return dict(SP=float(sp), PP=float(pp), incoming_SP=v("P4621 uczniowie szkół podstawowych przyjeżdżający"), incoming_PP=v("P4622 uczniowie szkół ponadpodstawowych przyjeżdżający"))
+
+
+def pupil_prob(P, pop):
+    """Prawdopodobieństwo bycia w szkole w dniu modelu wg wieku: SP = wiek 6-14, PP = 15-19 (15-latki w klasie 1 PP wg wieku 31.12.2025, patrz raport):
+    pi = frekwencja × uczniowie-mieszkańcy / ludność grupy wieku (wagi BDL). Zwraca (pi po osobach, informacje)."""
+    n = school_numbers(P)
+    sp, pp = (pop.age >= 6) & (pop.age <= 14), (pop.age >= 15) & (pop.age <= 19)
+    c_sp, c_pp = pop.wa[sp].sum(), pop.wa[pp].sum()
+    pi_sp, pi_pp = P["day_attendance"] * n["SP"] / c_sp, P["day_attendance"] * n["PP"] / c_pp
+    info = dict(n, ludnosc_6_14=float(c_sp), ludnosc_15_19=float(c_pp), pi_SP=float(pi_sp), pi_PP=float(pi_pp), frekwencja=P["day_attendance"])
+    assert pi_sp <= 1 and pi_pp <= 1, info
+    return np.where(sp, pi_sp, np.where(pp, pi_pp, 0.0)), info
+
+
+def stratum(age, employed, sch):
+    """Klucz warstwy wzorca (pasmo EMP, praca, szkoła): uczeń 18-19 lat (PP) ma wzorzec ucznia (pasmo 0), ZAŁOŻENIE: EMP nie rozdziela 18-19 od 18-25."""
+    band = np.where(sch & (age >= 18), 0, band_of(age))
+    return band, (employed & (age >= 18) & ~sch)
+
+
 def fit(P, pop, verbose=False):
-    """Raking wag EMP do GUS i struktury ludności Łodzi. pop = ludność uwzględniona (6+, bez wyjeżdżających). Zwraca dict(ind, t, w, report)."""
+    """Raking wag EMP do GUS i struktury ludności Łodzi (A1b). pop: osoby 6+ bez wyjeżdżających, kolumny age, sex, employed, wa (waga wieku BDL), pi (P szkoły).
+    Cele GUS dla szkoły wynikają z liczby uczniów (warstwa 'sch'), reszta par/celów w liczbach bezwzględnych sprzed zmiany (day_n_old osób)."""
     ind, t, stats = emp_pool(P)
-    pop = pop.assign(band=band_of(pop.age.to_numpy()), emp=pop.employed & (pop.age >= 18))
-    pop.loc[pop.band == 0, "emp"] = False
-    sh = pop.groupby(["band", "emp", "sex"]).size() / len(pop)
-    keys = sorted(set(sh.index) | set(zip(ind.band.astype(int), ind.emp.astype(bool), ind.sex)), key=str)
-    keys = [(int(b), bool(e), s) for b, e, s in keys]
+    ind["sch"] = (ind.band == 0) & ind.IDENT_IND.isin(set(t.IDENT_IND[t.d == "school"]))
+    both = pd.concat([pop.assign(sch=True, w=pop.wa * pop.pi), pop.assign(sch=False, w=pop.wa * (1 - pop.pi))])
+    both = both[both.w > 0].copy()
+    both["pband"], both["emp"] = stratum(both.age.to_numpy(), both.employed.to_numpy(), both.sch.to_numpy())
+    N = both.w.sum()
+    sh = both.groupby(["pband", "emp", "sex", "sch"]).w.sum() / N
+    keys = sorted(set(sh.index) | set(zip(ind.band.astype(int), ind.emp.astype(bool), ind.sex, ind.sch.astype(bool))), key=str)
+    keys = [(int(b), bool(e), s, bool(c)) for b, e, s, c in keys]
     S, K, D, O, Pp, T = features(ind, t, keys)
     g = gus_targets()
+    f = 1.0   # pozostałe cele GUS: stawki na osobę bez zmian (liczby bezwzględne rosną z ludnością); zmienia się tylko szkoła
+    n0 = P["day_n_old"]
+    sch_n = both.w[both.sch].sum()
+    es = t[t.d == "school"].merge(ind[["pid", "sch", "pond_indC"]], left_on="IDENT_IND", right_on="pid")
+    es = es[es.sch]
+    tps = es.groupby("IDENT_IND").size().mean()              # podróży do szkoły na ucznia w EMP (do szkoły, nie licząc powrotów)
+    dp = sch_n / N - P["day_child_old_persons"] / n0          # zmiana udziału osób ze szkołą (na osobę) względem A1
+    dt = sch_n * tps / N - P["day_child_old_trips"] / n0     # zmiana liczby podróży do szkoły na osobę
+    tcl = np.bincount(np.searchsorted(EDGES_T, es.DUREE.to_numpy(), side="left"), weights=es.pond_indC.to_numpy(), minlength=12)
+    tcl = tcl / tcl.sum()
+    k_t = g["k"].copy(); k_t[0] -= dp; k_t[2] += dp  # ZAŁOŻENIE: nowi uczniowie to dotąd osoby bez podróży (0 -> 2 podróże)
+    o_t, d_t = {c: v * f for c, v in g["orig"].items()}, {c: v * f for c, v in g["dest"].items()}
+    o_t["home"] += dt; d_t["home"] += dt
+    pair_t = g["pair"] * f
+    time_t = g["time"] * f + 2 * dt * tcl
     tgt_S = np.array([sh.get(k, 0.0) for k in keys])
-    ok = tgt_S > 0   # warstwa bez ludności w Łodzi nie ma ograniczenia; warstwa bez osób w EMP: patrz fallback w draw()
-    have = S.sum(0) > 0
-    use = ok & have
+    use = (tgt_S > 0) & (S.sum(0) > 0)
     cons = [("warstwa " + str(k), S[:, i], tgt_S[i]) for i, k in enumerate(keys) if use[i]]
-    cons += [(f"k={j}{'+' if j == 6 else ''}", K[:, j], g["k"][j]) for j in range(7)]
-    cons += [("cel " + c, D[:, i], g["dest"][c]) for i, c in enumerate(CATS)]
-    cons += [("pocz. " + c, O[:, i], g["orig"][c]) for i, c in enumerate(CATS) if c != "home"]
-    cons += [(f"para {a}-{b}", Pp[:, j], g["pair"][j]) for j, (a, b) in enumerate(PAIRS) if (a, b) != ("home", "shop") or True]
-    cons += [(f"czas kl.{j}", T[:, j], g["time"][j]) for j in range(12)]
+    cons += [(f"k={j}{'+' if j == 6 else ''}", K[:, j], k_t[j]) for j in range(7)]
+    sch_i = ind.sch.to_numpy()
+    cons += [("cel " + c, D[:, i], d_t[c]) for i, c in enumerate(CATS) if c != "school"]
+    cons += [("cel szkoła (dorośli, poza warstwą ucznia)", D[:, CATS.index("school")] * ~sch_i, P["day_adult_school_old"] / n0)]
+    cons += [("pocz. " + c, O[:, i], o_t[c]) for i, c in enumerate(CATS) if c not in ("home", "school")] + [("pocz. home", O[:, 0], o_t["home"])]
+    cons += [(f"para {a}-{b}", Pp[:, j], pair_t[j]) for j, (a, b) in enumerate(PAIRS) if b != "school"]
+    cons += [(f"czas kl.{j}", T[:, j], time_t[j]) for j in range(12)]
     A = np.column_stack([c[1] for c in cons]); b = np.array([c[2] for c in cons])
     w, res = tilt(A, b, ind.pond_indC.to_numpy(), P.get("rake_ridge", 1e-3))
     got = w @ A
     rep = dict(emp=stats | dict(osoby=len(ind), podroze=len(t)), ograniczenia=[dict(nazwa=n, cel=float(x), emp_bez_wag=float(np.average(c, weights=ind.pond_indC)), po_wagach=float(y))
                                                                          for (n, c, _), x, y in zip(cons, b, got)],
-               efektywna_liczba_osob=float(1 / (w ** 2).sum()), zbieznosc=bool(res.success), max_wzgledny_blad=float(np.abs(got / b - 1).max()))
+               efektywna_liczba_osob=float(1 / (w ** 2).sum()), zbieznosc=bool(res.success), max_wzgledny_blad=float(np.abs(got / b - 1).max()),
+               szkola=dict(N=float(N), N_old=P["day_n_old"], adult_school_old=P["day_adult_school_old"], f=f, uczniowie_jadacy=float(sch_n), zmiana_udzialu_uczniow_na_osobe=float(dp), zmiana_podrozy_do_szkoly_na_osobe=float(dt), podrozy_do_szkoly_na_ucznia=float(tps)))
     return dict(ind=ind, t=t, w=w, report=rep, keys=keys)
 
 
@@ -157,7 +221,9 @@ if __name__ == "__main__":
     import tomllib
     P = tomllib.loads(Path("config/lodz.toml").read_text(encoding="utf-8"))["plans"]
     pop = pd.read_csv("scenarios/lodz/demand/population_lodz.csv")
-    pop = pop[pop.age >= 6]
+    pop["wa"] = age_weights(pop)
+    pop = pop[pop.age >= 6].copy()
+    pop["pi"], _ = pupil_prob(P, pop)
     r = fit(P, pop)["report"]
     Path("reports/A1_plany_dnia").mkdir(exist_ok=True)
     Path("reports/A1_plany_dnia/raking.json").write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -220,7 +286,7 @@ def _schools(P, bd_uni):
     """Szkoły i uczelnie z wagami (liczba uczniów); grupy SP, PP, UNI (policealne i branżowe II stopnia z SIO + uczelnie BDOT ze studentami = day_students_total)."""
     s = pd.read_csv(P["day_schools"])
     s = s[s.tier != "brak"].copy()
-    s["g"] = s.grupa.replace({"DOR": "UNI"})
+    s["g"] = s.grupa.replace({"DOR": "UNI", "ADU": "UNI"})
     u = pd.DataFrame(dict(x=[q.x for q in bd_uni.pt], y=[q.y for q in bd_uni.pt], w=bd_uni.area_m2.to_numpy(), g="UNI"))
     u["w"] *= P["day_students_total"] / u.w.sum()
     return pd.concat([s.rename(columns={"uczniowie": "w"})[["x", "y", "w", "g"]], u], ignore_index=True)
@@ -243,6 +309,7 @@ def draw(P, home_point, work_b, gmina, report=None):
     """Plany dnia: zwraca (persons, acts). home_point(obwod, rng) -> (x, y, hid) z plans.py; work_b = budynki pracy OSM w Łodzi (pt, area_m2)."""
     rng = np.random.default_rng(P["day_seed"])
     pop = pd.read_csv("scenarios/lodz/demand/population_lodz.csv")
+    pop["wa"] = age_weights(pop)                       # A1b: wiek wg BDL 2025 (5-letnie grupy), przed odjęciem wyjeżdżających
     pop = pop[pop.age >= 6].reset_index(drop=True)
     ob = pd.read_csv("scenarios/lodz/demand/workers_by_obwod.csv")
     outb = pd.read_csv("scenarios/lodz/demand/outbound_by_gmina.csv")
@@ -250,32 +317,34 @@ def draw(P, home_point, work_b, gmina, report=None):
     emp = np.flatnonzero(pop.employed.to_numpy())
     drop = emp[rng.random(len(emp)) < p_out]
     pop = pop.drop(index=drop).reset_index(drop=True)
+    pop["pi"], school_info = pupil_prob(P, pop)
     F = fit(P, pop)
     ind, t, w, keys = F["ind"], F["t"], F["w"], F["keys"]
-    pop["band"] = band_of(pop.age.to_numpy())
-    pop["emp"] = pop.employed & (pop.age >= 18)
-    pop["key"] = list(zip(pop.band.astype(int), pop.emp.astype(bool), pop.sex))
-    # próbka: największe reszty w warstwach
-    cnt = pop.groupby("key").size()
-    ex = cnt * P["sample"]
+    pop["key0"] = list(zip(band_of(pop.age.to_numpy()).astype(int), (pop.employed & (pop.age >= 18)).astype(bool), pop.sex))
+    # próbka: systematyczne PPS (waga wieku BDL) w warstwach (pasmo, praca, płeć); liczność = suma wag × sample, największe reszty
+    ex = pop.groupby("key0").wa.sum() * P["sample"]
     n_s = np.floor(ex).astype(int)
     rest = (ex - n_s).sort_values(ascending=False, kind="stable")
     n_s[rest.index[:round(ex.sum()) - n_s.sum()]] += 1
     chosen = []
     for k, n in n_s.items():
-        idx = pop.index[pop.key == k].to_numpy()
-        chosen.append(rng.choice(idx, size=n, replace=False))
+        idx = rng.permutation(pop.index[pop.key0 == k].to_numpy())
+        c = np.cumsum(pop.wa[idx].to_numpy())
+        pts = (rng.random() + np.arange(n)) * c[-1] / n
+        chosen.append(idx[np.minimum(np.searchsorted(c, pts), len(idx) - 1)])
     persons = pop.loc[np.sort(np.concatenate(chosen))].reset_index(drop=True)
-    # wzorce: systematyczne PPS w warstwie (wiek, praca, płeć), fallback: bez płci, potem bez pracy
-    key_arr = np.array([(int(b), bool(e), s) for b, e, s in zip(ind.band, ind.emp, ind.sex)], dtype=object)
-    emp_key = list(zip(ind.band.astype(int), ind.emp.astype(bool), ind.sex))
+    persons["sch"] = rng.random(len(persons)) < persons.pi        # uczeń SP/PP w dniu modelu (frekwencja wliczona w pi)
+    pb, pe = stratum(persons.age.to_numpy(), persons.employed.to_numpy(), persons.sch.to_numpy())
+    persons["key"] = list(zip(pb.astype(int), pe.astype(bool), persons.sex, persons.sch.astype(bool)))
+    # wzorce: systematyczne PPS w warstwie, fallback: bez płci, potem tylko (pasmo, szkoła)
+    emp_key = list(zip(ind.band.astype(int), ind.emp.astype(bool), ind.sex, ind.sch.astype(bool)))
     pat = np.zeros(len(persons), int)
     for k, g in persons.groupby("key"):
         cand = [i for i, kk in enumerate(emp_key) if kk == k]
-        if len(cand) < 1:   # warstwa bez żadnej osoby EMP: fallback bez płci, potem bez pracy (inaczej raking zachowuje skład warstw)
-            cand = [i for i, kk in enumerate(emp_key) if kk[:2] == k[:2]]
-        if len(cand) < 1:   # warstwa bez żadnej osoby EMP: fallback bez płci, potem bez pracy (inaczej raking zachowuje skład warstw)
-            cand = [i for i, kk in enumerate(emp_key) if kk[0] == k[0]]
+        if len(cand) < 1:
+            cand = [i for i, kk in enumerate(emp_key) if kk[0] == k[0] and kk[1] == k[1] and kk[3] == k[3]]
+        if len(cand) < 1:
+            cand = [i for i, kk in enumerate(emp_key) if kk[0] == k[0] and kk[3] == k[3]]
         cand = np.array(cand)
         c = np.cumsum(w[cand])
         u = (rng.random() + np.arange(len(g))) / len(g) * c[-1]
@@ -289,20 +358,24 @@ def draw(P, home_point, work_b, gmina, report=None):
     # szkoły: przydział z pojemnością (waga = liczba uczniów), jądro wokół odległości z czasu EMP
     pools, bd, bd_uni = _pools(P, work_b, gmina)
     sch = _schools(P, bd_uni)
-    grp = lambda a: "SP" if a <= 15 else ("PP" if a <= 19 else "UNI")
+    # A1b: grupa szkoły: uczeń w dniu modelu (sch) wg wieku 6-14 = SP, 15-19 = PP; pozostali ze szkołą w wzorcu (dorośli, policealne, uczelnie, szkoły dla dorosłych) = UNI
+    grp = lambda i: ("SP" if persons.age[i] <= 14 else "PP") if persons.sch[i] else "UNI"
     school_of = {}
     for g in ("SP", "PP", "UNI"):
-        who = [i for i in range(len(persons)) if grp(persons.age[i]) == g and trips.get(persons.emp_pid[i]) is not None
+        who = [i for i in range(len(persons)) if grp(i) == g and trips.get(persons.emp_pid[i]) is not None
                and (trips[persons.emp_pid[i]].d == "school").any()]
         S = sch[sch.g == g].reset_index(drop=True)
-        cap = S.w.to_numpy() * len(who) / S.w.sum()
+        cap = S.w.to_numpy() * P["sample"]   # A1b: pojemność = uczniowie wg SIO (bezwzględnie), wypełnienie < 100% bo brak przyjezdnych i frekwencja
         rem = cap.copy()
         for i in rng.permutation(who):
             tr = trips[persons.emp_pid[i]]
             first = tr[tr.d == "school"].iloc[0]
             dt = first.DUREE * 60 * SPEED[first["mode"]]
             d = np.hypot(S.x.to_numpy() - persons.hx[i], S.y.to_numpy() - persons.hy[i]) + 100
-            p = (np.maximum(rem, 0) + 0.1 * cap) * np.exp(-0.5 * (np.log(d / max(dt, 150.0)) / 0.5) ** 2)
+            ker = np.exp(-0.5 * (np.log(d / max(dt, 150.0)) / 0.5) ** 2)
+            p = np.where(rem > 0, rem, 0.0) * ker   # A1b: twarda pojemność (szkoła z rem <= 0 jest pełna); gdy jądro nie sięga wolnych szkół: najbliższa wolna
+            if not p.sum() > 1e-300:
+                p = np.where(rem > 0, 1.0, 0.0) / d if (rem > 0).any() else cap * ker + 1e-12
             j = rng.choice(len(S), p=p / p.sum())
             rem[j] -= 1
             school_of[i] = (S.x[j], S.y[j], f"{g}{j}")
@@ -348,9 +421,8 @@ def draw(P, home_point, work_b, gmina, report=None):
                 seg = range(start, q + 1)
                 tm = "car" if any(modes[j] == "car" for j in seg) else ("bike" if any(modes[j] == "bike" for j in seg) else None)
                 if tm:
-                    for j in seg:
-                        if modes[j] != tm and not (modes[j] == "walk" and dists[j] < 800):
-                            modes[j] = tm
+                    for j in seg:   # A1b: bez wyjątków (poprzednio piesze < 800 m zostawały): SubtourModeChoice wymaga jednego trybu łańcuchowego w objeździe
+                        modes[j] = tm
                 start = q + 1
             acts = [(a[0], a[1], a[2], (deps[q] if q < len(modes) else np.nan), (modes[q] if q < len(modes) else None)) for q, a in enumerate(acts)]
         for q, a in enumerate(acts):
@@ -361,5 +433,5 @@ def draw(P, home_point, work_b, gmina, report=None):
     persons["school_x"] = [school_of.get(i, (np.nan,) * 3)[0] for i in range(len(persons))]
     persons["school_y"] = [school_of.get(i, (np.nan,) * 3)[1] for i in range(len(persons))]
     persons.attrs["p_out"], persons.attrs["wykluczeni_wyjezdzajacy"] = float(p_out), int(len(drop))
-    persons.attrs["raking"] = F["report"]
+    persons.attrs["raking"] = F["report"]; persons.attrs["uczniowie"] = school_info
     return persons, acts, sch

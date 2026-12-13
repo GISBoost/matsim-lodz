@@ -94,7 +94,13 @@ day_plans = "off"
 day_seed = 41
 emp_tuu = 7                 # EMP: gminy w jednostkach miejskich 200 tys.-2 mln mieszkańców (TUU2017_RES)
 rake_ridge = 0.001          # regularyzacja raking (miękkie ograniczenia)
-day_students_total = 65000  # ZAŁOŻENIE (rząd wielkości, bez BDL): studenci uczelni Łodzi, tylko do wag uczelni wobec szkół policealnych
+day_students_total = 64272   # BDL P3226 (zmienna 377822), studenci uczelni w Łodzi 2024 (rok 2025: brak danych); waga uczelni wobec szkół policealnych
+day_attendance = 0.90        # ZAŁOŻENIE: frekwencja uczniów w dniu modelu (dzień roboczy poza feriami). Źródła krajowej średniej nie znaleziono; wariant 0,85-0,95 w raporcie, dolne ograniczenie: EMP 2019 (77% nieletnich ze szkołą, mieszany dzień roboczy)
+# Stałe z poprzedniej wersji A1 (commit 21a6756), do zachowania pozostałych par w liczbach bezwzględnych (osoby 6+ bez wyjeżdżających, wagi EMP po rakingu):
+day_n_old = 611085            # liczba osób w rakingu (637 385 mieszkańców 6+ minus 9,25% pracujących wyjeżdżających)
+day_child_old_trips = 49458   # podróże do szkoły osób w paśmie EMP <18 lat (0,0809 na osobę × day_n_old)
+day_child_old_persons = 46390 # osoby ze szkołą w paśmie <18 (0,0759 × day_n_old)
+day_adult_school_old = 26428  # podróże do szkoły osób 18+ (0,0432 × day_n_old), zachowane bez zmian
 day_schools = "scenarios/lodz/demand/szkoly_lodz.csv"
 day_shop_c_share = 0.3174   # udział zakupów w centrach handlowych wśród zakupów: GUS tabl. 10, łódzkie, 102892 / (102892 + 229380)
 
