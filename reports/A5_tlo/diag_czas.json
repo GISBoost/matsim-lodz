@@ -1,0 +1,31 @@
+{
+ "trips": 114989,
+ "tv_plan_vs_gus": 0.195,
+ "tv_sim_vs_gus": 0.233,
+ "share_over_40min": {
+  "gus": 0.169,
+  "plan": 0.083,
+  "sim": 0.326
+ },
+ "mean_min_sim": 33.6,
+ "mean_min_plan": 22.0,
+ "beeline_kmh_sim": {
+  "bike": 8.4,
+  "car": 11.5,
+  "pt": 9.0,
+  "ride": 23.1,
+  "walk": 3.5
+ },
+ "beeline_kmh_plan": {
+  "car": 23.1,
+  "ride": 23.1,
+  "pt": 15.0,
+  "bike": 8.4,
+  "walk": 3.5
+ },
+ "home_work_km": {
+  "model": 7.58,
+  "random": 7.07
+ },
+ "car_mean_min": 36.1
+}
