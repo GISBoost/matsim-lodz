@@ -31,7 +31,7 @@ W symulacji A5 (od drzwi do drzwi, mieszkańcy):
 
 W EMP kierowca i pasażer jadą prawie tak samo (28,6 i 27,5 km/h). U nas pasażer jest w szczycie ok. 2,6 razy szybszy, więc długie podróże uciekają w ten tryb: powyżej 20 km to 29% podróży wobec 12% ogółem. Dlatego stała dla pasażera wyszła skrajna (−4,8; Berlin −1,2). Berlin prowadzi pasażera po sieci z czasem auta (`networkModes = car,truck,freight,ride`).
 
-**Poprawka:** tryb `ride` po sieci z czasem przejazdu auta. Wymaga małej zmiany w Javie i w sieci, testu 2 iteracji i nowej kalibracji stałych, więc powinna wejść **przed C3**.
+**Poprawione (D19):** `ride` po sieci z czasem auta, odświeżanym co iterację. Test 2 iteracji na planach A1c: pasażer 17,2 km/h (7–9: 14,1), kierowca 13,7 (10,7).
 
 ### Odległości z EMP potwierdzają D17
 

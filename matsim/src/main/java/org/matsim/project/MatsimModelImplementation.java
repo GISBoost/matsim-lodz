@@ -19,10 +19,13 @@
 package org.matsim.project;
 
 import org.apache.logging.log4j.core.tools.picocli.CommandLine;
+import org.matsim.api.core.v01.Id;
 import org.matsim.api.core.v01.Scenario;
+import org.matsim.api.core.v01.TransportMode;
 import org.matsim.application.MATSimApplication;
 import org.matsim.core.config.Config;
 import org.matsim.core.config.ConfigUtils;
+import org.matsim.core.controler.AbstractModule;
 import org.matsim.core.controler.Controler;
 import org.matsim.core.controler.OutputDirectoryHierarchy.OverwriteFileSetting;
 import org.matsim.simwrapper.SimWrapperModule;
@@ -42,6 +45,10 @@ import org.matsim.core.scoring.functions.CharyparNagelLegScoring;
 import org.matsim.core.scoring.functions.CharyparNagelMoneyScoring;
 import org.matsim.core.scoring.functions.ScoringParameters;
 import org.matsim.core.scoring.functions.ScoringParametersForPerson;
+import org.matsim.vehicles.Vehicle;
+import org.matsim.vehicles.VehicleType;
+import org.matsim.vehicles.VehicleUtils;
+import org.matsim.vehicles.Vehicles;
 
 /**
  * @author nagel
@@ -80,7 +87,25 @@ public class MatsimModelImplementation extends MATSimApplication {
 	@Override
 	protected void prepareScenario(Scenario scenario) {
 
-		// possibly modify scenario here
+		// ride as a network mode (routing.networkModes contains ride): passengers use the links open to cars
+		if ( scenario.getConfig().routing().getNetworkModes().contains( TransportMode.ride ) ) {
+			for ( Link link : scenario.getNetwork().getLinks().values() ) {
+				if ( link.getAllowedModes().contains( TransportMode.car ) ) {
+					java.util.Set<String> modes = new java.util.HashSet<>( link.getAllowedModes() );
+					modes.add( TransportMode.ride );
+					link.setAllowedModes( modes );
+				}
+			}
+			// the router needs a vehicle id for every network mode; ride is not simulated, so all passengers share one technical vehicle
+			Vehicles vehicles = scenario.getVehicles();
+			VehicleType type = VehicleUtils.createVehicleType( Id.create( "ride", VehicleType.class ), TransportMode.ride );
+			vehicles.addVehicleType( type );
+			Id<Vehicle> rideId = Id.createVehicleId( "ride" );
+			vehicles.addVehicle( VehicleUtils.createVehicle( rideId, type ) );
+			for ( Person person : scenario.getPopulation().getPersons().values() ) {
+				VehicleUtils.insertVehicleIdsIntoPersonAttributes( person, java.util.Map.of( TransportMode.ride, rideId ) );
+			}
+		}
 
 		// ---
 
@@ -89,7 +114,17 @@ public class MatsimModelImplementation extends MATSimApplication {
 	@Override
 	protected void prepareControler(Controler controler) {
 
-		// possibly modify controler here
+		// ride: routed and timed with the congested car travel times, as in MATSim Open Berlin (not simulated in the qsim)
+		if ( controler.getConfig().routing().getNetworkModes().contains( TransportMode.ride ) ) {
+			controler.addOverridingModule( new AbstractModule() {
+				@Override
+				public void install() {
+					addTravelTimeBinding( TransportMode.ride ).to( networkTravelTime() );
+					addTravelDisutilityFactoryBinding( TransportMode.ride ).to( carTravelDisutilityFactoryKey() );
+					addControllerListenerBinding().to( org.matsim.lodz.RideTravelTimes.class );
+				}
+			} );
+		}
 
 //		controler.addOverridingModule( new OTFVisLiveModule() ) ;
 		// R3: dashboardy SimWrapper (TripDashboard, TrafficDashboard...) liczone po ostatniej iteracji
