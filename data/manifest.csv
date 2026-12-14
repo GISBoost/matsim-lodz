@@ -1,4 +1,5 @@
 path,url,downloaded_utc,bytes,sha256
+data/raw/atlas/atlas_lodzi_P-64_siec_drogowo_uliczna.pdf,https://nowa.mapa.lodz.pl/wp-content/uploads/pdf/atlas_miasta_Lodzi/P-64.pdf,2026-12-14T20:12Z,26429147,0a5f6a6f5bf60b09129490aeb0e5fad76090b78c7aae90d6ec5aaeea7b9374c8
 data/raw/badania_ruchu/sump_lodzkie/gadzinski_goras_2019_50lat.pdf,https://www.ejournals.eu/pliki/art/17733,2026-10-29T16:32Z (kopia z matsim-kutno),294134,a3b1863f7556c473f4d9293b9e20a450539d5b9e187dae82d93e9192df5acef8
 data/raw/badania_ruchu/sump_lodzkie/gus_zasady_metodologiczne_mobilnosc.pdf,https://stat.gov.pl/files/gfx/portalinformacyjny/pl/defaultstronaopisowa/5851/1/1/prezentacje_zasady_metodologiczne.pdf,2026-10-29T16:32Z (kopia z matsim-kutno),802522,9c4b57f47c1c92f8ff9bb267c99961f5ed458d2eac93c6e197867784f2206480
 data/raw/badania_ruchu/sump_lodzkie/lodz_mgr_2023.pdf,https://www.geonika.cz/mgr/articles/10361-Volume_31_Issue_1_Paper_2.pdf,2026-10-29T16:32Z (kopia z matsim-kutno),6064937,03c87b7f5552e7d761bf4dceee611d8e20cea1ac9e9d34f35c9e8f9836a1d816

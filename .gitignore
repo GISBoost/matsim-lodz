@@ -37,3 +37,4 @@ reports/L8_kalibracja/pasy/bdot_klasy.csv
 
 scenarios/lodz_modes/*.xml.gz
 scenarios/lodz_modes/_asc_*.xml
+scenarios/lodz/validation/atlas2009_szczyt.csv
