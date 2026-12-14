@@ -73,8 +73,15 @@ def osm_addresses():
     return a
 
 
+def in_city(x, y):
+    import geopandas as gpd
+    city = gpd.read_file("scenarios/lodz/area/gmina.geojson").to_crs(2180).geometry.union_all()
+    return gpd.GeoSeries(gpd.points_from_xy(x, y), crs=2180).within(city).to_numpy()
+
+
 def locate(sio):
     a = osm_addresses()
+    a = a[in_city(a.x, a.y)].reset_index(drop=True)   # tylko adresy w Łodzi: bez tego 54 z 305 szkół trafiało na ulicę o tej samej nazwie w innej gminie (ERRORS 25)
     a["s"], a["n"] = a.street.map(norm_street), a.no.map(norm_no)
     a["num"] = a.n.str.extract(r"^(\d+)")[0].astype(float)
     exact = a.drop_duplicates(["s", "n"]).set_index(["s", "n"])[["x", "y"]]
@@ -121,6 +128,8 @@ if __name__ == "__main__":
     d = d.rename(columns={"Ulica": "ulica", "Numer domu": "numer", "Miejscowość": "miejsc"})
     loc = locate(d)
     d["x"], d["y"], d["tier"] = zip(*loc)
+    k = d.tier != "brak"
+    assert in_city(d.x[k], d.y[k]).all(), "szkoła Łodzi poza granicą miasta"
     out = d[["RSPO", "Nazwa placówki", "Typ podmiotu", "grupa", "uczniowie", "ulica", "numer", "x", "y", "tier"]]
     out.columns = ["rspo", "nazwa", "typ", "grupa", "uczniowie", "ulica", "numer", "x", "y", "tier"]
     out.to_csv(OUT, index=False, float_format="%.1f", lineterminator="\n")

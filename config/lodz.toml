@@ -92,6 +92,14 @@ max_border_km = 100
 # errands nie są wtedy zapisywane (zastępuje je plan dnia), przyjeżdżający, wyjeżdżający, tło i ciężkie bez zmian.
 day_plans = "off"
 day_seed = 41
+# A1c (docs/projekt/plan_a1c_cele.md): wybór celu. "emp_time" = jądro wokół odległości z czasu EMP (A1b, bajt w bajt); "gravity" = atrakcyjność × L^b · exp(c·L)
+day_dest = "emp_time"
+day_decay_set = "lodz2000"
+# [b, c], L w km po sieci; Rudnicki 2014, tab. 4 (Łódź 2000) i tab. 3 (Kraków 2003): praca, nauka, dom-inne, nie związane z domem (docs/research/lit_odleglosci.md)
+day_decay_lodz2000 = { work = [-0.76, -0.046], school = [-1.27, -0.18], other = [-0.74, -0.23], nhb = [-0.90, -0.11] }
+day_decay_krakow2003 = { work = [0.0, -0.17], school = [-0.40, -0.23], other = [-0.85, -0.22], nhb = [-0.85, -0.22] }
+day_detour = 1.35            # ZAŁOŻENIE: droga / linia prosta
+day_min_km = 0.5             # ZAŁOŻENIE: najmniejsze L (funkcja potęgowa rośnie bez granic przy 0)
 emp_tuu = 7                 # EMP: gminy w jednostkach miejskich 200 tys.-2 mln mieszkańców (TUU2017_RES)
 rake_ridge = 0.001          # regularyzacja raking (miękkie ograniczenia)
 day_students_total = 64272   # BDL P3226 (zmienna 377822), studenci uczelni w Łodzi 2024 (rok 2025: brak danych); waga uczelni wobec szkół policealnych

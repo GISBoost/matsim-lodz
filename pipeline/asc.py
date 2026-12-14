@@ -13,11 +13,11 @@ START = dict(car=-0.53, ride=-1.24, pt=0.40, bike=-1.35, walk=0.0)  # config_10p
 TOL_PP = 0.5
 
 
-def update(asc, share, target):
-    """share, target in % (any scale, normalised here); returns new constants, walk = 0"""
+def update(asc, share, target, step=1.0):
+    """share, target in % (any scale, normalised here); returns new constants, walk = 0; step > 1 = over-relaxation (A4: one round removed only 30-45% of the error)"""
     ts, ss = sum(target.values()), sum(share.values())
     f = lambda m: math.log((target[m] / ts) / max(share[m] / ss, 1e-4))
-    return {m: (0.0 if m == "walk" else asc[m] + f(m) - f("walk")) for m in asc}
+    return {m: (0.0 if m == "walk" else asc[m] + step * (f(m) - f("walk"))) for m in asc}
 
 
 def shares(trips_csv_zst):
@@ -100,7 +100,7 @@ def run(a):
             os.system(f"uv run python -I scenarios/lodz_modes/chain_check.py {out}/output_trips.csv.zst {st}/chain_{tag}.json > /dev/null")
             continue
         if row["max_abs_err_pp"] <= TOL_PP: S["done"] = True
-        else: S["asc"] = update(S["asc"], sh, tgt)
+        else: S["asc"] = update(S["asc"], sh, tgt, a.step)
         S["round"] = r; json.dump(S, open(sf, "w"), indent=1)
         print("plans:", selected_plans(f"{out}/output_plans.xml.zst", st / "plans_next.xml.gz"), flush=True)
         plans = str(st / "plans_next.xml.gz")
@@ -111,7 +111,7 @@ def run(a):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest": selftest(); sys.exit()
     ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--target", default="S2", choices=TARGETS); ap.add_argument("--state", default="state")
-    ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=4); ap.add_argument("--iterations", type=int, default=50)
+    ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=4); ap.add_argument("--step", type=float, default=1.0); ap.add_argument("--iterations", type=int, default=50)
     ap.add_argument("--confirm", action="store_true"); ap.add_argument("--seed", type=int, default=4711); ap.add_argument("--sample", type=float, default=0.1)
     ap.add_argument("--config", default="scenarios/lodz_modes/config_10pct.xml"); ap.add_argument("--plans", default="scenarios/lodz_modes/plans_a3_10pct.xml.gz")
     ap.add_argument("--jar", default="matsim/matsim-example-project-0.0.1-SNAPSHOT.jar"); ap.add_argument("--java", default="java"); ap.add_argument("--xmx", default="13g")

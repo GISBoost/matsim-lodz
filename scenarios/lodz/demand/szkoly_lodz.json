@@ -2,13 +2,13 @@
  "szkoly": 307,
  "uczniowie": 92716,
  "tier": {
-  "T1": 267,
-  "T2": 28,
-  "T1f": 10,
-  "brak": 2
+  "T1": 262,
+  "T2": 23,
+  "T1f": 21,
+  "brak": 1
  },
- "nieumiejscowione": 2,
- "uczniowie_nieumiejscowieni": 466,
+ "nieumiejscowione": 1,
+ "uczniowie_nieumiejscowieni": 36,
  "wg_grupy": {
   "ADU": {
    "n": 9,

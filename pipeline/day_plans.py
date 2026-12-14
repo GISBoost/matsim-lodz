@@ -6,6 +6,8 @@ do GUS Mobilność 2024, łódzkie: tabl. 4 (liczba podróży na osobę), tabl. 
 oraz do struktury ludności Łodzi (wiek × praca × płeć, population_lodz.csv). Losowanie wzorca: systematyczne PPS w warstwie wiek × praca × płeć.
 Cele: praca/służbowe = budynki pracy OSM (jak plans.py), zakupy = sklepy OSM (errands.osm_pool), usługi, zdrowie, rekreacja, odwiedziny, podwożenie = BDOT10k
 (funkcje jak errands.py), szkoła = pojemność wg SIO (pipeline/szkoly.py), odległość = czas EMP × prędkość trybu (log-normalne jądro wokół odległości docelowej).
+A1c (day_dest = "gravity", docs/projekt/plan_a1c_cele.md): waga celu = atrakcyjność × L^b · exp(c·L) (Rudnicki 2014, osobno praca, szkoła, pozostałe z domu, nie z domu);
+praca i szkoła liczone od domu, z wyrównaniem liczby miejsc (więzy po obu stronach, balance). "emp_time" = poprzednia metoda (A1b bajt w bajt).
 Uruchom samodzielnie (uv run python -W ignore pipeline/day_plans.py): wypisuje dopasowanie raking (reports/A1_plany_dnia/raking.json).
 """
 import io
@@ -237,6 +239,23 @@ TYPE = dict(home="home", work="work", business="work", school="education", shop=
             health="health")
 
 
+def decay(d_m, bc, P):
+    """Funkcja odległości L^b · exp(c·L); L = linia prosta [m] × day_detour, w km, najmniej day_min_km."""
+    L = np.maximum(d_m / 1000 * P["day_detour"], P["day_min_km"])
+    return L ** bc[0] * np.exp(bc[1] * L)
+
+
+def balance(ox, oy, x, y, w, bc, P, iters=100):
+    """Więzy po obu stronach: czynniki celów, przy których oczekiwana liczba osób w celu jest proporcjonalna do atrakcyjności w; zwraca też udział osób nie na miejscu."""
+    F = decay(np.hypot(x[None, :] - np.asarray(ox)[:, None], y[None, :] - np.asarray(oy)[:, None]), bc, P)
+    target, bal = w / w.sum() * len(F), np.ones(len(w))
+    for _ in range(iters):
+        q = w * bal
+        got = q * (F / (F @ q)[:, None]).sum(0)
+        bal *= np.divide(target, got, out=np.ones(len(w)), where=got > 0)
+    return bal, float(np.abs(got - target).sum() / len(F) / 2)
+
+
 class Pool:
     """Cele na siatce 300 m: wybór komórki ∝ waga × log-normalne jądro wokół odległości docelowej, potem budynek ∝ waga."""
 
@@ -258,9 +277,16 @@ class Pool:
             c = int(np.abs(np.log(d / max(dt, 150.0))).argmin())
         else:
             c = rng.choice(len(p), p=p / p.sum())
+        return self._building(c, rng)
+
+    def _building(self, c, rng):
         m = self.members[c]
         j = m[rng.choice(len(m), p=self.w[m] / self.w[m].sum())]
         return self.x[j], self.y[j]
+
+    def pick_gravity(self, ox, oy, bc, P, rng, bal=1.0):
+        p = self.cw * bal * decay(np.hypot(self.cx - ox, self.cy - oy), bc, P)
+        return self._building(rng.choice(len(p), p=p / p.sum()), rng)
 
 
 def _pools(P, work_b, gmina):
@@ -357,6 +383,13 @@ def draw(P, home_point, work_b, gmina, report=None):
     persons["hx"], persons["hy"], persons["hid"] = [a[0] for a in hp], [a[1] for a in hp], [a[2] for a in hp]
     # szkoły: przydział z pojemnością (waga = liczba uczniów), jądro wokół odległości z czasu EMP
     pools, bd, bd_uni = _pools(P, work_b, gmina)
+    GRAV = P["day_dest"] == "gravity"
+    assert GRAV or P["day_dest"] == "emp_time", P["day_dest"]
+    BC = P["day_decay_" + P["day_decay_set"]]
+    if GRAV:
+        jobs = [i for i in range(len(persons)) if (q := trips.get(persons.emp_pid[i])) is not None and (q.d == "work").any()]
+        bal, miss = balance(persons.hx[jobs], persons.hy[jobs], pools["work"].cx, pools["work"].cy, pools["work"].cw, BC["work"], P)
+        print(f"cele: gravity {P['day_decay_set']}, praca: {len(jobs)} osób, niewyrównane miejsca {miss:.2%}")
     sch = _schools(P, bd_uni)
     # A1b: grupa szkoły: uczeń w dniu modelu (sch) wg wieku 6-14 = SP, 15-19 = PP; pozostali ze szkołą w wzorcu (dorośli, policealne, uczelnie, szkoły dla dorosłych) = UNI
     grp = lambda i: ("SP" if persons.age[i] <= 14 else "PP") if persons.sch[i] else "UNI"
@@ -367,13 +400,14 @@ def draw(P, home_point, work_b, gmina, report=None):
         S = sch[sch.g == g].reset_index(drop=True)
         cap = S.w.to_numpy() * P["sample"]   # A1b: pojemność = uczniowie wg SIO (bezwzględnie), wypełnienie < 100% bo brak przyjezdnych i frekwencja
         rem = cap.copy()
+        sbal = balance(persons.hx[who], persons.hy[who], S.x.to_numpy(), S.y.to_numpy(), S.w.to_numpy(), BC["school"], P)[0] if GRAV else None
         for i in rng.permutation(who):
             tr = trips[persons.emp_pid[i]]
             first = tr[tr.d == "school"].iloc[0]
             dt = first.DUREE * 60 * SPEED[first["mode"]]
             d = np.hypot(S.x.to_numpy() - persons.hx[i], S.y.to_numpy() - persons.hy[i]) + 100
-            ker = np.exp(-0.5 * (np.log(d / max(dt, 150.0)) / 0.5) ** 2)
-            p = np.where(rem > 0, rem, 0.0) * ker   # A1b: twarda pojemność (szkoła z rem <= 0 jest pełna); gdy jądro nie sięga wolnych szkół: najbliższa wolna
+            ker = decay(d - 100, BC["school"], P) if GRAV else np.exp(-0.5 * (np.log(d / max(dt, 150.0)) / 0.5) ** 2)
+            p = np.where(rem > 0, cap * sbal if GRAV else rem, 0.0) * ker   # A1b: twarda pojemność (szkoła z rem <= 0 jest pełna); gdy jądro nie sięga wolnych szkół: najbliższa wolna
             if not p.sum() > 1e-300:
                 p = np.where(rem > 0, 1.0, 0.0) / d if (rem > 0).any() else cap * ker + 1e-12
             j = rng.choice(len(S), p=p / p.sum())
@@ -400,12 +434,11 @@ def draw(P, home_point, work_b, gmina, report=None):
                     dt = tp.DUREE * 60 * SPEED[tp.mode]
                     if tp.d == "work":
                         if work_xy is None:
-                            work_xy = pools["work"].pick(*cur, dt, rng)
+                            work_xy = pools["work"].pick_gravity(*home, BC["work"], P, rng, bal) if GRAV else pools["work"].pick(*cur, dt, rng)
                         xy = work_xy
-                    elif tp.d == "shop":
-                        xy = pools["shop_c" if rng.random() < P["day_shop_c_share"] else "shop_s"].pick(*cur, dt, rng)
                     else:
-                        xy = pools[tp.d].pick(*cur, dt, rng)
+                        pool = pools[("shop_c" if rng.random() < P["day_shop_c_share"] else "shop_s") if tp.d == "shop" else tp.d]
+                        xy = pool.pick_gravity(*cur, BC["other" if cur == home else "nhb"], P, rng) if GRAV else pool.pick(*cur, dt, rng)
                 d = float(np.hypot(xy[0] - cur[0], xy[1] - cur[1]))
                 m = pick_mode(tp.mode, d, can_drive, r.age, rng.random())
                 T = d / SPEED[m] if d > 0 else 0.0
