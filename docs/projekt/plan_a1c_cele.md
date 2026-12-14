@@ -52,7 +52,7 @@ Czasu z GUS nie użyto do ustalenia funkcji, więc to niezależne potwierdzenie 
 | C1 | kod + plany 1% i 10% | `emp_time` daje identyczny sha256; średnia do pracy 5,2 km ± 5%; ruchliwość i pary celów jak w A1b; korelacja szkół z SIO nie gorsza niż w A1b (SP 0,93, PP 0,96) | ok. 1 h lokalnie |
 | C2 | test 2 iteracji, potem run 10% × 50 it. ze starymi stałymi, 1 seed | rozkład czasu bliżej GUS niż 0,235; mniej niż 15 punktów przekroczonych bez tła; **mediana model/pomiar na mapie 2018 nie spada poniżej bazy N1 (0,85)** | ok. 1 h GHA |
 | C3 | stałe trybów od nowa (cel S2, start od stałych z A4) | ±1 pp w 2 seedach | 4–8 rund × 45 min + kontrola, ok. 4–7 h GHA (noc) |
-| C4 | nowe tło i run 2 seedów | `od_warnings` bez flag; walidacja nie gorsza niż N1 ponad rozrzut seedów | ok. 2 h |
+| C4 | nowe tło w dwóch wariantach: bez atlasu i z atlasem P-64 (D18), run 2 seedów każdy | `od_warnings` bez flag; walidacja nie gorsza niż N1 ponad rozrzut seedów | ok. 2 h |
 | C5 | raport i decyzja o bazie (zamiast A6 na obecnych planach) | decyzja użytkownika | – |
 
 Po C2 zatrzymuję się i pokazuję wynik. Każdy push i upload za osobną zgodą.

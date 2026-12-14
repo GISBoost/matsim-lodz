@@ -31,9 +31,21 @@ Atlas sam jest mniej więcej tak dokładny jak model, ale myli się gdzie indzie
 - Funkcję przeliczającą dopasowano do mapy 2018. Gdyby atlas wszedł do estymacji tła, mapa 2018 nie byłaby już w pełni niezależną walidacją.
 - Licencja atlasu nieznana: odczytane liczby zostają lokalnie, w repo jest tylko skrypt.
 
-## Propozycja (nie wdrożone)
+## Użycie w C4 (D18)
 
-W C4 policzyć estymację tła drugi raz z atlasem jako dodatkowym celem o małej wadze i sprawdzić walidację na licznikach SMH odłożonych na bok. Zostaje tylko, jeśli SMH się poprawi.
+`background_od.py extra=scenarios/lodz/validation/atlas2009_cel.csv extra_w=…`: 76 przekrojów jako słabszy cel obok liczników GPR i SMH. Przekrój z linkiem prawdziwego licznika (też walidacyjnego) jest pomijany. Bez `extra` macierz A5 wychodzi identyczna (sha256).
+
+Próba na danych A5 (sama estymacja, bez symulacji), %RMSE:
+
+| waga atlasu | walidacja krzyżowa (wybór wagi) | GPR walidacja | SMH walidacja |
+|---|---|---|---|
+| 0 (bez atlasu) | 49,6 | 31,2 | 61,6 |
+| **0,1** | **49,0** | 27,7 | 60,2 |
+| 0,25 | 49,9 | 29,0 | 60,0 |
+| 0,5 | 51,0 | 32,9 | 59,7 |
+| 1 | 52,1 | 36,2 | 61,0 |
+
+Zysk jest mały (ok. 1 pp na SMH). Rozstrzyga run w C4.
 
 ## Reszta atlasu
 

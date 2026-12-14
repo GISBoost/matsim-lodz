@@ -18,8 +18,8 @@ m["b"] = m.links.map(bearing); XY = m[["x", "y"]].to_numpy(float)
 def sdr(r):  # median of 2018 points within 35 m of the segment, parallel to it
     A, B = np.array([r.x1, r.y1]), np.array([r.x2, r.y2]); d = B - A
     t = np.clip((XY - A) @ d / (d @ d), .1, .9); dd = np.hypot(*(A + t[:, None] * d - XY).T)
-    q = m[(dd < 35) & (np.abs(np.sin(m.b - np.arctan2(d[1], d[0]))) < .45)]; return q.sdr.median() if len(q) else np.nan
-a["s"] = [sdr(r) for r in a.itertuples()]; k = a.dropna(subset=["s"]).reset_index(drop=True)
+    q = m[(dd < 35) & (np.abs(np.sin(m.b - np.arctan2(d[1], d[0]))) < .45)]; return (q.sdr.median(), *q.iloc[(q.sdr - q.sdr.median()).abs().argmin()][["links", "heavy"]]) if len(q) else (np.nan, "", 0)
+a["s"], a["links"], a["heavy"] = zip(*[sdr(r) for r in a.itertuples()]); k = a.dropna(subset=["s"]).reset_index(drop=True)
 R = lambda p, s: np.sqrt(((p - s) ** 2).mean()) / s.mean() * 100
 h, s = np.log(k.pojazdy_h.to_numpy()), np.log(k.s.to_numpy()); I = range(len(k))
 fit = lambda h, s, deg: np.polyfit(h, s, 1) if deg else (1, (s - h).mean())
@@ -27,6 +27,9 @@ loo = lambda deg: np.array([np.exp(np.dot(fit(np.delete(h, i), np.delete(s, i), 
 print(f"labels {n0}, read ok {len(a)}, matched {len(k)}; peak/SDR median {100 * np.median(k.pojazdy_h / k.s):.1f}%")
 for nm, p in (("mean only", np.array([np.exp(np.delete(s, i).mean()) for i in I])), ("factor", loo(0)), ("power", loo(1))): print(f"leave-one-out {nm}: %RMSE {R(p, k.s):.0f}")
 b, c = fit(h, s, 1); print(f"SDR = {np.exp(c):.0f} * h^{b:.2f}, r = {np.corrcoef(h, s)[0, 1]:.2f}")
+# target for pipeline/background_od.py (extra=): light vehicles per day on the 2018 section (heavy share of 2018), duplicates averaged
+t = k.assign(light=np.exp(c + b * h) * (1 - k.heavy.astype(float) / k.s)).groupby("links").light.mean().round(0).reset_index()
+t.to_csv("scenarios/lodz/validation/atlas2009_cel.csv", index=False, lineterminator="\n"); print("target sections", len(t))
 for nm, d in (("N1", "reports/L8_kalibracja/walidacja_l8p_s4711"), ("A5", "reports/A5_tlo/walidacja_a5_s4711")):
     w = pd.read_csv(d + "/mapa2018_model.csv"); dd, ii = cKDTree(w[["x", "y"]]).query(k[["x", "y"]], k=6); z = []
     for r, u, j in zip(k.itertuples(), dd, ii):

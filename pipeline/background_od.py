@@ -187,12 +187,19 @@ if ZONE_CNT:  # krok 4 poprawek: cel na każdej strefie granicznej = odcinek GPR
     g = pd.concat([g, pd.DataFrame({"nr": 900001 + np.arange(len(zb)), "droga": [f"strefa {k} {r}" for k, r in zip(zb.kind, zb.road)],
                                     "link": zb.id, "gpr": [float(gp_cls.loc[n, CLS_DR].sum()) * 0.5 for n in zb.gpr_nr]})],
                   ignore_index=True)
+g["w"], g["links"] = 1.0, g.link
+if "extra" in OPT:  # A1c C4: dodatkowe, słabsze cele (Atlas P-64, 2009): przekrój = suma linków, waga extra_w; odcinki z linkiem licznika GPR/SMH (też walidacji) pominięte
+    ex, known = pd.read_csv(OPT["extra"]), set(g.link)
+    ex = ex[[not known & set(s.split()) for s in ex.links]]
+    g = pd.concat([g, pd.DataFrame({"nr": [f"X{i}" for i in range(len(ex))], "droga": "atlas", "link": ex.links.str.split().str[0].values, "links": ex.links.values,
+                                    "gpr": ex.light.values, "fit": True, "w": float(OPT["extra_w"])})], ignore_index=True)
+    print("extra targets:", len(ex), "w", OPT["extra_w"])
 vol = []
 for d in runs:
     c = etree.parse(str(d / "output_config.xml"))
     s = float(c.find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
     l = pd.read_csv(d / "output_links.csv.zst", sep=";", dtype={"link": str}).set_index("link")
-    vol.append(g.link.map(l.vol_car).fillna(0) / s)
+    vol.append(g.links.map(lambda q: sum(l.vol_car.get(i, 0) for i in q.split())) / s)
 g["model"] = pd.concat(vol, axis=1).mean(axis=1) if CLS != "heavy" else 0.0
 if ROUTES is not None and CLS != "heavy":  # E1: pracujący z eventów runu z tłem (vol_car zawiera tam też tło)
     s = float(etree.parse(str(ROUTES / "output_config.xml")).find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
@@ -206,7 +213,7 @@ if ROUTES is not None and CLS != "heavy":  # E1: pracujący z eventów runu z t�
     g["model"] = g.link.map(lambda l: kc.get(l, 0) / s)
 g["target"] = (g.gpr - g.model).clip(lower=0)
 g["fit"] = g.fit.astype(bool) & ~g.nr.isin(DROP)  # D5: 1/3 punktów do walidacji (pomiary_lodz.py)
-cnt = {r.link: i for i, r in g.iterrows()}
+cnt = {l: i for i, r in g.iterrows() for l in r.links.split()}
 
 # --- trasy i incydencja ułamkowa ------------------------------------------------------------------------
 pairs = []  # (oi, di, tt_min, {indeks licznika: udział})
@@ -269,7 +276,8 @@ GRP = np.array([0 if O.kind[p[0]] == "entry" and D.kind[p[1]] == "exit" else 1 i
 TT, WOD = np.array([p[2] for p in F]), np.array([O.w[p[0]] * D.w[p[1]] for p in F])
 BOUND = float(OPT.get("bound", "inf"))
 BOUND0 = float(OPT.get("bound0", "inf"))  # Łódź (D9): ograniczenie względem a priori; bez init
-fit = g.fit.to_numpy()
+fit, WT = g.fit.to_numpy(), g.w.to_numpy()
+real = fit & ~g.nr.str.startswith("X").to_numpy()  # CV tylko na prawdziwych licznikach
 gpr_, model_, target_ = g.gpr.to_numpy(), g.model.to_numpy(), g.target.to_numpy()
 idx = [np.array(list(p[3].keys()), dtype=int) for p in F]
 frac = [np.array(list(p[3].values())) for p in F]
@@ -295,7 +303,7 @@ def estimate(tau, fitm, iters, evalm=None):
         A = (M @ csr_matrix((T, (np.arange(len(F)), GRP)), shape=(len(F), len(GRP_NAMES)))).toarray()
         cols = np.flatnonzero(A[fitm].sum(axis=0) > 0)
         alpha = np.zeros(len(GRP_NAMES))
-        alpha[cols] = nnls(A[fitm][:, cols], target_[fitm])[0]
+        alpha[cols] = nnls(A[fitm][:, cols] * np.sqrt(WT[fitm])[:, None], target_[fitm] * np.sqrt(WT[fitm]))[0]
         T = T * alpha[GRP]
     T_init, curve = T.copy(), []
     for it in range(iters + 1):
@@ -305,7 +313,7 @@ def estimate(tau, fitm, iters, evalm=None):
         if it == iters:
             break
         ratio = np.clip(np.where(assigned > 0, np.maximum(target_, 1) / np.maximum(assigned, 1e-9), 1), 0.05, 20)
-        Mf = (diags(fitm.astype(float)) @ M).T  # tylko liczniki fitm
+        Mf = (diags(fitm * WT) @ M).T  # tylko liczniki fitm
         T = T * np.exp((Mf @ np.log(ratio)) / np.maximum(1.0, Mf @ np.ones(len(g))))  # krok ∝ udział: para rzadko przez licznik prawie się nie zmienia
         if INIT is not None and np.isfinite(BOUND):
             T = np.clip(T, T_init / BOUND, T_init * BOUND)
@@ -320,8 +328,8 @@ def estimate(tau, fitm, iters, evalm=None):
 CVK, CV_REP = int(OPT.get("cv", 0)), None
 if CVK:
     TAUS = [float(x) for x in OPT.get("taus", str(TAU)).split(",")]
-    perm = np.random.default_rng(5).permutation(sorted(g[fit].nr.unique()))
-    n_fit, mean_fit = int(fit.sum()), float(gpr_[fit].mean())
+    perm = np.random.default_rng(5).permutation(sorted(g[real].nr.unique()))
+    n_fit, mean_fit = int(real.sum()), float(gpr_[real].mean())
     CV_REP = {}
     for tau in TAUS:
         sse = np.zeros(ITERS + 1)
