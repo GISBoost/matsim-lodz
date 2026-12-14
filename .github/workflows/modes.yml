@@ -60,7 +60,7 @@ jobs:
       - name: Run
         run: |
           O=output/modes_10pct
-          /usr/bin/time -v -o pakiet/czas_pamiec.txt java -Xmx13g -jar $JAR run --config scenarios/lodz_modes/${{ inputs.config }} --output $O --iterations $IT \
+          /usr/bin/time -v -o pakiet/czas_pamiec.txt java -Xmx13g -Dmatsim.preferLocalDtds=true -jar $JAR run --config scenarios/lodz_modes/${{ inputs.config }} --output $O --iterations $IT \
             --config:global.numberOfThreads=${{ inputs.threads }} --config:qsim.numberOfThreads=${{ inputs.threads }} \
             --config:controller.writeEventsInterval=$IT --config:plans.inputPlansFile=${{ inputs.plans }} --config:vehicles.vehiclesFile=../lodz/${{ inputs.vehicles }} > $O.log 2>&1 || (tail -50 $O.log; exit 1)
           test -s $O/output_events.xml.zst

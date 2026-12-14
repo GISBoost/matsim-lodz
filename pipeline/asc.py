@@ -76,13 +76,13 @@ def run(a):
         tag = f"confirm_s{a.seed}" if a.confirm else f"r{r}"
         cfg = Path(a.config).parent / f"_asc_{a.target}_{tag}.xml"; write_config(a.config, S["asc"], cfg)  # next to the base config (relative inputs)
         out = f"output/asc_{a.target}_{tag}"
-        cmd = [a.java, f"-Xmx{a.xmx}", "-jar", a.jar, "run", "--config", str(cfg), "--output", out, "--iterations", str(a.iterations),
+        cmd = [a.java, f"-Xmx{a.xmx}", "-Dmatsim.preferLocalDtds=true", "-jar", a.jar, "run", "--config", str(cfg), "--output", out, "--iterations", str(a.iterations),
                f"--config:plans.inputPlansFile={Path(plans).resolve().as_posix()}", f"--config:global.randomSeed={a.seed}",
                f"--config:controller.writeEventsInterval={a.iterations if a.confirm else 0}"] + [f"--config:{x}" for x in a.set]
         print(" ".join(cmd), flush=True)
         # the config sits in state/, so inputs relative to scenarios/lodz_modes are given absolute
         import shutil, time
-        for k in range(3):  # matsim.org sometimes serves a broken DTD: retry early crashes only
+        for k in range(3):  # retry early crashes only (DTDs come from the jar, ERRORS 22)
             t0 = time.time(); rc = subprocess.run(cmd).returncode
             if rc == 0: break
             if k == 2 or time.time() - t0 > 900: raise SystemExit(f"MATSim failed, exit {rc}")
