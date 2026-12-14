@@ -42,7 +42,7 @@ jobs:
           mv in/${{ inputs.vehicles }} scenarios/lodz/; mv in/${{ inputs.plans }} scenarios/lodz_modes/
           for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done
           python -m pip install -q uv && uv sync --frozen
-          JAVA=java OUT=scenarios/lodz_modes sh pipeline/build_lodz_pt.sh > build_pt.log 2>&1; ls -la scenarios/lodz_modes
+          JAVA=java OUT=scenarios/lodz_modes sh pipeline/build_lodz_pt.sh > build_pt.log 2>&1 || { tail -40 build_pt.log; sleep 20; JAVA=java OUT=scenarios/lodz_modes sh pipeline/build_lodz_pt.sh; }; ls -la scenarios/lodz_modes
           cp reports/A4_asc/asc.json state/
       - name: Run (constants fixed)
         run: |
