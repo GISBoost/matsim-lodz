@@ -26,6 +26,7 @@ on:
         default: "4"
 env:
   PYTHONIOENCODING: utf-8
+  JAVA_TOOL_OPTIONS: -Dmatsim.preferLocalDtds=true   # matsim.org sometimes serves HTML instead of the DTD (ERRORS 26)
   GH_TOKEN: ${{ github.token }}
   JAR: matsim/matsim-example-project-0.0.1-SNAPSHOT.jar
   IT: ${{ inputs.mode == 'test' && '2' || inputs.iterations }}

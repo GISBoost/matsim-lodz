@@ -16,6 +16,7 @@ on:
         default: "plans_a5_N1_10pct_vehicles.xml.gz"
 env:
   PYTHONIOENCODING: utf-8
+  JAVA_TOOL_OPTIONS: -Dmatsim.preferLocalDtds=true   # matsim.org sometimes serves HTML instead of the DTD (ERRORS 26)
   GH_TOKEN: ${{ github.token }}
   IT: ${{ inputs.mode == 'test' && '2' || '50' }}
 jobs:
