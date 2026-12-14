@@ -39,7 +39,7 @@ Data: 2026-12-12. Stan: **przyjęty przez użytkownika 2026-12-12, A0–A2 w tok
 | ceny biletów, parkowania, paliwa | uchwały i cenniki miasta | **do zebrania w A3** | |
 | **Łódzkie Badanie Ruchu** | Via Vistula dla UMŁ: start X 2026, ankiety domowe ok. 9 tys. osób (Łódź + 15 gmin), kamery w ponad 360 punktach, potoki w pojazdach | w realizacji, 18 miesięcy | prasa podaje wyniki w 2027; 18 miesięcy od startu to wiosna 2028 |
 
-**Sprzeczność do rozstrzygnięcia: udział komunikacji publicznej.** Badanie 2021 daje ok. 16%. Liczba pasażerów oznacza 500–610 tys. wsiadań w dniu roboczym, co przy 1,3 wsiadania na podróż i 85% mieszkańców wśród pasażerów (ZAŁOŻENIA, także dzielnik 300 dni) daje **28–34%** podróży. SUMP ŁOM podaje 47,1% podróży zrównoważonych razem.
+**Sprzeczność do rozstrzygnięcia: udział komunikacji publicznej.** Badanie 2021 daje ok. 16%. Liczba pasażerów oznacza 500–610 tys. wsiadań w dniu roboczym, co przy 1,3 wsiadania na podróż i 85% mieszkańców wśród pasażerów (ZAŁOŻENIA, także dzielnik 300 dni) daje **28–34%** podróży. SUMP ŁOM podaje 47,1% podróży zrównoważonych razem. **Wycofane 2026-12-14 (uwaga użytkownika, ERRORS 23):** nie wiadomo, czy liczba miasta to bilety, podróże czy wsiadania, więc przedziałów 500–610 tys. i 28–34% nie używamy.
 
 **Uzupełnienie 2026-12-13:** w podpróbie Łodzi z pilotażu GUS 2015 (429 osób 16+) komunikacja ma 41,7%, w 2013 r. 45,5% ([tabela badań](../../reports/podzial_zadan/podzial_zadan.md)). Cel S2 (20%) leży między badaniami z 2015 i 2021.
 
@@ -75,7 +75,7 @@ Każdy etap: opcja w configu (`off` odtwarza bazę bajt w bajt), test skryptem, 
 | **A1 plany dnia** | wszyscy mieszkańcy Łodzi, 10%; przeważone dzienniczki; szkoła i uczelnia; łańcuchy; pasażerowie i dzieci bez auta | `pipeline/day_plans.py`, `pipeline/szkoly.py`, rozszerzenie `validate_plans.py` | ruchliwość 1,84 ± 2%, osoby bez podróży 26,7% ± 1 pp, pary celów GUS ± 1 pp, uczniowie na szkołę r > 0,9, sha256 powtarzalny | 2–3 sesje |
 | **A2 komunikacja** | kolej do rozkładu, dojście pieszo, przesiadki; porównanie czasów z rozkładu i zrealizowanego GTFS | `pipeline/build_lodz_pt.sh`, `pipeline/pt_czasy.py` | 30 par punktów: czas modelu w ±20% planera (easy-OTP lub easy-R5), każda linia ma kursy jak w GTFS | 1–2 sesje |
 | **A3 wybór trybu** | scoring w zł, ceny, `SubtourModeChoice`, `carAvail`; tło i ciężarówki tylko zmieniają trasę | `scenarios/lodz_modes/config_10pct.xml`, workflow `modes.yml` | brak aut u osób `never`, auto i rower wracają do domu, udziały stabilne w ostatnich 10 iteracjach | 1–2 sesje |
-| **A4 stałe ASC** | 5–8 runów × 50 iteracji do podziału S2 (D16; wcześniej S); seedy 4711 i 1 | `pipeline/asc.py` | każdy tryb ± 1 pp; kontrola bez dopasowania: podział wg odległości i celu, wsiadania 380–500 tys./dobę | 1 sesja + noc na GHA |
+| **A4 stałe ASC** | 5–8 runów × 50 iteracji do podziału S2 (D16; wcześniej S); seedy 4711 i 1 | `pipeline/asc.py` | każdy tryb ± 1 pp; kontrola bez dopasowania: podział wg odległości i celu; wsiadania tylko informacyjnie (ERRORS 23) | 1 sesja + noc na GHA |
 | **A5 tło** | nowa estymacja tła na nowym popycie (to dopasowanie: **dopiero za osobną zgodą**) | istniejący `background_od.py` | walidacja nie gorsza niż N1 ponad rozrzut seedów | 1 sesja + GHA |
 | **A6 nowa baza** | walidacja: natężenia, screenlines, pasażerowie, czasy; decyzja o przełączeniu | raport końcowy | decyzja użytkownika | 1 sesja |
 | **A7 dane z badania** | wymiana dzienniczków EMP i podziału S2 na Łódzkie Badanie Ruchu | te same skrypty, inne wejście | jak A1 i A4 | gdy dane będą dostępne |
@@ -93,7 +93,7 @@ Kolejność: A0 → A1 i A2 (niezależne) → A3 → A4 → A5 → A6. Pierwszy 
 
 | ryzyko | skutek | co robimy |
 |---|---|---|
-| nieznany udział komunikacji (16–34%) | złe stałe ASC, błędne scenariusze | dwa podziały docelowe, kontrola liczbą wsiadań, wyniki scenariuszy podawane dla obu |
+| nieznany udział komunikacji (16–34%) | złe stałe ASC, błędne scenariusze | dwa podziały docelowe, kontrola liczbą wsiadań dopiero z pomiaru w pojazdach, wyniki scenariuszy podawane dla obu |
 | francuskie wzorce dnia | obce godziny (np. przerwa na obiad w domu) | przeważenie do GUS, godziny wyjazdu porównane z GBR 2022 |
 | czas i pamięć: 123 tys. agentów przy 10% zamiast 81 tys., plus 10 tys. kursów | run dłuższy niż 6 h | A0 mierzy to najpierw; awaryjnie mniej iteracji z ciepłym startem |
 | 50 iteracji to mało dla wyboru trybu (Berlin używa więcej) | niezbieżne udziały | start od sensownych trybów, kolejne runy z planów poprzedniego, `InformedModeChoice` |
