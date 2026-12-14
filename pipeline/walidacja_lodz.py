@@ -79,6 +79,7 @@ def metrics(m, o):
             "rmse": round(float(np.sqrt(((m - o) ** 2).mean()))), "pct_rmse_fhwa": round(float(np.sqrt(((m - o) ** 2).mean()) / o.mean() * 100), 1),
             "mape": round(float((np.abs(m - o) / o).mean() * 100), 1), "rmspe": round(float(np.sqrt((((m - o) / o) ** 2).mean()) * 100), 1),
             "median_ratio": round(float(np.median(m / o)), 3), "geh_lt5_share": round(float((geh < 5).mean()), 3),
+            "sqv10k": round(float((1 / (1 + np.sqrt((m - o) ** 2 / (10000 * o)))).mean()), 3),  # Friedrich et al. 2019, daily volumes (f = 10000)
             "ols_slope": round(float(coef[0]), 3), "r2": round(float(r2), 3)}
 
 

@@ -11,6 +11,12 @@ TARGETS = {"S2": dict(car=46, ride=12, pt=20, walk=16, bike=6),  # current targe
            "S": dict(car=42, ride=11, pt=25, walk=18, bike=4), "B2021": dict(car=66, ride=6, pt=16, walk=11, bike=1)}  # earlier targets
 START = dict(car=-0.53, ride=-1.24, pt=0.40, bike=-1.35, walk=0.0)  # config_10pct.xml (Berlin 6.3 starting values)
 TOL_PP = 0.5
+# D20: form of utility of MATSim Open Berlin 7.0 (Rakow 2026, tab. 9.1: performing, bike, ride, taste sigmas estimated jointly on SrV 2018).
+# marginalUtilityOfMoney keeps our 55 zl/h (5.501 / 55); sigmas are transferred from Berlin (ZAŁOŻENIE, no Polish estimate). Module modeTaste: MatsimModelImplementation.java
+BERLIN7 = [('<param name="performing" value="6.88" />', '<param name="performing" value="5.501" />'),
+           ('<param name="marginalUtilityOfMoney" value="0.125" />', '<param name="marginalUtilityOfMoney" value="0.10002" />'),
+           ('<param name="marginalUtilityOfTraveling_util_hr" value="-6.88" />', '<param name="marginalUtilityOfTraveling_util_hr" value="-4.443" />'),
+           ('<module name="scoring">', '<module name="modeTaste">\n\t\t<param name="car" value="1.507" />\n\t\t<param name="pt" value="1.738" />\n\t\t<param name="bike" value="0.880" />\n\t\t<param name="ride" value="2.861" />\n\t</module>\n\t<module name="scoring">')]
 
 
 def update(asc, share, target, step=1.0):
@@ -28,8 +34,14 @@ def shares(trips_csv_zst):
     return {m: float(vc.get(m, 0.0)) for m in START}, len(r)
 
 
-def write_config(base, asc, out):
+def write_config(base, asc, out, utility="base"):
     s = open(base, encoding="utf8").read()
+    if utility == "berlin7":
+        for a, b in BERLIN7:
+            assert s.count(a) == 1, a
+            s = s.replace(a, b)
+        s, n = re.subn(r'(<param name="mode" value="bike" /><param name="constant" value="[^"]*" /><param name="marginalUtilityOfTraveling_util_hr" value=")0.0', r"\g<1>-1.309", s)
+        assert n == 1
     for m, v in asc.items():
         s, n = re.subn(r'(<param name="mode" value="%s" /><param name="constant" value=")[^"]*(")' % m, r"\g<1>%.6f\2" % v, s)
         assert n == 1, m
@@ -74,7 +86,7 @@ def run(a):
         if S["done"] and not a.confirm:
             print("targets reached, skip round", r); continue
         tag = f"confirm_s{a.seed}" if a.confirm else f"r{r}"
-        cfg = Path(a.config).parent / f"_asc_{a.target}_{tag}.xml"; write_config(a.config, S["asc"], cfg)  # next to the base config (relative inputs)
+        cfg = Path(a.config).parent / f"_asc_{a.target}_{tag}.xml"; write_config(a.config, S["asc"], cfg, a.utility)  # next to the base config (relative inputs)
         out = f"output/asc_{a.target}_{tag}"
         cmd = [a.java, f"-Xmx{a.xmx}", "-Dmatsim.preferLocalDtds=true", "-jar", a.jar, "run", "--config", str(cfg), "--output", out, "--iterations", str(a.iterations),
                f"--config:plans.inputPlansFile={Path(plans).resolve().as_posix()}", f"--config:global.randomSeed={a.seed}",
@@ -111,7 +123,7 @@ def run(a):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "selftest": selftest(); sys.exit()
     ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--target", default="S2", choices=TARGETS); ap.add_argument("--state", default="state")
-    ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=4); ap.add_argument("--step", type=float, default=1.0); ap.add_argument("--iterations", type=int, default=50)
+    ap.add_argument("--first", type=int, default=1); ap.add_argument("--last", type=int, default=4); ap.add_argument("--step", type=float, default=1.0); ap.add_argument("--utility", default="base", choices=["base", "berlin7"]); ap.add_argument("--iterations", type=int, default=50)
     ap.add_argument("--confirm", action="store_true"); ap.add_argument("--seed", type=int, default=4711); ap.add_argument("--sample", type=float, default=0.1)
     ap.add_argument("--config", default="scenarios/lodz_modes/config_10pct.xml"); ap.add_argument("--plans", default="scenarios/lodz_modes/plans_a3_10pct.xml.gz")
     ap.add_argument("--jar", default="matsim/matsim-example-project-0.0.1-SNAPSHOT.jar"); ap.add_argument("--java", default="java"); ap.add_argument("--xmx", default="13g")

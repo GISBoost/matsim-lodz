@@ -25,6 +25,9 @@ import org.matsim.api.core.v01.TransportMode;
 import org.matsim.application.MATSimApplication;
 import org.matsim.core.config.Config;
 import org.matsim.core.config.ConfigUtils;
+import org.matsim.core.config.groups.TasteVariationsConfigParameterSet;
+import org.matsim.core.population.PersonUtils;
+import org.matsim.core.population.PopulationUtils;
 import org.matsim.core.controler.AbstractModule;
 import org.matsim.core.controler.Controler;
 import org.matsim.core.controler.OutputDirectoryHierarchy.OverwriteFileSetting;
@@ -43,6 +46,7 @@ import org.matsim.core.scoring.functions.CharyparNagelActivityScoring;
 import org.matsim.core.scoring.functions.CharyparNagelAgentStuckScoring;
 import org.matsim.core.scoring.functions.CharyparNagelLegScoring;
 import org.matsim.core.scoring.functions.CharyparNagelMoneyScoring;
+import org.matsim.core.scoring.functions.ModeUtilityParameters;
 import org.matsim.core.scoring.functions.ScoringParameters;
 import org.matsim.core.scoring.functions.ScoringParametersForPerson;
 import org.matsim.vehicles.Vehicle;
@@ -79,13 +83,42 @@ public class MatsimModelImplementation extends MATSimApplication {
 			config.global().setRelativeToleranceForSampleSizeFactors( 1.0 );
 		}
 
+		// personal tastes (D20): module modeTaste holds the standard deviation of the mode constant per mode
+		if ( config.getModules().containsKey( MODE_TASTE ) ) {
+			tasteSigmas = new java.util.TreeMap<>( config.getModules().get( MODE_TASTE ).getParams() );
+			config.removeModule( MODE_TASTE ); // MATSim rejects config groups without a typed class
+			TasteVariationsConfigParameterSet taste = new TasteVariationsConfigParameterSet();
+			taste.setVariationsOf( java.util.Set.of( ModeUtilityParameters.Type.constant ) );
+			taste.setExcludeSubpopulations( java.util.Set.of( "stale_auto", "tlo", "ciezkie" ) ); // they do not choose a mode
+			config.scoring().getScoringParametersPerSubpopulation().values().forEach( p -> p.addParameterSet( taste ) );
+		}
+
 		// ---
 
 		return config;
 	}
 
+	private static final String MODE_TASTE = "modeTaste";
+	private java.util.Map<String, String> tasteSigmas = java.util.Map.of();
+
+	/** Fixed normal deviation of a mode constant; depends only on person and mode, so it is the same in every run, round and seed. */
+	static double taste(String person, String mode, double sigma) {
+		return sigma * new java.util.SplittableRandom( ( (long) person.hashCode() << 32 ) ^ mode.hashCode() ).nextGaussian();
+	}
+
 	@Override
 	protected void prepareScenario(Scenario scenario) {
+
+		if ( !tasteSigmas.isEmpty() ) {
+			for ( Person person : scenario.getPopulation().getPersons().values() ) {
+				if ( "person".equals( PopulationUtils.getSubpopulation( person ) ) ) {
+					java.util.Map<String, java.util.Map<ModeUtilityParameters.Type, Double>> tastes = new java.util.TreeMap<>();
+					tasteSigmas.forEach( (mode, sigma) -> tastes.put( mode, java.util.Map.of( ModeUtilityParameters.Type.constant,
+							taste( person.getId().toString(), mode, Double.parseDouble( sigma ) ) ) ) );
+					PersonUtils.setModeTasteVariations( person, tastes );
+				}
+			}
+		}
 
 		// ride as a network mode (routing.networkModes contains ride): passengers use the links open to cars
 		if ( scenario.getConfig().routing().getNetworkModes().contains( TransportMode.ride ) ) {

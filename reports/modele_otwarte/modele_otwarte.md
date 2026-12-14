@@ -2,7 +2,7 @@
 
 Punkt wyjścia: [lista otwartych modeli MATSim](https://matsim.org/install/open-data-models/) i 38 repozytoriów [matsim-scenarios](https://github.com/matsim-scenarios).
 Czytane: kod (Île-de-France, Aleksandria, Berlin), skrypty kalibracji (Berlin, Drezno, Kioto), kroki budowy (Berlin, Kioto, Meksyk), opisy README pozostałych dużych miast.
-**Nieprzeczytane:** pełny artykuł o Aleksandrii (J. Urban Technology 2025) i główny artykuł o Paryżu (TR-C 2021), serwisy blokują pobieranie. Wnioski o tych modelach pochodzą z kodu, README i artykułów hEART 2020 oraz Data in Brief.
+Artykuły pobrane później przez użytkownika: [artykuly.md](artykuly.md).
 
 ## 1. Porównanie kroków
 
