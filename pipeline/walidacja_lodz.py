@@ -62,6 +62,11 @@ def volumes(d):
 vl, vh = zip(*(volumes(d) for d in runs))
 VL = pd.concat(vl, axis=1).fillna(0).mean(axis=1)
 VH = pd.concat(vh, axis=1).fillna(0).mean(axis=1)
+# przegląd 2026-12-15 (ryzyko 3): GPR i SMH liczą autobusy, model ich nie ma na jezdniach; dodajemy przejazdy z rozkładu ZDiT (autobusy_linki.py).
+# AUTOBUSY=0 odtwarza walidacje sprzed tej zmiany.
+BUS = os.environ.get("AUTOBUSY", "1") != "0"
+if BUS:
+    VH = VH.add(pd.read_csv(VAL / "autobusy_linki.csv", dtype={"link": str}).set_index("link").buses.astype(float), fill_value=0)
 VT = VL.add(VH, fill_value=0)
 
 
@@ -93,7 +98,7 @@ sec = c.groupby("nr").agg(klasa=("klasa", "first"), droga=("droga", "first"), fi
 sec["src"] = np.where(sec.klasa == "SMH", "SMH", "GPR")
 gp = pd.read_csv(VAL / "gpr_punkty.csv", dtype={"nr": str}).drop_duplicates("nr").set_index("nr")  # współrzędne punktów GPR (w liczniki_linki tylko SMH)
 sec["E"], sec["N"] = sec.E.fillna(sec.nr.map(gp.E)), sec.N.fillna(sec.nr.map(gp.N))
-rep = {"runs": [str(r) for r in runs], "counts": {}}
+rep = {"runs": [str(r) for r in runs], "autobusy_z_rozkladu": BUS, "counts": {}}
 for name, q in (("dopasowanie", sec[sec.fit]), ("walidacja", sec[~sec.fit])):
     rep["counts"][name] = {cls: {**{src: metrics(q[q.src == src][f"mod_{k}"], q[q.src == src][f"obs_{k}"]) for src in ("GPR", "SMH")},
                                  "razem": metrics(q[f"mod_{k}"], q[f"obs_{k}"])} for cls, k in (("lekkie", "l"), ("ciezkie", "h"))}

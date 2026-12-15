@@ -201,6 +201,10 @@ for d in runs:
     l = pd.read_csv(d / "output_links.csv.zst", sep=";", dtype={"link": str}).set_index("link")
     vol.append(g.links.map(lambda q: sum(l.vol_car.get(i, 0) for i in q.split())) / s)
 g["model"] = pd.concat(vol, axis=1).mean(axis=1) if CLS != "heavy" else 0.0
+if CLS == "heavy" and OPT.get("bus"):  # przegląd 2026-12-15: autobusy ZDiT z rozkładu (autobusy_linki.py) to znana część ciężkich na liczniku
+    _bus = pd.read_csv(OPT["bus"], dtype={"link": str}).set_index("link").buses
+    g["model"] = g.links.map(lambda q: sum(float(_bus.get(i, 0)) for i in q.split()))
+    print("buses on counted sections:", round(g.model.sum()))
 if ROUTES is not None and CLS != "heavy":  # E1: pracujący z eventów runu z tłem (vol_car zawiera tam też tło)
     s = float(etree.parse(str(ROUTES / "output_config.xml")).find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
     want, kc = set(g.link), {}
