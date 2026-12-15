@@ -1,10 +1,10 @@
 """A4 chart: calibration rounds, final shares vs target S2, mode by distance and by purpose (two seeds averaged).
-usage: uv run python -I reports/A4_asc/wykres.py"""
-import json, textwrap
+usage: uv run python -I reports/A4_asc/wykres.py [<dir/> <gha run id>]"""
+import json, sys, textwrap
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-R = "reports/A4_asc/"
+R, RUN = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else ("reports/A4_asc/", "49166911681")  # A1c C3 reuses it
 J = [json.load(open(f"{R}analyze_confirm_s{s}.json", encoding="utf8")) for s in (4711, 1)]
 h = pd.read_csv(R + "history.csv"); r = h[h.tag.str.match(r"r\d")]
 BG, FG, GR = "#11161c", "#e6e6e6", "#8892a0"
@@ -35,6 +35,6 @@ for a in ax:
 for a in ax[:2]: a.legend(facecolor=BG, edgecolor=GR, labelcolor=FG, fontsize=8)
 cap = ("Jak czytać: lewy górny – linie = udziały w kolejnych rundach, przerywane = cel S2 (46/12/20/16/6, ZAŁOŻENIE D16). Prawy górny – szare = cel, kolorowe = dwa przebiegi kontrolne ze stałymi "
        "zamrożonymi po rundzie 8. Dół – każdy słupek to 100% podróży w grupie, średnia 2 seedów, kolory jak wyżej; n = liczba podróży w próbce 10%; odległość w linii prostej. Dolnych wykresów nie dopasowywano i nie ma do nich pomiaru z Łodzi. "
-       "Źródło: run GHA 49166911681. Skrypt: reports/A4_asc/wykres.py")
+       f"Źródło: run GHA {RUN}. Skrypt: reports/A4_asc/wykres.py")
 fig.tight_layout(rect=(0, .07, 1, 1)); fig.text(.01, .01, textwrap.fill(cap, 200), color=GR, fontsize=8, va="bottom")
-fig.savefig(R + "a4_asc.png", dpi=130, facecolor=BG)
+fig.savefig(R + ("a4_asc.png" if len(sys.argv) < 3 else "asc.png"), dpi=130, facecolor=BG)

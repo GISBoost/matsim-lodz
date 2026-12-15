@@ -14,6 +14,12 @@ on:
       vehicles:
         description: "vehicles asset of release modes-inputs-v1"
         default: "plans_a5_N1_10pct_vehicles.xml.gz"
+      asc:
+        description: "fixed mode constants (A1c C4: reports/A1c_cele/c3_b7/asc.json)"
+        default: "reports/A4_asc/asc.json"
+      utility:
+        description: "base | berlin7 (D20)"
+        default: "base"
 env:
   PYTHONIOENCODING: utf-8
   JAVA_TOOL_OPTIONS: -Dmatsim.preferLocalDtds=true   # matsim.org sometimes serves HTML instead of the DTD (ERRORS 26)
@@ -44,10 +50,10 @@ jobs:
           for i in 1 2 3; do (cd matsim && bash ./mvnw -B -q package -DskipTests) && break; sleep 30; done
           python -m pip install -q uv && uv sync --frozen
           JAVA=java OUT=scenarios/lodz_modes sh pipeline/build_lodz_pt.sh > build_pt.log 2>&1 || { tail -40 build_pt.log; sleep 20; JAVA=java OUT=scenarios/lodz_modes sh pipeline/build_lodz_pt.sh; }; ls -la scenarios/lodz_modes
-          cp reports/A4_asc/asc.json state/
+          cp ${{ inputs.asc }} state/asc.json
       - name: Run (constants fixed)
         run: |
-          uv run python -I pipeline/asc.py run --target S2 --state state --confirm --seed ${{ matrix.seed }} --iterations $IT \
+          uv run python -I pipeline/asc.py run --target S2 --state state --confirm --seed ${{ matrix.seed }} --iterations $IT --utility ${{ inputs.utility }} \
             --plans scenarios/lodz_modes/${{ inputs.plans }} --set vehicles.vehiclesFile=../lodz/${{ inputs.vehicles }}
       - uses: actions/upload-artifact@v4
         if: always()

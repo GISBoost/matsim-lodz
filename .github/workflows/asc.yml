@@ -158,3 +158,4 @@ jobs:
             output/asc_*_confirm_*/output_trips.csv.zst
             output/asc_*_confirm_*/output_events.xml.zst
             output/asc_*_confirm_*/modestats.csv
+            output/asc_*_confirm_*/output_config.xml

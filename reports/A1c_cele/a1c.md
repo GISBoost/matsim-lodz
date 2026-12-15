@@ -63,3 +63,75 @@ Run GHA 49381690889, seed 1 (seed 4711 padł na imporcie rozkładu, ERRORS 26). 
 - Część niedoboru to tryby: stare stałe przy krótszych podróżach dają 37,9% kierowców zamiast 46% (pieszo 27,2% zamiast 16%). Mieszkańcy robią autem 2,9 mln km na dobę. Po dojściu do 46% będzie ich więcej; czy mediana wróci do 0,85, pokaże C3.
 - Tło jest jeszcze z A5, dobrane do dłuższych podróży. Nowe powstaje w C4.
 - Popytu nie podkręcamy pod liczniki (plan, ryzyka).
+
+## C3: stałe trybów na nowych planach, dwa warianty (2026-12-15)
+
+Runy GHA [49397207868](https://github.com/GISBoost/matsim-lodz/actions/runs/49397207868) (`base`: dotychczasowe funkcje użyteczności) i [49397244599](https://github.com/GISBoost/matsim-lodz/actions/runs/49397244599) (`berlin7`: indywidualne upodobania do trybów i parametry Open Berlin 7.0, D20). Po 8 rund × 50 iteracji, potem 2 przebiegi kontrolne (seed 4711 i 1). Pasażer jedzie już po sieci z korkami (D19).
+
+| % podróży mieszkańców | kierowca | pasażer | komunikacja | pieszo | rower | maks. odchyłka |
+|---|---|---|---|---|---|---|
+| cel S2 | 46 | 12 | 20 | 16 | 6 | – |
+| base, seed 4711 / 1 | 46,6 / 46,0 | 11,9 / 11,9 | 19,8 / 20,1 | 15,9 / 16,1 | 5,8 / 5,9 | 0,64 / 0,14 pp |
+| berlin7, seed 4711 / 1 | 47,1 / 46,7 | 11,7 / 11,7 | 19,6 / 19,8 | 15,7 / 15,9 | 5,8 / 5,9 | **1,10** / 0,73 pp |
+| stałe base (`c3_base/asc.json`) | 0,487 | −1,850 | 0,300 | 0 | −1,628 | |
+| stałe berlin7 (`c3_b7/asc.json`) | 1,748 | −3,588 | 0,130 | 0 | −1,698 | |
+
+Stałe w berlin7 są większe co do modułu, bo rozrzut upodobań (σ pasażera 2,86) przesuwa średnią użyteczność. Kryterium ±1 pp: base spełnia, berlin7 przekracza o 0,1 pp w jednym seedzie (kierowca; w ostatnich 10 iteracjach udział auta waha się o 3,4 pp).
+
+### Porównanie wariantów
+
+| miara | C2 (stałe A4) | C3 base | C3 berlin7 | cel / źródło |
+|---|---|---|---|---|
+| odchyłka rozkładu czasu od GUS (TV), seed 4711 / 1 | 0,115 | 0,114 / 0,115 | **0,107 / 0,106** | < 0,235 |
+| podróże > 40 min | 13,3% | 9,4% | 12,3% | GUS 16,9% |
+| pieszo w podróżach < 1 km | – | 60% | 50% | brak pomiaru dla Łodzi |
+| auto w podróżach < 1 km | – | 26% | 31% | brak pomiaru dla Łodzi |
+| średnia odległość rowerem (linia prosta) | 5,1 km | 3,0 km | 2,9 km | EMP 4,7 km (Francja, po sieci) |
+| średnia odległość pasażer | – | 4,7 km | 4,1 km | – |
+| średni czas komunikacją | – | 29 min | 33 min | – |
+
+%RMSE wg FHWA, w nawiasie mediana model/pomiar, w drugim wierszu SQV (Friedrich 2019, f = 10 000; 1 = idealnie). Średnia 2 seedów, tło jeszcze z A5.
+
+| run | GPR dopas. | GPR walid. | SMH dopas. | SMH walid. | ciężkie walid. | tab. 3 | mapa 2018 |
+|---|---|---|---|---|---|---|---|
+| C2 (seed 1) | 25,7% (0,88) | 32,5% (0,88) | 35,9% (0,85) | 38,5% (0,68) | 30,3% (0,84) | 55,9% (0,47) | 45,9% (0,70) |
+| C3 base | 25,0% (0,87) | 31,9% (0,88) | 34,0% (0,88) | 42,2% (0,75) | 30,1% (0,84) | 51,5% (0,49) | 42,3% (**0,77**) |
+| SQV | 0,84 | 0,77 | 0,76 | 0,71 | 0,90 | 0,59 | 0,70 |
+| C3 berlin7 | 25,2% (0,87) | 32,0% (0,88) | 34,1% (0,87) | 41,3% (0,75) | 30,6% (0,85) | 52,2% (0,49) | 42,8% (**0,76**) |
+| SQV | 0,84 | 0,77 | 0,75 | 0,71 | 0,90 | 0,58 | 0,70 |
+
+Tab. 3: p75 przekrojów ulicy, ciężkie: GPR + SMH razem (jak w A5). Walidacja: `walidacja_c3_{base,b7}/`.
+
+![C3 base](c3_base/asc.png)
+![C3 berlin7](c3_b7/asc.png)
+
+**Jak czytać wykresy.** Lewy górny: linie = udziały w kolejnych rundach, przerywane = cel S2. Prawy górny: szare = cel, kolorowe = dwa przebiegi kontrolne. Dół: każdy słupek to 100% podróży w grupie (średnia 2 seedów), n = podróże w próbce 10%, odległość w linii prostej. Rysuje `reports/A4_asc/wykres.py <katalog> <run>`.
+
+### Wnioski
+
+- **Na ulicach oba warianty są takie same** (różnice 0,1–0,9 pp, poniżej rozrzutu seedów). Mapa 2018: mediana 0,70 → 0,76–0,77, nadal poniżej bramki 0,85. Dojście do 46% kierowców pomogło, ale nie wystarczyło; dalej C4 (nowe tło).
+- **berlin7 lepiej odtwarza czasy podróży** (TV 0,107 wobec 0,115, podróże > 40 min 12,3% wobec 9,4%, GUS 16,9%), bo część osób wybiera komunikację mimo dłuższego czasu.
+- **berlin7 gorzej na krótkich trasach**: auto w 31% podróży poniżej 1 km wobec 26% w base. Osoby z dużym upodobaniem do auta jadą nim wszędzie. Pomiaru dla Łodzi brak, więc nie wiadomo, który wariant jest bliżej.
+- Literatura: Rakow (2026) wprowadza upodobania głównie dla realnej reakcji na zmiany oferty (elastyczność), nie dla lepszego dopasowania stanu obecnego. U nas dopasowanie stanu obecnego wychodzi podobne, więc o wyborze decyduje to, do czego model ma służyć (scenariusze zmian → berlin7).
+- Rower: średnia 2,9–3,0 km zamiast 5,1 km w C2. Wcześniejsza anomalia (rower opłacalny tylko na długich trasach, jak w przykładzie Meksyku u Rakowa) zniknęła razem z krótszymi podróżami i wyższą stałą.
+
+**Wybór do C4: berlin7** (rekomendacja, do akceptacji). Tło liczone z eventów jednego wariantu; przy różnicach natężeń poniżej rozrzutu seedów zamiana wariantu nie zmieni tła ponad szum.
+
+## C4: nowe tło z eventów C3 berlin7 (2026-12-15, w toku)
+
+Kroki jak w A5: ruch bez tła z eventów obu przebiegów kontrolnych (`nobg_links.py`), estymacja lekkich (`background_od.py cls=lcv prior=all cv=5 taus=15,30,60`), ciężkie bez zmian (`background_od_a5_heavy.csv`), plany: mieszkańcy i dojeżdżający ze stanu C3 berlin7 po rundzie 8 + nowe tło (`swap_background.py`).
+
+| macierz lekkich | podróże/dobę | CV %RMSE (τ = 15) | iteracje | `od_warnings` |
+|---|---|---|---|---|
+| `a5` (stare cele) | 439 069 | 49,6 | 6 | bez flag |
+| **`a1c_c4`** (bez atlasu) | 413 234 | 43,8 | 3 | bez flag (S1 4,3) |
+| `a1c_c4a0.1` (atlas, waga 0,1) | 417 870 | **43,2** | 4 | bez flag (S1 5,7) |
+| atlas, waga 0,25 / 0,5 / 1 | 389 tys. / 345 tys. / 277 tys. | 44,0 / 44,6 / 45,0 | 3 / 2 / 1 | – |
+
+CV wybiera wagę atlasu 0,1, tak jak w próbie na danych A5. Sam atlas nie jest częścią CV (liczone tylko na licznikach GPR/SMH dopasowania).
+
+**Punkty przekroczone przez sam ruch bez tła: 8 ze 124** (A5: 15). Zostały: PD24 4,3×, odcinek GPR 10064 (droga 705) 3,2×, PD8 1,7×, PD19 1,7×, PD4 1,5×, PD17 1,3×, 91605 1,2×, PD16 1,0×.
+
+Plany: 63 635 mieszkańców i dojeżdżających (ci sami co w stanie C3, każdy z pojazdem), tło 41 323 (atlas: 41 787), ciężkie 6 537. Test lokalny 2 iteracji: rc 0, `check_events` ok.
+
+Następny krok: run `a5.yml` mode=full, `asc=reports/A1c_cele/c3_b7/asc.json`, `utility=berlin7`, 2 seedy na wariant.
