@@ -1,0 +1,80 @@
+lp,ulica,sdr,osm_names,model,model_max,model_p75
+1,Aleja Marszałka Józefa Piłsudskiego,71154,Aleja Marszałka Józefa Piłsudskiego,39360.0,49839.0,41424.0
+2,Rokicińska,71154,Rokicińska,20641.0,39259.0,35183.75
+3,Aleja Jana Pawła II,68704,Aleja Jana Pawła II,38366.5,42263.0,41474.25
+4,Aleja Włókniarzy,68704,Aleja Włókniarzy,41306.0,50793.0,45495.0
+5,Autostrada A1,61303,,,,
+6,Doktora Stefana Kopcińskiego,54318,Doktora Stefana Kopcińskiego,29839.0,40412.0,30943.0
+7,Droga krajowa nr 14,48357,,,,
+8,Aleja Grzegorza Palki,47738,Aleja Grzegorza Palki,28247.5,34648.0,33033.25
+9,Bolesława Limanowskiego,47710,Bolesława Limanowskiego,14236.0,47734.0,15492.0
+10,Aleksandrowska,47710,Aleksandrowska,25612.0,47734.0,38843.0
+11,Zachodnia,44160,Zachodnia,26651.0,37641.0,35633.0
+12,Strykowska,43745,Strykowska,15074.0,24219.0,16149.0
+13,Aleja Adama Mickiewicza,43188,Aleja Adama Mickiewicza,24718.0,47494.0,36941.5
+14,Aleksandra Puszkina,40570,Aleksandra Puszkina,8398.0,17712.0,9818.0
+15,Generała Jarosława Dąbrowskiego,40570,Generała Jarosława Dąbrowskiego,21866.0,28933.0,25015.0
+16,Inflacka,40342,,,,
+17,Ignacego Jana Paderewskiego,36696,Ignacego Jana Paderewskiego,18928.0,20940.0,20166.0
+18,Aleja Tadeusza Kościuszki,33498,Aleja Tadeusza Kościuszki,8250.0,10674.0,9397.0
+19,Władysława Broniewskiego,33484,Rondo Władysława Broniewskiego|Władysława Broniewskiego,13132.0,20701.0,14086.0
+20,Aleja Marszałka Edwarda Śmigłego-Rydza,32378,Aleja Marszałka Edwarda Śmigłego-Rydza,30522.0,40412.0,33470.5
+21,Zgierska,31341,Zgierska,19742.0,28987.0,24473.0
+22,Pabianicka,31275,Pabianicka,48490.0,52874.0,51043.5
+23,Rzgowska,31272,Rzgowska,19215.0,32013.0,19799.5
+24,Stanisława Przybyszewskiego,30911,Stanisława Przybyszewskiego,12626.0,30455.0,25864.0
+25,Generała Walerego Wróblewskiego,30468,Generała Walerego Wróblewskiego,9032.0,9430.0,9259.75
+26,Niższa,29821,Niższa,9632.5,10740.0,10141.25
+27,Maratońska,29368,Maratońska,11927.5,18420.0,15323.0
+28,Zielona,28070,Zielona,7873.0,16568.0,11217.5
+29,Gabriela Narutowicza,28023,Prezydenta Gabriela Narutowicza,7086.0,9381.0,8180.25
+30,Północna,26399,Północna,17069.0,24239.0,17749.0
+31,Ogrodowa,26246,Ogrodowa,6528.0,17231.0,10745.0
+32,Aleja Generała Zygmunta Waltera-Janke,26144,Aleja Generała Zygmunta Waltera-Janke,9872.0,20824.0,12791.5
+33,Aleja księdza biskupa Władysława Bandurskiego,26144,Aleja Księdza Biskupa Władysława Bandurskiego,34894.0,41073.0,37800.0
+34,Krzemieniecka,25918,Krzemieniecka,14753.0,17151.0,17136.0
+35,Krakowska,25918,Krakowska,12362.0,13047.0,12519.5
+36,Traktorowa,25823,Traktorowa,10767.5,12517.0,11674.0
+37,Stefana Żeromskiego,25804,Stefana Żeromskiego,12958.0,20781.0,17511.0
+38,Pojezierska,25488,Pojezierska,8036.0,10137.0,8937.0
+39,Aleja Politechniki,25261,Aleje Politechniki,20860.0,23341.0,21098.75
+40,Aleja Unii Lubelskiej,24421,Aleja Unii Lubelskiej,6279.0,8551.0,6415.75
+41,Drewnowska,24185,Drewnowska,8284.0,11094.0,8863.0
+42,Aleja Generała Władysława Sikorskiego,24063,Aleje Generała Władysława Sikorskiego,13837.0,15611.0,14309.0
+43,Rąbieńska,23864,Rąbieńska,6382.0,16407.0,7102.0
+44,Złotno,23864,Złotno,5905.0,21195.0,6201.5
+45,Brzezińska,23542,Brzezińska,12972.0,19615.0,13522.0
+46,Pomorska,23542,Pomorska,5864.0,11318.0,8686.5
+47,Wojska Polskiego,23542,Wojska Polskiego,12553.0,19600.0,18385.0
+48,Julianowska,22816,Julianowska,13971.5,14309.0,14154.0
+49,Konstantynowska,21939,Konstantynowska,18470.0,22447.0,18783.5
+50,Generała Lucjana Żeligowskiego,21773,Generała Lucjana Żeligowskiego,4510.0,10079.0,7423.5
+51,Obywatelska,21757,Obywatelska,16842.0,19351.0,18448.5
+52,Marcina Kasprzaka,21684,Marcina Kasprzaka,8253.5,9878.0,9019.5
+53,Henryka Sienkiewicza,21476,Henryka Sienkiewicza,6406.0,12081.0,9301.5
+54,Łagiewnicka,21089,Łagiewnicka,8765.0,17160.0,14698.0
+55,Lutomierska,20929,Lutomierska,5846.0,9288.0,6571.0
+56,Franciszkańska,20428,Franciszkańska,2140.0,7000.0,4021.25
+57,Niciarniana,20329,Niciarniana,9926.0,16155.0,15805.0
+58,Milionowa,19999,Milionowa,9370.0,10055.0,9823.0
+59,Piotrkowska,19843,Piotrkowska,8576.5,19663.0,14601.5
+60,Retkińska,19758,Retkińska,6142.0,9548.0,7518.0
+61,Plac Kościelny,19739,Plac Kościelny,14068.0,14068.0,14068.0
+62,Paradna,19687,Paradna,8721.0,10771.0,10412.0
+63,Bukowa,19522,,,,
+64,Kolumny,19181,Kolumny,4149.0,14535.0,10661.0
+65,Sieradzka,19173,,,,
+66,Stefana Jaracza,18998,Stefana Jaracza,3102.0,9062.0,3962.5
+67,Rojna,18715,Rojna,4502.5,6798.0,5324.5
+68,Śląska,18502,Śląska,9892.5,15224.0,12907.5
+69,Lodowa,18474,Lodowa,5084.0,9008.0,7661.75
+70,Szczecińska,18347,Szczecińska,6286.0,12061.0,9262.5
+71,Bankowa,18115,Bankowa,5706.0,5711.0,5708.5
+72,Wólczańska,18082,Wólczańska,10921.0,16327.0,14256.0
+73,Radwańska,17936,Radwańska,7519.0,9204.0,7687.5
+74,Aleja Władysława Bartoszewskiego,17667,Aleja Władysława Bartoszewskiego,25611.0,32447.0,26645.0
+75,Srebrzyńska,17629,Srebrzyńska,5954.0,7100.0,6355.0
+76,Aleja Książąt Polskich,17577,Aleja Książąt Polskich,7565.0,7565.0,7565.0
+77,Zakładowa,17577,Zakładowa,7035.0,10208.0,8048.0
+78,Aleja Rodziny Grohmanów,17171,Aleja Rodziny Grohmanów,2825.0,3142.0,2930.0
+79,Wydawnicza,17171,Wydawnicza,4196.0,5096.0,5096.0

@@ -1,0 +1,159 @@
+{
+ "modestats_last10_pp_max_change": {
+  "bike": 0.57,
+  "car": 3.69,
+  "pt": 1.05,
+  "ride": 0.93,
+  "walk": 1.13
+ },
+ "modestats_last_iter_all_agents_pct": {
+  "bike": 4.74,
+  "car": 59.9,
+  "pt": 14.18,
+  "ride": 8.45,
+  "walk": 12.74
+ },
+ "residents_trips": 115048,
+ "residents_modes_pct": {
+  "car": 39.78,
+  "pt": 21.29,
+  "walk": 19.13,
+  "ride": 12.69,
+  "bike": 7.11
+ },
+ "residents_by_end_activity_pct": {
+  "education": {
+   "walk": 32.28,
+   "pt": 26.42,
+   "ride": 17.91,
+   "bike": 11.84,
+   "car": 11.56,
+   "n": 12960
+  },
+  "escort": {
+   "car": 47.76,
+   "walk": 22.91,
+   "pt": 14.35,
+   "ride": 7.79,
+   "bike": 7.18,
+   "n": 5094
+  },
+  "health": {
+   "car": 37.09,
+   "pt": 23.08,
+   "walk": 19.61,
+   "ride": 14.27,
+   "bike": 5.94,
+   "n": 2305
+  },
+  "home": {
+   "car": 38.91,
+   "pt": 21.26,
+   "walk": 19.74,
+   "ride": 12.96,
+   "bike": 7.12,
+   "n": 53710
+  },
+  "leisure": {
+   "car": 43.43,
+   "pt": 21.3,
+   "walk": 15.84,
+   "ride": 12.37,
+   "bike": 7.07,
+   "n": 3113
+  },
+  "service": {
+   "car": 37.9,
+   "pt": 23.88,
+   "walk": 16.93,
+   "ride": 15.26,
+   "bike": 6.02,
+   "n": 963
+  },
+  "shop": {
+   "car": 39.83,
+   "pt": 21.45,
+   "walk": 20.74,
+   "ride": 12.18,
+   "bike": 5.8,
+   "n": 12138
+  },
+  "visit": {
+   "car": 34.92,
+   "walk": 24.67,
+   "pt": 22.03,
+   "ride": 11.51,
+   "bike": 6.87,
+   "n": 2546
+  },
+  "work": {
+   "car": 56.89,
+   "pt": 19.51,
+   "ride": 10.28,
+   "walk": 8.08,
+   "bike": 5.24,
+   "n": 22219
+  }
+ },
+ "residents_by_distance_km_pct": {
+  "<1": {
+   "walk": 59.66,
+   "car": 23.26,
+   "ride": 7.0,
+   "pt": 5.27,
+   "bike": 4.81,
+   "n": 21933
+  },
+  "1-2": {
+   "car": 34.98,
+   "walk": 23.2,
+   "pt": 22.89,
+   "ride": 11.3,
+   "bike": 7.63,
+   "n": 20325
+  },
+  "2-5": {
+   "car": 43.16,
+   "pt": 26.16,
+   "ride": 13.78,
+   "bike": 9.67,
+   "walk": 7.23,
+   "n": 41995
+  },
+  "5-10": {
+   "car": 50.67,
+   "pt": 26.47,
+   "ride": 16.55,
+   "bike": 5.39,
+   "walk": 0.91,
+   "n": 25352
+  },
+  "10-20": {
+   "car": 57.21,
+   "pt": 23.96,
+   "ride": 16.97,
+   "bike": 1.74,
+   "walk": 0.12,
+   "n": 4136
+  },
+  ">20": {
+   "ride": 60.0,
+   "car": 40.0,
+   "n": 5
+  }
+ },
+ "car_legs_never": 0,
+ "boardings_sample": 29888,
+ "boardings_scaled": 298880,
+ "pt_vehicle_load": {
+  "vehicles_with_passengers": 6773,
+  "vehicles_total": 10235,
+  "median_max_load_vs_capacity": 0.133,
+  "p95": 0.4,
+  "max": 1.733,
+  "vehicles_over_capacity": 13,
+  "over_80pct": 34
+ },
+ "stuckAndAbort": 0,
+ "stuck_leg_modes": {}
+}

@@ -117,7 +117,7 @@ Tab. 3: p75 przekrojów ulicy, ciężkie: GPR + SMH razem (jak w A5). Walidacja:
 
 **Wybór do C4: berlin7** (rekomendacja, do akceptacji). Tło liczone z eventów jednego wariantu; przy różnicach natężeń poniżej rozrzutu seedów zamiana wariantu nie zmieni tła ponad szum.
 
-## C4: nowe tło z eventów C3 berlin7 (2026-12-15, w toku)
+## C4: nowe tło z eventów C3 berlin7 (2026-12-15)
 
 Kroki jak w A5: ruch bez tła z eventów obu przebiegów kontrolnych (`nobg_links.py`), estymacja lekkich (`background_od.py cls=lcv prior=all cv=5 taus=15,30,60`), ciężkie bez zmian (`background_od_a5_heavy.csv`), plany: mieszkańcy i dojeżdżający ze stanu C3 berlin7 po rundzie 8 + nowe tło (`swap_background.py`).
 
@@ -135,3 +135,36 @@ CV wybiera wagę atlasu 0,1, tak jak w próbie na danych A5. Sam atlas nie jest 
 Plany: 63 635 mieszkańców i dojeżdżających (ci sami co w stanie C3, każdy z pojazdem), tło 41 323 (atlas: 41 787), ciężkie 6 537. Test lokalny 2 iteracji: rc 0, `check_events` ok.
 
 Następny krok: run `a5.yml` mode=full, `asc=reports/A1c_cele/c3_b7/asc.json`, `utility=berlin7`, 2 seedy na wariant.
+
+### Wyniki C4 (runy 49601484231 i 49603760470, 2 seedy MATSim, z autobusami ZDiT, D22)
+
+%RMSE lekkich wg FHWA, w nawiasie mediana model/pomiar. Bramka D23: walidacja GPR i SMH nie gorsza od porównania o więcej niż rozrzut seedów planów.
+
+| wariant | GPR dopas. | **GPR walid.** | SMH dopas. | **SMH walid.** | ciężkie walid. | tab. 3 (p75) | mapa 2018 |
+|---|---|---|---|---|---|---|---|
+| baza N1 (tylko auto) | 15,3% (0,91) | 30,0% (0,93) | 31,7% (0,96) | 54,6% (0,88) | 27,4% (0,86) | 45,0% (0,61) | 41,7% (0,87) |
+| C3 berlin7, tło A5 | 25,2% (0,87) | 32,0% (0,88) | 34,1% (0,87) | 41,3% (0,75) | 29,8% (0,91) | 51,5% (0,50) | 42,2% (0,77) |
+| **C4, tło bez atlasu** | 25,1% (0,86) | **29,8%** (0,87) | 33,8% (0,92) | **42,6%** (0,76) | 30,0% (0,88) | 49,3% (0,53) | 41,3% (0,81) |
+| C4, tło z atlasem 0,1 | 24,3% (0,86) | 28,4% (0,88) | 36,2% (0,91) | 41,4% (0,77) | 30,5% (0,93) | 50,0% (0,51) | 39,7% (0,79) |
+| rozrzut 3 seedów planów | 0,4 pp | **0,3 pp** | 1,2 pp | **1,4 pp** | 0,8 pp | 0,0 pp | 0,2 pp |
+
+Udziały: C4 46,8 / 11,7 / 19,8 / 15,8 / 5,9 (maks. odchyłka 0,86 pp), atlas 46,9 / 11,8 / 19,6 / 15,8 / 6,0; 0 stuck.
+
+- **C4 przechodzi bramkę D23.** GPR walidacja 29,8% wobec 30,0% w bazie N1, SMH walidacja 42,6% wobec 54,6%. Względem C3 (stare tło) GPR −2,2 pp, ponad rozrzut.
+- **Mapa 2018: mediana 0,81** (po korekcie mapy ÷ 1,05: 0,85). Do tej pory najbliżej bazy N1 (0,87).
+- **Atlas:** GPR walidacja −1,4 pp (ponad rozrzut 0,3), SMH walidacja −1,2 pp (**poniżej** rozrzutu 1,4), SMH dopasowanie +2,4 pp gorzej. Kryterium D18 (poprawa SMH ponad rozrzut) **niespełnione**. Mapa 39,7% nie jest w tym wariancie niezależna.
+- Tło ciężkie w C4 jest jeszcze ze starej macierzy A5. Z nową macierzą (autobusy jako znana część celu) liczy się run C4b [49657475020](https://github.com/GISBoost/matsim-lodz/actions/runs/49657475020).
+
+### Rozrzut seedów planów (przegląd, ryzyko 1)
+
+Runy 49608113937, 49608144283, 49608175487: trzy zestawy planów (seed planów, wyjść i planów dnia 4711/41/32, 1, 2), ta sama macierz tła, stałe C3 berlin7, **zimny start**, po 2 seedy MATSim. Wiersze z tabeli wyżej, średnie z 2 seedów MATSim:
+
+| seed planów | GPR walid. | SMH walid. | mapa 2018 | kierowca |
+|---|---|---|---|---|
+| 4711 | 30,5% | 37,0% | 43,7% | 39,9% |
+| 1 | 30,5% | 36,5% | 43,8% | 39,8% |
+| 2 | 30,8% | 37,9% | 43,6% | 39,6% |
+
+Rozrzut seedów planów w Łodzi jest mały (0,3 pp GPR, 1,4 pp SMH), tego samego rzędu co seedy MATSim. Wcześniejsze werdykty „ponad rozrzut” zostają. W Kutnie rozrzut był większy, bo jest tam mniej agentów i liczników.
+
+**Zimny start daje 40% kierowców zamiast 46%.** Stałe C3 dobrano na planach z ciepłym startem (8 rund), więc obowiązują tylko z nim (ERRORS 29).
