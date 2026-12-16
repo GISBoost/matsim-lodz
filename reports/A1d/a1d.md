@@ -24,3 +24,7 @@
 - Ciężkie: bez zmian (`a1c_c4_heavy`, C4b).
 - `od_warnings`: brak flag (S1 4,05, S2 12,3%), plik `od_warnings_a1d.json`.
 - Plany: mieszkańcy ze stanu kalibracji a1d (`state-S2-cal2/plans_next`) i nowe tło. Pliki: `plans_a1d_bg_10pct`, `plans_a1d_bg_N1_10pct_vehicles`.
+
+## Run nocny (2026-12-16)
+
+Test lokalny 2 iteracji: rc 0, 2 utknięte nogi pt, auto 42% (ciepły start). Run GHA [49898247491](https://github.com/GISBoost/matsim-lodz/actions/runs/49898247491): `a5.yml` full (50 it., seedy 4711 i 1), stałe `reports/A1d/asc/asc.json`, berlin7. Następnie walidacja z autobusami, bramka D23 wobec C4b, profil dobowy i TomTom ponownie (ok. 263 zapytań).
