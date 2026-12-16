@@ -209,7 +209,7 @@ def fit(P, pop, verbose=False):
     cons += [("pocz. " + c, O[:, i], o_t[c]) for i, c in enumerate(CATS) if c not in ("home", "school")] + [("pocz. home", O[:, 0], o_t["home"])]
     cons += [(f"para {a}-{b}", Pp[:, j], pair_t[j]) for j, (a, b) in enumerate(PAIRS) if b != "school"]
     cons += [(f"czas kl.{j}", T[:, j], time_t[j]) for j in range(12)]
-    if P.get("day_dep_rake", "off") == "gbr":
+    if P.get("day_dep_rake", "off") in ("gbr", "gbr_inne"):
         # D24: home -> work departure hour as raking target (GBR Gdańsk 2022, config departure_profile); EMP peaks an hour late (przeglad 2026-12-16).
         # Classes from 11 h merged (each < 1%); home -> other purposes not raked (conflicts with GUS pairs, no convergence).
         pf = pd.read_csv(P["departure_profile"])
@@ -221,6 +221,18 @@ def fit(P, pop, verbose=False):
         H = np.zeros((len(ind), len(pf))); np.add.at(H, (rr, ci), 1)
         sh = (pf.share_pct / pf.share_pct.sum()).to_numpy()
         cons += [(f"godz. dom-praca {a}-{b}", H[:, j], pair_t[0] * sh[j]) for j, (a, b) in enumerate(zip(pf.from_h, pf.to_h))]
+    if P.get("day_dep_rake", "off") == "gbr_inne":
+        # D25: home -> other purposes (not work / school) departure hour in coarse classes day_dep_inne_classes (GBR errand_departure); EMP has a
+        # French lunch gap at 11-13 h (przeglad 2026-12-16). 17 classes do not converge with the GUS pairs, 5 do. Total = GUS home -> other pairs.
+        E = np.array(P["day_dep_inne_classes"], float)
+        pf = pd.read_csv(P["errand_departure"])
+        shi = np.bincount(np.clip(np.searchsorted(E, pf.from_h.to_numpy(), side="right") - 1, 0, len(E) - 1), weights=pf.share_pct.to_numpy(), minlength=len(E))
+        hi = ((t.o == "home") & ~t.d.isin(["work", "school", "home"])).to_numpy()
+        rr = t.IDENT_IND.map(pd.Series(np.arange(len(ind)), ind.pid)).to_numpy()[hi]
+        ci = np.clip(np.searchsorted(E, t.dep_s.to_numpy()[hi] / 3600, side="right") - 1, 0, len(E) - 1)
+        H = np.zeros((len(ind), len(E))); np.add.at(H, (rr, ci), 1)
+        tot = sum(pair_t[j] for j, (a, b) in enumerate(PAIRS) if a == "home" and b not in ("work", "school", "home"))
+        cons += [(f"godz. dom-inne od {E[j]:g}", H[:, j], tot * shi[j] / shi.sum()) for j in range(len(E))]
     A = np.column_stack([c[1] for c in cons]); b = np.array([c[2] for c in cons])
     w, res = tilt(A, b, ind.pond_indC.to_numpy(), P.get("rake_ridge", 1e-3))
     got = w @ A
