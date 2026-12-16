@@ -168,3 +168,19 @@ Runy 49608113937, 49608144283, 49608175487: trzy zestawy planów (seed planów, 
 Rozrzut seedów planów w Łodzi jest mały (0,3 pp GPR, 1,4 pp SMH), tego samego rzędu co seedy MATSim. Wcześniejsze werdykty „ponad rozrzut” zostają. W Kutnie rozrzut był większy, bo jest tam mniej agentów i liczników.
 
 **Zimny start daje 40% kierowców zamiast 46%.** Stałe C3 dobrano na planach z ciepłym startem (8 rund), więc obowiązują tylko z nim (ERRORS 29).
+
+### C4b: nowe tło ciężkie z autobusami jako znaną częścią pomiaru (run 49657475020, D22)
+
+Tło lekkie jak C4, macierz ciężka `a1c_c4_heavy` (62,6 tys./dobę, CV 36,0%), mieszkańcy ze stanu C3 berlin7 (ciepły start). Walidacja: `c4/walidacja_c4b`.
+
+| wariant | GPR walid. lekkie | SMH walid. lekkie | ciężkie walid. razem | ciężkie walid. GPR | ciężkie walid. SMH | mapa 2018 |
+|---|---|---|---|---|---|---|
+| C4 | 29,8% (0,87) | 42,6% (0,76) | 30,0% (0,88) | 27,2% (0,85) | 52,5% (1,23) | 41,3% (0,81) |
+| **C4b** | 29,9% (0,88) | 43,1% (0,77) | 30,0% (0,88) | 27,3% (0,85) | 47,2% (1,19) | 41,5% (0,81) |
+| rozrzut 3 seedów planów | 0,3 pp | 1,4 pp | 0,8 pp | 0,8 pp | **8,4 pp** | 0,2 pp |
+
+Udziały C4b: 47,0 / 46,5% kierowców (seedy 4711 / 1), pozostałe tryby jak w C4; 0 stuck.
+
+- **C4b nie różni się od C4 ponad rozrzut.** Ciężkie SMH −5,3 pp, ale rozrzut seedów planów dla ciężkich SMH (n = 10) to 8,4 pp; tabela rozrzutu wyżej podawała tylko lekkie i ciężkie razem.
+- Bramka D23 zaliczona jak w C4. C4b jest spójny metodycznie (autobusy liczone raz: z rozkładu, nie w macierzy), więc to kandydat na bazę do C5.
+- Zastrzeżenie: rozrzut planów zmierzono na zimnym starcie (40% kierowców), a C4/C4b to ciepły start. Rozrzut służy tu jako przybliżenie.
