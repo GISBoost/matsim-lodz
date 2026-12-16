@@ -209,6 +209,18 @@ def fit(P, pop, verbose=False):
     cons += [("pocz. " + c, O[:, i], o_t[c]) for i, c in enumerate(CATS) if c not in ("home", "school")] + [("pocz. home", O[:, 0], o_t["home"])]
     cons += [(f"para {a}-{b}", Pp[:, j], pair_t[j]) for j, (a, b) in enumerate(PAIRS) if b != "school"]
     cons += [(f"czas kl.{j}", T[:, j], time_t[j]) for j in range(12)]
+    if P.get("day_dep_rake", "off") == "gbr":
+        # D24: home -> work departure hour as raking target (GBR Gdańsk 2022, config departure_profile); EMP peaks an hour late (przeglad 2026-12-16).
+        # Classes from 11 h merged (each < 1%); home -> other purposes not raked (conflicts with GUS pairs, no convergence).
+        pf = pd.read_csv(P["departure_profile"])
+        pf = pf.assign(k=np.minimum(np.arange(len(pf)), int((pf.from_h < 11).sum()))).groupby("k").agg(
+            from_h=("from_h", "min"), to_h=("to_h", "max"), share_pct=("share_pct", "sum"))
+        hw = ((t.o == "home") & (t.d == "work")).to_numpy()
+        rr = t.IDENT_IND.map(pd.Series(np.arange(len(ind)), ind.pid)).to_numpy()[hw]
+        ci = np.clip(np.searchsorted(pf.from_h.to_numpy(), t.dep_s.to_numpy()[hw] / 3600, side="right") - 1, 0, len(pf) - 1)
+        H = np.zeros((len(ind), len(pf))); np.add.at(H, (rr, ci), 1)
+        sh = (pf.share_pct / pf.share_pct.sum()).to_numpy()
+        cons += [(f"godz. dom-praca {a}-{b}", H[:, j], pair_t[0] * sh[j]) for j, (a, b) in enumerate(zip(pf.from_h, pf.to_h))]
     A = np.column_stack([c[1] for c in cons]); b = np.array([c[2] for c in cons])
     w, res = tilt(A, b, ind.pond_indC.to_numpy(), P.get("rake_ridge", 1e-3))
     got = w @ A

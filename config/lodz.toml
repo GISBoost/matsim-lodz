@@ -95,6 +95,8 @@ day_seed = 41
 # A1c (docs/projekt/plan_a1c_cele.md): wybór celu. "emp_time" = jądro wokół odległości z czasu EMP (A1b, bajt w bajt); "gravity" = atrakcyjność × L^b · exp(c·L)
 day_dest = "emp_time"
 day_decay_set = "lodz2000"
+# D24: "gbr" = godzina wyjazdu dom -> praca w rakingu wg departure_profile (GBR Gdańsk 2022, ZAŁOŻENIE: Gdańsk != Łódź); "off" = A1c bajt w bajt
+day_dep_rake = "off"
 # [b, c], L w km po sieci; Rudnicki 2014, tab. 4 (Łódź 2000) i tab. 3 (Kraków 2003): praca, nauka, dom-inne, nie związane z domem (docs/research/lit_odleglosci.md)
 day_decay_lodz2000 = { work = [-0.76, -0.046], school = [-1.27, -0.18], other = [-0.74, -0.23], nhb = [-0.90, -0.11] }
 day_decay_krakow2003 = { work = [0.0, -0.17], school = [-0.40, -0.23], other = [-0.85, -0.22], nhb = [-0.85, -0.22] }
