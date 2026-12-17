@@ -56,4 +56,33 @@ Ciężkie z mapy 2018 i z pomiarów w tych samych miejscach (najbliższy przekr�
 2. Deficyt ciężkich w mieście (0,70) mierzony mapą 2018 jest niepewny. Ciężkie mapy na pojedynczych punktach różnią się od SMH 2022 nawet 3× w obie strony, a na północy przeczą GPR 2020 na granicy miasta. Wiarygodniejszy cel to SMH 2022, a na nim estymacja ma sumę 0,73 (dopasowanie) i 0,96 (walidacja).
 3. Mapy 2018 nie warto używać do strojenia ciężkich. Zostaje jako rząd wielkości.
 
+## GUS: bilans przewozów ładunków w łódzkiem (2025)
+
+Źródło: GUS, „Transport – wyniki działalności w 2025 r.”, dział 3, tablice 40, 42, 49–51. Badanie obejmuje tylko pojazdy zarejestrowane w Polsce.
+
+| Wielkość | Wartość |
+|---|---|
+| Nadano w łódzkiem | 95,1 mln t/rok (wewnątrz woj. 45,1; do innych woj. 44,9; za granicę 5,1) |
+| Przyjęto w łódzkiem | 100,9 mln t/rok (z innych woj. 50,2; z zagranicy 5,6) |
+| Śr. odległość przewozu wewnątrz woj. | 38,5 km (1 736 mln t·km / 45,1 mln t) |
+| Śr. ładunek na jazdę ładowną (Polska) | 16,3 t (408 mld t·km / 25,1 mld wozokm ładownych) |
+| Puste przebiegi (Polska, krajowe) | 50% wozokm ładownych |
+
+Przeliczenie na końce jazd w województwie:
+
+- jazdy ładowne: (95,1 + 100,9) mln t / 16,3 t = 12,0 mln końców jazd na rok;
+- na dzień: 33 tys. (÷ 365) albo 48 tys. (÷ 250 dni roboczych);
+- z pustymi jazdami (× 1,5, ZAŁOŻENIE: liczba pustych jazd proporcjonalna do pustych wozokm): 49–72 tys. końców jazd na dzień.
+
+Model (macierz `split`, 100%) ma 40,8 tys. końców jazd ciężkich na dzień w obszarze (2 × 11,2 tys. wewnętrznych + 9,3 tys. wjazdów do celu + 9,1 tys. wyjazdów ze źródła). To 57–83% całego województwa. Udział Łodzi z ŁOM w województwie nie jest tu policzony, więc z tej liczby wynika tylko rząd wielkości: model nie ma za mało końców jazd ciężkich w obszarze, raczej jest u górnej granicy.
+
+Ograniczenia:
+
+- GUS nie widzi pojazdów zagranicznych ani jazd przez województwo, więc **nie kalibruje tranzytu** (29,7 tys. jazd w modelu). Do tranzytu zostaje GPR.
+- Dane są w tonach. Przeliczenie na jazdy zależy od średniego ładunku z całej Polski.
+- Brak podziału na powiaty i gminy. Rozkładu końców jazd w obszarze to nie poprawi.
+- Klasa heavy w modelu obejmuje też autobusy i ciągniki rolnicze. W GUS ich nie ma.
+
+Wniosek: GUS potwierdza rząd wielkości ruchu ciężkiego z końcem w obszarze. Nie daje celu do kalibracji tranzytu ani rozkładu przestrzennego.
+
 Źródła: GPR 2020/21 SDRR DK i DW (`data/raw/g5/gpr2020/`, `data/manifest.csv`), GPR 2015 (projekt Kutno), GPR 2025, SMH 2022, mapa 2018 (`docs/ZRODLA.md`). Skrypty porównań są w notatkach sesji, a liczby estymacji w `output/a1i_od/`.
