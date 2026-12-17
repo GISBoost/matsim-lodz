@@ -74,6 +74,11 @@ CLS_COLS = {"light": ["lekkie_osob"], "lcv": ["lekkie_osob", "lekkie_ciez"],
             "heavy": ["ciez_bez_przycz", "ciez_z_przycz", "autobusy", "ciagniki"]}[CLS]
 VMAX = 80 / 3.6 if CLS == "heavy" else np.inf  # D20: prędkość maksymalna ciężarowych
 ROUTES = Path(OPT["routes"]) if OPT.get("routes") else None
+# D27: dcost=s/m dodaje do kosztu trasy koszt odległości z routera MATSim (berlin7: monetaryDistanceRate 4,165e-4 EUR/m × mUoM 0,10002
+# / performing 5,501 /h = 0,02726 s/m). Bez tego trasy estymacji (sam czas) jadą obwodnicami częściej niż agenci w runie (A2 91613: 227 / 120
+# z 4000 agentów tła a1e, z kosztem 137), więc tło spada na autostradach o ok. 17%. tt_min (prior grawitacyjny) zostaje czasem jazdy.
+DCOST = float(OPT.get("dcost", 0))
+TIME = {}
 INIT = pd.read_csv(OPT["init"], dtype={"o": str, "d": str}) if OPT.get("init") else None
 K = 20  # punkty na gminę
 P = tomllib.loads(Path("config/lodz.toml").read_text(encoding="utf-8"))
@@ -90,6 +95,8 @@ with gzip.open("scenarios/lodz/network.xml.gz", "rb") as f:
         else:
             a, b, lid = el.get("from"), el.get("to"), el.get("id")
             t = float(el.get("length")) / min(float(el.get("freespeed")), VMAX)
+            TIME[lid] = t
+            t += DCOST * float(el.get("length"))
             ltype[lid] = {x.get("name"): x.text for x in el.iter("attribute")}.get("type")
             lnodes[lid] = (a, b)
             if (a, b) not in best or best[(a, b)][0] > t:
@@ -237,8 +244,9 @@ for oi, o in O.iterrows():
             if not np.isfinite(dist[nid[en]]):
                 continue
             ok += 1
-            tts.append(dist[nid[en]])
-            for l in ([o.id] if o.kind == "entry" else []) + path_links(pred, nid[o.starts[k]], nid[en]) + [last]:  # link wjazdu: cel strefy
+            pl_ = path_links(pred, nid[o.starts[k]], nid[en])
+            tts.append(sum(TIME[l] for l in pl_) if DCOST else dist[nid[en]])
+            for l in ([o.id] if o.kind == "entry" else []) + pl_ + [last]:  # link wjazdu: cel strefy
                 if l in cnt:
                     hits[cnt[l]] = hits.get(cnt[l], 0) + 1
         if ok:
@@ -367,7 +375,7 @@ kz = lambda k: od[(od.o_kind == k) | (od.d_kind == k)].trips_day.sum()
 rep = {"prior": "all" if PRIOR_ALL else "pary_z_licznikiem", "alpha_grup": dict(zip(GRP_NAMES, [round(float(a), 6) for a in ALPHA])),
        "podroze_przed_progiem": round(od_all), "cv_k": CVK,
        "cv_pct_rmse": {str(t): [round(float(c[i]), 2) for i in range(len(c))] for t, c in CV_REP.items()} if CV_REP else None,
-       "runs": [str(d) for d in runs], "cls": CLS, "routes": str(ROUTES), "init": OPT.get("init"), "pairs_with_route_incidence": route_pairs, "bound": OPT.get("bound"), "bound0": OPT.get("bound0"), "tau_min": TAU, "iters": ITERS, "dropped_counts": DROP, "zone_cnt": ZONE_CNT, "zones": Z.kind.value_counts().to_dict(),
+       "runs": [str(d) for d in runs], "cls": CLS, "dcost_s_per_m": DCOST, "routes": str(ROUTES), "init": OPT.get("init"), "pairs_with_route_incidence": route_pairs, "bound": OPT.get("bound"), "bound0": OPT.get("bound0"), "tau_min": TAU, "iters": ITERS, "dropped_counts": DROP, "zone_cnt": ZONE_CNT, "zones": Z.kind.value_counts().to_dict(),
        "border_weights": {f"{r.kind} {r.road}": round(float(r.w), 3) for r in Z[Z.kind != "gmina"].itertuples()}, "od_pairs_with_count": len(F),
        "od_pairs_kept": len(od), "trips_day_100pct": round(float(od.trips_day.sum())),
        "trips_by_type": {"tranzyt_wjazd_wyjazd": round(float(od[(od.o_kind == "entry") & (od.d_kind == "exit")].trips_day.sum())),
