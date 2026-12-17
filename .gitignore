@@ -39,3 +39,6 @@ scenarios/lodz_modes/*.xml.gz
 scenarios/lodz_modes/_asc_*.xml
 scenarios/lodz/validation/atlas2009_szczyt.csv
 scenarios/lodz/validation/atlas2009_cel.csv
+# raking diagnostics next to plans (copies kept in reports/) and A1 matrices (shipped via release modes-inputs-v1)
+scenarios/lodz/*_raking.json
+scenarios/lodz/demand/background_od_a1*.csv
