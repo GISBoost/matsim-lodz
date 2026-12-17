@@ -201,12 +201,13 @@ if "extra" in OPT:  # A1c C4: dodatkowe, słabsze cele (Atlas P-64, 2009): przek
     g = pd.concat([g, pd.DataFrame({"nr": [f"X{i}" for i in range(len(ex))], "droga": "atlas", "link": ex.links.str.split().str[0].values, "links": ex.links.values,
                                     "gpr": ex.light.values, "fit": True, "w": float(OPT["extra_w"])})], ignore_index=True)
     print("extra targets:", len(ex), "w", OPT["extra_w"])
-vol = []
+vol, zvol = [], []
 for d in runs:
     c = etree.parse(str(d / "output_config.xml"))
     s = float(c.find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
     l = pd.read_csv(d / "output_links.csv.zst", sep=";", dtype={"link": str}).set_index("link")
     vol.append(g.links.map(lambda q: sum(l.vol_car.get(i, 0) for i in q.split())) / s)
+    zvol.append(Z.id.map(lambda i: l.vol_car.get(str(i), 0)) / s)
 g["model"] = pd.concat(vol, axis=1).mean(axis=1) if CLS != "heavy" else 0.0
 if CLS == "heavy" and OPT.get("bus"):  # przegląd 2026-12-15: autobusy ZDiT z rozkładu (autobusy_linki.py) to znana część ciężkich na liczniku
     _bus = pd.read_csv(OPT["bus"], dtype={"link": str}).set_index("link").buses
@@ -289,6 +290,19 @@ TT, WOD = np.array([p[2] for p in F]), np.array([O.w[p[0]] * D.w[p[1]] for p in 
 BOUND = float(OPT.get("bound", "inf"))
 BOUND0 = float(OPT.get("bound0", "inf"))  # Łódź (D9): ograniczenie względem a priori; bez init
 fit, WT = g.fit.to_numpy(), g.w.to_numpy()
+# D28 (marg=border, propozycja do akceptacji przy C5): wjazdy i wyjazdy strefy granicznej trzymają się kordonu GPR. Bez tego prior
+# w_o·w_d·exp(−tt/τ) mnoży wagę GPR przez dostępność celów: a1g DW473–483 płd-zach 1,25–1,9× ½ GPR, DK91 i DW703 płn-zach 0,3–0,5×.
+# Cel = ½ SDRDR klasy (ZAŁOŻENIE: kierunki po równo, jak Kutno zone_cnt) − natężenie populacji na linku strefy (runy bez tła).
+MARG = OPT.get("marg") == "border"
+ZMOD = pd.concat(zvol, axis=1).mean(axis=1).to_numpy() if CLS != "heavy" else np.zeros(len(Z))
+_bzn = bz.set_index("zone").gpr_nr
+_nz = bz.groupby(["kind", "gpr_nr"]).zone.count()  # strefy na tym samym punkcie GPR (485 i 473;485 płd) dzielą jego natężenie
+ZTGT = {(r.kind, r.id): max(float(gp_cls.loc[n, CLS_DR].sum()) / 2 / _nz[(r.kind, n)] - ZMOD[i], 1.0)
+        for i, r in Z.iterrows() if r.kind != "gmina" for n in [_bzn[r.id]]}
+OIX, DIX = {z: i for i, z in enumerate(O.id[O.kind == "entry"])}, {z: i for i, z in enumerate(D.id[D.kind == "exit"])}
+PO = np.array([OIX.get(O.id[p[0]], -1) if O.kind[p[0]] == "entry" else -1 for p in F])
+PD = np.array([DIX.get(D.id[p[1]], -1) if D.kind[p[1]] == "exit" else -1 for p in F])
+TGT_O = np.array([ZTGT[("entry", z)] for z in OIX]); TGT_D = np.array([ZTGT[("exit", z)] for z in DIX])
 real = fit & ~g.nr.str.startswith("X").to_numpy()  # CV tylko na prawdziwych licznikach
 gpr_, model_, target_ = g.gpr.to_numpy(), g.model.to_numpy(), g.target.to_numpy()
 idx = [np.array(list(p[3].keys()), dtype=int) for p in F]
@@ -317,6 +331,12 @@ def estimate(tau, fitm, iters, evalm=None):
         alpha = np.zeros(len(GRP_NAMES))
         alpha[cols] = nnls(A[fitm][:, cols] * np.sqrt(WT[fitm])[:, None], target_[fitm] * np.sqrt(WT[fitm]))[0]
         T = T * alpha[GRP]
+    if MARG:  # D28: marginesy stref granicznych = ½ GPR klasy − ruch populacji na linku strefy (IPF), gminy bez ograniczenia
+        for _ in range(30):
+            for key, tgt in ((PO, TGT_O), (PD, TGT_D)):
+                m = key >= 0
+                s_ = np.bincount(key[m], weights=T[m], minlength=len(tgt))
+                T[m] *= np.where(s_ > 0, tgt / np.maximum(s_, 1e-9), 1.0)[key[m]]
     T_init, curve = T.copy(), []
     for it in range(iters + 1):
         assigned = assign(T)
@@ -375,7 +395,7 @@ kz = lambda k: od[(od.o_kind == k) | (od.d_kind == k)].trips_day.sum()
 rep = {"prior": "all" if PRIOR_ALL else "pary_z_licznikiem", "alpha_grup": dict(zip(GRP_NAMES, [round(float(a), 6) for a in ALPHA])),
        "podroze_przed_progiem": round(od_all), "cv_k": CVK,
        "cv_pct_rmse": {str(t): [round(float(c[i]), 2) for i in range(len(c))] for t, c in CV_REP.items()} if CV_REP else None,
-       "runs": [str(d) for d in runs], "cls": CLS, "dcost_s_per_m": DCOST, "routes": str(ROUTES), "init": OPT.get("init"), "pairs_with_route_incidence": route_pairs, "bound": OPT.get("bound"), "bound0": OPT.get("bound0"), "tau_min": TAU, "iters": ITERS, "dropped_counts": DROP, "zone_cnt": ZONE_CNT, "zones": Z.kind.value_counts().to_dict(),
+       "runs": [str(d) for d in runs], "cls": CLS, "dcost_s_per_m": DCOST, "marg": MARG, "border_targets": {f"{k[0]} {Z.road[Z.id == k[1]].iloc[0]}": round(v) for k, v in ZTGT.items()}, "routes": str(ROUTES), "init": OPT.get("init"), "pairs_with_route_incidence": route_pairs, "bound": OPT.get("bound"), "bound0": OPT.get("bound0"), "tau_min": TAU, "iters": ITERS, "dropped_counts": DROP, "zone_cnt": ZONE_CNT, "zones": Z.kind.value_counts().to_dict(),
        "border_weights": {f"{r.kind} {r.road}": round(float(r.w), 3) for r in Z[Z.kind != "gmina"].itertuples()}, "od_pairs_with_count": len(F),
        "od_pairs_kept": len(od), "trips_day_100pct": round(float(od.trips_day.sum())),
        "trips_by_type": {"tranzyt_wjazd_wyjazd": round(float(od[(od.o_kind == "entry") & (od.d_kind == "exit")].trips_day.sum())),
