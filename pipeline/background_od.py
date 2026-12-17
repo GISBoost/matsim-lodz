@@ -293,7 +293,7 @@ fit, WT = g.fit.to_numpy(), g.w.to_numpy()
 # D28 (marg=border, propozycja do akceptacji przy C5): wjazdy i wyjazdy strefy granicznej trzymają się kordonu GPR. Bez tego prior
 # w_o·w_d·exp(−tt/τ) mnoży wagę GPR przez dostępność celów: a1g DW473–483 płd-zach 1,25–1,9× ½ GPR, DK91 i DW703 płn-zach 0,3–0,5×.
 # Cel = ½ SDRDR klasy (ZAŁOŻENIE: kierunki po równo, jak Kutno zone_cnt) − natężenie populacji na linku strefy (runy bez tła).
-MARG = OPT.get("marg") == "border"
+MARG = OPT.get("marg", "")  # "border" (D28) albo "split" (D29)
 ZMOD = pd.concat(zvol, axis=1).mean(axis=1).to_numpy() if CLS != "heavy" else np.zeros(len(Z))
 _bzn = bz.set_index("zone").gpr_nr
 _nz = bz.groupby(["kind", "gpr_nr"]).zone.count()  # strefy na tym samym punkcie GPR (485 i 473;485 płd) dzielą jego natężenie
@@ -317,6 +317,14 @@ def assign(T):
     return M @ T
 
 
+def _ipf(T):  # D28: wjazdy i wyjazdy stref granicznych do celów kordonu (w miejscu)
+    for _ in range(30):
+        for key, tgt in ((PO, TGT_O), (PD, TGT_D)):
+            m = key >= 0
+            s_ = np.bincount(key[m], weights=T[m], minlength=len(tgt))
+            T[m] *= np.where(s_ > 0, tgt / np.maximum(s_, 1e-9), 1.0)[key[m]]
+
+
 def estimate(tau, fitm, iters, evalm=None):
     """Macierz po `iters` iteracjach korekty na licznikach fitm; evalm: suma kwadratów błędu na tych linkach po każdej iteracji."""
     T = WOD * np.exp(-TT / tau)
@@ -324,19 +332,21 @@ def estimate(tau, fitm, iters, evalm=None):
         t0 = {(r.o, r.d): r.trips_day for r in INIT.itertuples()}
         T = np.array([t0.get((str(O.id[p[0]]), str(D.id[p[1]])), 0.0) for p in F])
     alpha = np.ones(len(GRP_NAMES))
+    split, off = MARG == "split", np.zeros(len(g))
+    if split:  # D29: pary przez kordon (tranzyt, granica) = prior przeskalowany IPF do kordonu GPR; podział tranzyt / cele wewnątrz z priora
+        _ipf(T)
+        off = assign(np.where(GRP <= 1, T, 0.0))
     if PRIOR_ALL:
         from scipy.optimize import nnls
         A = (M @ csr_matrix((T, (np.arange(len(F)), GRP)), shape=(len(F), len(GRP_NAMES)))).toarray()
         cols = np.flatnonzero(A[fitm].sum(axis=0) > 0)
-        alpha = np.zeros(len(GRP_NAMES))
-        alpha[cols] = nnls(A[fitm][:, cols] * np.sqrt(WT[fitm])[:, None], target_[fitm] * np.sqrt(WT[fitm]))[0]
+        if split:
+            cols = cols[cols >= 2]  # NNLS skaluje tylko grupy wewnętrzne, cel pomniejszony o ruch przez kordon
+        alpha = np.ones(len(GRP_NAMES)) if split else np.zeros(len(GRP_NAMES))
+        alpha[cols] = nnls(A[fitm][:, cols] * np.sqrt(WT[fitm])[:, None], (target_ - off)[fitm] * np.sqrt(WT[fitm]))[0]
         T = T * alpha[GRP]
-    if MARG:  # D28: marginesy stref granicznych = ½ GPR klasy − ruch populacji na linku strefy (IPF), gminy bez ograniczenia
-        for _ in range(30):
-            for key, tgt in ((PO, TGT_O), (PD, TGT_D)):
-                m = key >= 0
-                s_ = np.bincount(key[m], weights=T[m], minlength=len(tgt))
-                T[m] *= np.where(s_ > 0, tgt / np.maximum(s_, 1e-9), 1.0)[key[m]]
+    if MARG == "border":  # D28: marginesy stref granicznych = ½ GPR klasy − ruch populacji na linku strefy (IPF), gminy bez ograniczenia
+        _ipf(T)
     T_init, curve = T.copy(), []
     for it in range(iters + 1):
         assigned = assign(T)
