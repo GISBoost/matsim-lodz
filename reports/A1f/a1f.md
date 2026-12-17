@@ -19,4 +19,4 @@ Powód: w a1d powroty z pracy mają TV 0,31 wobec GBR, 5% o 12–13 h (obiad w E
 - Raking zbiega, a pozostałe więzy GUS mieszczą się w ±2%.
 - Spadek neff do 289 oznacza, że ok. 15% mniej osób z ankiety niesie większość wagi. To koszt dopasowania trzech rozkładów godzin naraz.
 - Test 2 iteracji (zimny start, stałe C3 berlin7): rc 0, 21 utkniętych nóg, auto 28%.
-- Kalibracja ASC: w toku (numer w PROGRESS).
+- Kalibracja ASC [50024269589](https://github.com/GISBoost/matsim-lodz/actions/runs/50024269589): 8 rund, potwierdzenie na 2 seedach. Udziały mieszkańców (4711 / 1): auto 46,7 / 46,4%, pt 19,7 / 20,0%, pieszo 15,9 / 16,0%, ride 11,8 / 11,8%, rower 5,9 / 5,8%; maks. błąd wobec S2 0,71 pp. Stałe: car 1,60 (a1e 1,55), ride −3,54 (−3,63), pt 0,10 (0,14), bike −1,72 (−1,73). Pliki: `asc/`.
