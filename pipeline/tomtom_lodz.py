@@ -5,7 +5,7 @@ Commands (uv run python -W ignore pipeline/tomtom_lodz.py <cmd>):
               and the analysis/validation split -> OUT/sample.csv (model geometry only, no TomTom data)
   model       hourly link times from events of the runs in RUNS -> WORK/<run>.npz; city congestion level (T0) -> OUT/t0_congestion.json
   selftest    the metrics fed with fake TomTom answers built from the model itself (ratios must be 1)
-  fetch [--test]
+  fetch [--test] [--routes]   (--routes: pairs and corridors only, 263 requests, for new model variants)
               requests to TomTom, answers ONLY in process memory (Kutno D22 variant A: TomTom terms 11.4, 11.6.1, 11.6.10);
               metrics -> OUT/metrics.json, aggregated chart OUT/tomtom.png; per-object chart only in WORK (gitignored).
 Budget: BUDGET requests for Lodz (log OUT/fetch_tomtom.tsv: UTC time, HTTP code, counter, batch, URL with key ***; no answers);
@@ -28,7 +28,10 @@ from scipy.spatial import cKDTree
 OUT, WORK = Path("reports/tomtom_lodz"), Path("output/tomtom")
 KUTNO_LOG = Path("../matsim-kutno/reports/etap2/g5_czasy_tomtom/fetch_tomtom.log")
 RUNS = {"C4b": ["output/c4r_c4b/a5-run-s4711/asc_S2_confirm_s4711", "output/c4r_c4b/a5-run-s1/asc_S2_confirm_s1"],
-        "N1": ["output/lodz_10pct_l8_N1_s4711", "output/lodz_10pct_l8_N1_s1"]}
+        "N1": ["output/lodz_10pct_l8_N1_s4711", "output/lodz_10pct_l8_N1_s1"],
+        "a1d": ["output/a1d_run/a5-run-s4711/asc_S2_confirm_s4711", "output/a1d_run/a5-run-s1/asc_S2_confirm_s1"],
+        "a1e": ["output/a1e_run/a5-run-s4711/asc_S2_confirm_s4711", "output/a1e_run/a5-run-s1/asc_S2_confirm_s1"]}
+RUNS = {k: v for k, v in RUNS.items() if all(Path(d, "output_events.xml.zst").exists() for d in v)}   # variants not downloaded yet are skipped
 DAY, TZ = "2027-01-12", "+01:00"   # a working Tuesday after the holidays; future departAt = typical profile (Kutno D22 probe)
 WINDOWS = {"rano": 7, "poludnie": 12, "popoludnie": 16}   # query at hh:30 (16:00 for the afternoon), model hour bin hh
 WHEN = {"rano": "07:30", "poludnie": "12:30", "popoludnie": "16:00"}
@@ -161,11 +164,14 @@ def cmd_model():
     WORK.mkdir(parents=True, exist_ok=True)
     t0 = {}
     for tag, dirs in RUNS.items():
-        ts, tn = np.zeros((len(L), 30)), np.zeros((len(L), 30))
-        for d in dirs:
-            a, b = link_hours(d, L); ts += a; tn += b
-            print(tag, d, "traversals", int(b.sum()), flush=True)
-        np.savez_compressed(WORK / f"{tag}.npz", ts=ts, tn=tn)
+        if (WORK / f"{tag}.npz").exists() and "--force" not in sys.argv:   # link times of a run do not change
+            z = np.load(WORK / f"{tag}.npz"); ts, tn = z["ts"], z["tn"]
+        else:
+            ts, tn = np.zeros((len(L), 30)), np.zeros((len(L), 30))
+            for d in dirs:
+                a, b = link_hours(d, L); ts += a; tn += b
+                print(tag, d, "traversals", int(b.sum()), flush=True)
+            np.savez_compressed(WORK / f"{tag}.npz", ts=ts, tn=tn)
         free = L.free_s.to_numpy()[:, None] * tn
         h = lambda sl: float(ts[inc, sl].sum() / free[inc, sl].sum() - 1)
         t0[tag] = dict(doba=round(h(slice(0, 30)), 3), szczyt_7_9=round(h(slice(7, 9)), 3), szczyt_15_18=round(h(slice(15, 18)), 3),
@@ -325,7 +331,7 @@ def used_lodz():
     return sum(1 for _ in f.open(encoding="utf-8")) if f.exists() else 0
 
 
-def requests(S, test):
+def requests(S, test, routes_only=False):
     R = []
     rt = lambda r, when: (f"https://api.tomtom.com/routing/1/calculateRoute/{r.olat},{r.olon}:{r.dlat},{r.dlon}/json",
                           dict(departAt=f"{DAY}T{when}:00{TZ}", computeTravelTimeFor="all", traffic="true", routeType="fastest",
@@ -336,7 +342,7 @@ def requests(S, test):
     for r in S[S.kind == "korytarz"].itertuples():
         for h in CORR_H:
             R.append(("route", *rt(r, f"{h:02d}:30"), (r.id, f"h{h}")))
-    for r in S[S.kind == "segment"].itertuples():
+    for r in S[S.kind == "segment"].itertuples() if not routes_only else ():   # --routes: re-check of variants, free speeds unchanged
         R.append(("flow", "https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/22/json",
                   dict(point=f"{r.olat},{r.olon}", unit="kmph"), (r.id, None)))
     if test:   # one pair x 3 windows, one corridor hour, two segments
@@ -346,7 +352,7 @@ def requests(S, test):
 
 def cmd_fetch(test):
     L, xy, S, res, seg = prep()
-    R = requests(S, test)
+    R = requests(S, test, "--routes" in sys.argv)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     print(f"requests {len(R)}; Lodz so far {used_lodz()}/{BUDGET}; key today UTC {used(today)}/{BUDGET_DAY}")
     if used_lodz() + len(R) > BUDGET or used(today) + len(R) > BUDGET_DAY:
