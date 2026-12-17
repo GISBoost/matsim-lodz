@@ -28,3 +28,30 @@
 ## Run nocny (2026-12-16)
 
 Test lokalny 2 iteracji: rc 0, 2 utknięte nogi pt, auto 42% (ciepły start). Run GHA [49898247491](https://github.com/GISBoost/matsim-lodz/actions/runs/49898247491): `a5.yml` full (50 it., seedy 4711 i 1), stałe `reports/A1d/asc/asc.json`, berlin7. Następnie walidacja z autobusami, bramka D23 wobec C4b, profil dobowy i TomTom ponownie (ok. 263 zapytań).
+
+## Wyniki runu 49898247491 (2026-12-17)
+
+Udziały mieszkańców (seed 4711 / 1): auto 46,7 / 46,4%, pt 19,6 / 19,8%, w ±1 pp S2. Walidacja z autobusami: `walidacja/`.
+
+| %RMSE (FHWA) | C4b | a1d | rozrzut planów |
+|---|---|---|---|
+| lekkie GPR dopasowanie / walidacja | 25,3 / 29,9 | 25,1 / 29,9 | 0,3 pp |
+| lekkie SMH dopasowanie / walidacja | 34,0 / 43,1 | 34,7 / 44,0 | 1,4 pp |
+| ciężkie razem / SMH (walidacja) | 30,0 / 47,2 | 30,5 / 48,6 | 8,4 pp (SMH) |
+| mapa 2018: %RMSE / mediana model/pomiar | 41,5 / 0,81 | 41,7 / 0,81 | |
+
+**Bramka D23 zaliczona**: żadna miara nie jest gorsza o więcej niż rozrzut seedów planów. Natężenia dobowe bez zmian, czego należało się spodziewać, bo D24 przesuwa tylko godziny.
+
+**Godziny** (`../przeglad/profil_a1d/`, `output/dzien/a1d_run/`):
+
+| | C4b | a1d | TomTom / pomiar |
+|---|---|---|---|
+| indeks korytarzy o 8 h | 2,98 | 1,89 | 1,44 |
+| indeks o 12 h | 1,12 | 1,10 | 1,34 |
+| maks. indeksu po południu | 2,46 (18 h) | 2,18 (18 h) | 1,48 (16 h) |
+| MAE indeksu 6–21 h względem TomTom | 0,41 | 0,27 | |
+| udział nocy 22–6 w punktach SMH, mediana | 4,4% | 5,1% | 7,0% |
+
+- Rano a1d prawie trafia w TomTom.
+- Po południu szczyt jest za późny i za ostry. Przyczyna: powroty praca → dom z EMP (TV 0,31 wobec GBR Rys. 46, 19% o 18 h). Poprawia to a1f (D26).
+- W południe nadal brakuje zatłoczenia. Poprawia to a1e (D25).
