@@ -1,0 +1,255 @@
+{
+ "runs": [
+  "output\\a1e_run\\a5-run-s4711\\asc_S2_confirm_s4711"
+ ],
+ "smh_tab18_n": 30,
+ "smh_night_share_obs_p25_50_75": [
+  0.063,
+  0.07,
+  0.083
+ ],
+ "smh_night_share_model_p25_50_75": [
+  0.039,
+  0.05,
+  0.06
+ ],
+ "smh_points": [
+  {
+   "pkt": "PD1",
+   "obs_night": 0.061,
+   "model_night": 0.051,
+   "model_veh": 1029.0
+  },
+  {
+   "pkt": "PD10",
+   "obs_night": 0.062,
+   "model_night": 0.06,
+   "model_veh": 1935.0
+  },
+  {
+   "pkt": "PD11",
+   "obs_night": 0.072,
+   "model_night": 0.055,
+   "model_veh": 1342.0
+  },
+  {
+   "pkt": "PD12",
+   "obs_night": 0.069,
+   "model_night": 0.045,
+   "model_veh": 2222.0
+  },
+  {
+   "pkt": "PD13",
+   "obs_night": 0.07,
+   "model_night": 0.048,
+   "model_veh": 1763.0
+  },
+  {
+   "pkt": "PD14",
+   "obs_night": 0.06,
+   "model_night": 0.059,
+   "model_veh": 1514.0
+  },
+  {
+   "pkt": "PD15",
+   "obs_night": 0.086,
+   "model_night": 0.059,
+   "model_veh": 1832.0
+  },
+  {
+   "pkt": "PD16",
+   "obs_night": 0.049,
+   "model_night": 0.036,
+   "model_veh": 2404.0
+  },
+  {
+   "pkt": "PD17",
+   "obs_night": 0.084,
+   "model_night": 0.037,
+   "model_veh": 3553.0
+  },
+  {
+   "pkt": "PD18",
+   "obs_night": 0.07,
+   "model_night": 0.07,
+   "model_veh": 373.0
+  },
+  {
+   "pkt": "PD19",
+   "obs_night": 0.057,
+   "model_night": 0.077,
+   "model_veh": 1380.0
+  },
+  {
+   "pkt": "PD2",
+   "obs_night": 0.068,
+   "model_night": 0.076,
+   "model_veh": 1281.0
+  },
+  {
+   "pkt": "PD20",
+   "obs_night": 0.064,
+   "model_night": 0.059,
+   "model_veh": 609.0
+  },
+  {
+   "pkt": "PD21",
+   "obs_night": 0.075,
+   "model_night": 0.044,
+   "model_veh": 3528.0
+  },
+  {
+   "pkt": "PD22",
+   "obs_night": 0.081,
+   "model_night": 0.034,
+   "model_veh": 582.0
+  },
+  {
+   "pkt": "PD23",
+   "obs_night": 0.052,
+   "model_night": 0.086,
+   "model_veh": 755.0
+  },
+  {
+   "pkt": "PD24",
+   "obs_night": 0.178,
+   "model_night": 0.05,
+   "model_veh": 1287.0
+  },
+  {
+   "pkt": "PD25",
+   "obs_night": 0.085,
+   "model_night": 0.034,
+   "model_veh": 856.0
+  },
+  {
+   "pkt": "PD26",
+   "obs_night": 0.065,
+   "model_night": 0.035,
+   "model_veh": 790.0
+  },
+  {
+   "pkt": "PD27",
+   "obs_night": 0.09,
+   "model_night": 0.033,
+   "model_veh": 270.0
+  },
+  {
+   "pkt": "PD28",
+   "obs_night": 0.081,
+   "model_night": 0.038,
+   "model_veh": 4172.0
+  },
+  {
+   "pkt": "PD29",
+   "obs_night": 0.101,
+   "model_night": 0.077,
+   "model_veh": 906.0
+  },
+  {
+   "pkt": "PD3",
+   "obs_night": 0.079,
+   "model_night": 0.045,
+   "model_veh": 3447.0
+  },
+  {
+   "pkt": "PD30",
+   "obs_night": 0.066,
+   "model_night": 0.043,
+   "model_veh": 645.0
+  },
+  {
+   "pkt": "PD4",
+   "obs_night": 0.119,
+   "model_night": 0.051,
+   "model_veh": 4265.0
+  },
+  {
+   "pkt": "PD5",
+   "obs_night": 0.081,
+   "model_night": 0.055,
+   "model_veh": 2585.0
+  },
+  {
+   "pkt": "PD6",
+   "obs_night": 0.063,
+   "model_night": 0.079,
+   "model_veh": 2479.0
+  },
+  {
+   "pkt": "PD7",
+   "obs_night": 0.052,
+   "model_night": 0.047,
+   "model_veh": 666.0
+  },
+  {
+   "pkt": "PD8",
+   "obs_night": 0.067,
+   "model_night": 0.035,
+   "model_veh": 1876.0
+  },
+  {
+   "pkt": "PD9",
+   "obs_night": 0.086,
+   "model_night": 0.065,
+   "model_veh": 2514.0
+  }
+ ],
+ "map2018_n": 2909,
+ "map2018_day_share_obs_p25_50_75": [
+  0.724,
+  0.743,
+  0.745
+ ],
+ "map2018_day_share_model_p25_50_75": [
+  0.782,
+  0.798,
+  0.818
+ ],
+ "map2018_eve_share_obs_p25_50_75": [
+  0.181,
+  0.191,
+  0.192
+ ],
+ "map2018_eve_share_model_p25_50_75": [
+  0.136,
+  0.152,
+  0.165
+ ],
+ "map2018_night_share_obs_p25_50_75": [
+  0.064,
+  0.07,
+  0.084
+ ],
+ "map2018_night_share_model_p25_50_75": [
+  0.04,
+  0.05,
+  0.059
+ ],
+ "network_light_entries_share_by_hour": [
+  0.0029,
+  0.0024,
+  0.0024,
+  0.0026,
+  0.0055,
+  0.0246,
+  0.0606,
+  0.0893,
+  0.0816,
+  0.0617,
+  0.0511,
+  0.0491,
+  0.0479,
+  0.0513,
+  0.0579,
+  0.0719,
+  0.0844,
+  0.0815,
+  0.066,
+  0.0443,
+  0.0275,
+  0.0161,
+  0.011,
+  0.0064
+ ]
+}

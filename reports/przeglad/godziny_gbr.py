@@ -11,7 +11,7 @@ import pandas as pd
 
 OUT = Path("reports/przeglad/godziny_gbr")
 SRC = {"C4b": ("run", "output/c4r_c4b/a5-run-s4711/asc_S2_confirm_s4711"), "a1d": ("run", "output/a1d_run/a5-run-s4711/asc_S2_confirm_s4711"),
-       "a1e": ("plans", "scenarios/lodz/plans_a1e_N1_10pct"), "a1f": ("plans", "scenarios/lodz/plans_a1f_N1_10pct")}
+       "a1e": ("run", "output/a1e_run/a5-run-s4711/asc_S2_confirm_s4711"), "a1f": ("plans", "scenarios/lodz/plans_a1f_N1_10pct")}
 pf = pd.read_csv("config/departure_all_gbr2022.csv")
 E = [*pf.from_h, 24]
 gbr = (pf.share_pct / pf.share_pct.sum()).to_numpy()
@@ -50,7 +50,7 @@ for n, st in zip(SRC, ("--", "-", "-", "-")):
 ax.set_xticks(x, [f"{a}-{b}" for a, b in zip(pf.from_h, pf.to_h)], rotation=45, fontsize=8)
 ax.set_ylabel("% podróży mieszkańców"); ax.set_xlabel("godzina rozpoczęcia podróży"); ax.legend(fontsize=8)
 ax.set_title("Godzina rozpoczęcia podróży mieszkańców Łodzi (wszystkie cele i tryby) wobec GBR Gdańsk 2022", fontsize=10)
-fig.text(0.01, 0.01, "Jak czytać: szare słupki = GBR Gdańsk 2022, Rys. 43 „ogółem” (wektor z PDF, pipeline/digitize_gbr46.py; ZAŁOŻENIE: Gdańsk ≈ Łódź); linie = model: C4b i a1d z ostatniej iteracji MATSim\n"
-         "(seed 4711, osoby dp), a1e i a1f z planów (koniec aktywności = wyjazd). TV = połowa sumy różnic udziałów (0 = identyczne). Skrypt: reports/przeglad/godziny_gbr.py",
+fig.text(0.01, 0.01, "Jak czytać: szare słupki = GBR Gdańsk 2022, Rys. 43 „ogółem” (wektor z PDF, pipeline/digitize_gbr46.py; ZAŁOŻENIE: Gdańsk ≈ Łódź); linie = model: C4b, a1d i a1e z ostatniej iteracji MATSim\n"
+         "(seed 4711, osoby dp), a1f z planów (koniec aktywności = wyjazd). TV = połowa sumy różnic udziałów (0 = identyczne). Skrypt: reports/przeglad/godziny_gbr.py",
          fontsize=7.5, color="#aaa")
 fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(OUT / "godziny_gbr.png", dpi=130)
