@@ -38,3 +38,10 @@ Tryb `bench` (10 it., seed 4711, plany a1j, ciepły start), runy w `output/d30_b
 - Wynik zależy od `global.numberOfThreads` (8 i 4 dają inne udziały w 4. miejscu po przecinku) i od 1 wątku QSim. Zmiana wątków zmienia losowość, nie jakość.
 - Mobsim to 72% iteracji. Narzut poza iteracjami (start, analiza SimWrapper na końcu) ok. 5 min na run.
 - Wniosek: przyspieszenie musi przyjść z mobsim (PSim), mniejszej próbki w eksploracji i równoległych jobów GHA, nie z konfiguracji wątków.
+
+## Stan 2026-12-18 (wstrzymane na prośbę użytkownika)
+
+- **Próbka 1%** (`pipeline/subsample_plans.py`, runy 50375885094, 50375960876): run 11–18 min zamiast ok. 60 min, ale lekkie GPR dopasowanie 25,8% (10%: 21,0%), ciężkie GPR walidacja 24 / 33% między podpróbkami (10%: 18,4%). Tylko do zgrubnego przesiewu. Wyniki: `reports/D30/walidacja_1pct_s{1,2}/`.
+- **PSim** (`PSimSetup.java`, `ScheduleTransitEmulator.java`, commit 6b805bb): bez modułu `psim` run bajt w bajt jak wcześniej. Test lokalny 10%, 6 it., cykl 3: iteracja PSim 3–18 s, QSim 46–51 s; te same osoby PSim / QSim: auto 0,98 (mediana), PT 1,04. Na 1% auto tylko 0,75 (puste przedziały czasu). Poprawka wobec kontrybucji 2026.0: jej kalkulator czasów zerował się w iteracjach PSim (auto 0,52). Siatka na GHA (cykle 5, 10, 25; `output/d30_psim_runs.txt`) policzona, **walidacja nieskończona** (przerwana).
+- **Plany i walidacja**, wynik identyczny (sha256 planów a1j 787e6ab7…, `walidacja.json` bez zmian): `plans.py` 6 min → 1 min 55 s (bez `attrs` w pandas, cache `dissolve`, Dijkstra w procesach `sp_pool.py`, zapis XML z numpy, cache domów na obwód; `day_plans.py`, `errands.py` bez pandas w pętlach). Walidacja 70 s → 27 s (pierwszy raz) / 2 s (cache `link_volumes_d30.csv` przy eventach). Cel 10× dla planów nieosiągnięty (ok. 3×). Następne: etap „plany dnia” 40 s, „tło” 23 s, „osoby” 18 s.
+- Próbka 3%: nie zaczęta.

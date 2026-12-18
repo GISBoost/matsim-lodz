@@ -62,7 +62,7 @@ def draw(P, homes_in, gmina):
     w_age = lambda a: part.share_pct[(part.age_from <= a) & (a <= part.age_to)].iloc[0] if a >= 15 else 0.0
     el = pop[(pop.age >= 18) & pop.license & (pop.carAvail != "never")].copy()
     el = el[el.obwod.map(lambda o: len(homes_in(int(o))) > 0)].copy()  # obwód bez budynku mieszkalnego pomijamy (bez losowania punktu)
-    el["w"] = el.age.map(w_age)
+    el["w"] = el.age.map({a: w_age(a) for a in el.age.unique()})  # D30: one lookup per age, not per person
     prof = pd.read_csv(P["errand_departure"])
     prof = prof[prof.to_h - prof.from_h == 1]  # tylko przedziały godzinne (bez 0-5 i 20-24)
     rows = []

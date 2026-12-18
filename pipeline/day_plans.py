@@ -413,6 +413,10 @@ def draw(P, home_point, work_b, gmina, report=None):
         pat[g.index.to_numpy()] = rng.permutation(pick)
     persons["emp_pid"] = ind.pid.to_numpy()[pat]
     trips = {pid: g for pid, g in t.groupby("IDENT_IND")}
+    trips_tup = {}  # D30: rows as tuples once, not tr.itertuples() per person
+    for pid, g in trips.items():
+        trips_tup[pid] = list(g.itertuples())
+    EP, AGE, SCH = persons.emp_pid.to_numpy(), persons.age.to_numpy(), persons.sch.to_numpy()
     # domy
     hp = [home_point(int(o), rng) for o in persons.obwod]
     persons["hx"], persons["hy"], persons["hid"] = [a[0] for a in hp], [a[1] for a in hp], [a[2] for a in hp]
@@ -422,16 +426,17 @@ def draw(P, home_point, work_b, gmina, report=None):
     assert GRAV or P["day_dest"] == "emp_time", P["day_dest"]
     BC = P["day_decay_" + P["day_decay_set"]]
     if GRAV:
-        jobs = [i for i in range(len(persons)) if (q := trips.get(persons.emp_pid[i])) is not None and (q.d == "work").any()]
+        has_work = {pid: bool((g.d == "work").any()) for pid, g in trips.items()}
+        jobs = [i for i in range(len(persons)) if has_work.get(EP[i], False)]
         bal, miss = balance(persons.hx[jobs], persons.hy[jobs], pools["work"].cx, pools["work"].cy, pools["work"].cw, BC["work"], P)
         print(f"cele: gravity {P['day_decay_set']}, praca: {len(jobs)} osób, niewyrównane miejsca {miss:.2%}")
     sch = _schools(P, bd_uni)
     # A1b: grupa szkoły: uczeń w dniu modelu (sch) wg wieku 6-14 = SP, 15-19 = PP; pozostali ze szkołą w wzorcu (dorośli, policealne, uczelnie, szkoły dla dorosłych) = UNI
-    grp = lambda i: ("SP" if persons.age[i] <= 14 else "PP") if persons.sch[i] else "UNI"
+    grp = lambda i: ("SP" if AGE[i] <= 14 else "PP") if SCH[i] else "UNI"
+    has_school = {pid: bool((g.d == "school").any()) for pid, g in trips.items()}
     school_of = {}
     for g in ("SP", "PP", "UNI"):
-        who = [i for i in range(len(persons)) if grp(i) == g and trips.get(persons.emp_pid[i]) is not None
-               and (trips[persons.emp_pid[i]].d == "school").any()]
+        who = [i for i in range(len(persons)) if grp(i) == g and has_school.get(EP[i], False)]
         S = sch[sch.g == g].reset_index(drop=True)
         cap = S.w.to_numpy() * P["sample"]   # A1b: pojemność = uczniowie wg SIO (bezwzględnie), wypełnienie < 100% bo brak przyjezdnych i frekwencja
         rem = cap.copy()
@@ -460,7 +465,7 @@ def draw(P, home_point, work_b, gmina, report=None):
             shift = rng.uniform(-600, 600)
             cur, prev_dep, prev_T = home, 0.0, 0.0
             modes, dists, deps = [], [], []
-            for tp in tr.itertuples():
+            for tp in trips_tup[r.emp_pid]:
                 if tp.d == "home":
                     xy = home
                 elif tp.d == "school":

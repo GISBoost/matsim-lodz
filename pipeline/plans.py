@@ -20,6 +20,9 @@ from lxml import etree
 from shapely import STRtree
 from shapely.geometry import LineString, Point
 
+import time as _time
+_T0 = _time.time()
+_tick = lambda m: print(f"[plans {_time.time() - _T0:6.1f} s] {m}", file=sys.stderr, flush=True)  # D30: stage timing
 cfg = tomllib.loads(Path("config/lodz.toml").read_text(encoding="utf-8"))
 A, P = cfg["area"], cfg["plans"]
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("scenarios/lodz/plans.xml.gz")
@@ -43,8 +46,12 @@ obwody = g10[g10.LocationString.astype(str).str.zfill(7).isin(A["city_brec"]) & 
 _miss = sorted(set(pd.read_csv("scenarios/lodz/demand/workers_by_obwod.csv").obwod_id) - set(obwody.index))
 obwody = pd.concat([obwody, g10.set_index("uid").geometry.reindex([o // 10 for o in _miss]).set_axis(_miss)])
 assert obwody.notna().all(), _miss
-rej = gpd.read_file("data/raw/brec/rej_pl/SU_BREC_2021_REJ.shp", columns=["GMINA"])
-gminy = rej.dissolve(by="GMINA").geometry
+_src, _gc = Path("data/raw/brec/rej_pl/SU_BREC_2021_REJ.shp"), Path("output/cache/gminy_dissolved.pkl")  # D30: dissolve takes ~20 s, cache it
+if _gc.exists() and _gc.stat().st_mtime >= _src.stat().st_mtime:
+    gminy = pd.read_pickle(_gc)
+else:
+    gminy = gpd.read_file(_src, columns=["GMINA"]).dissolve(by="GMINA").geometry
+    _gc.parent.mkdir(parents=True, exist_ok=True); gminy.to_pickle(_gc)
 
 
 def gmina_geom(code):
@@ -101,6 +108,7 @@ def random_point(poly):
             return p
 
 
+_tick("geometrie i budynki")
 # --- wjazdy na granicy sieci (D9) --------------------------------------------------------------------
 nodes, entry, snap, nbr, lk = {}, [], [], defaultdict(set), {}
 with gzip.open("scenarios/lodz/network.xml.gz", "rb") as f:
@@ -127,6 +135,7 @@ def snap_links(xs, ys):
     return [snap_ids[i] for i in dst]
 
 
+_tick("siec")
 # --- D29: kierunek linku przypięcia wg trasy swobodnej (bez zawrotki na początku i końcu trasy) ---------------------
 # Aktywność ma jeden link; na ulicy dwukierunkowej połowa agentów dostawała kierunek przeciwny do celu i zawracała (35% podróży).
 # snap_mode = "route": kandydaci = najbliższy link i jego link odwrotny, wybór po najkrótszej trasie swobodnej (length/freespeed).
@@ -148,6 +157,13 @@ if P["snap_mode"] == "route":
         if i not in _row:
             _row[i] = dijkstra(gr, directed=True, indices=i)
         return _row[i][nid[n2]]
+
+    def _prefetch(links):
+        """D30: rows of all source nodes a loop will need, computed in parallel (sp_pool) instead of one by one in _t."""
+        need = sorted({nid[lk[l][1]] for l in links if isinstance(l, str)} - _row.keys())
+        if len(need) > 50:
+            import sp_pool
+            _row.update(sp_pool.rows(gr, need))
 
     def cost(a, b):
         """czas swobodny: odjazd z linku a (od jego końca) do przyjazdu na link b (z jego przejechaniem)"""
@@ -180,6 +196,7 @@ assert len(entry) and len(exits), "brak linków wjazdowych/wyjazdowych"
 pd.concat([entry.assign(kind="entry"), exits.assign(kind="exit")]).to_csv(  # D19/K2-2: strefy graniczne tła
     "scenarios/lodz/demand/border_links.csv", index=False, lineterminator="\n")
 
+_tick("graf D29")
 # --- liczebności: largest remainder, żeby suma = round(sample x całość) --------------------------------
 ob = pd.read_csv("scenarios/lodz/demand/workers_by_obwod.csv")
 inb = pd.read_csv("scenarios/lodz/demand/inbound_by_gmina.csv", dtype={"home": str})
@@ -216,6 +233,7 @@ rest = (exact - strata.agents).sort_values(ascending=False, kind="stable")
 strata.loc[rest.index[:target - strata.agents.sum()], "agents"] += 1
 assert strata.agents.sum() == target
 
+_tick("liczebnosci")
 # --- osoby -------------------------------------------------------------------------------------------
 powiat = tuple(A["teryt_lom"])  # D2: gminy ŁOM (prefiksy TERYT)
 people = []  # (id, kind, key, home_x, home_y, home_link, home_src, border_m)
@@ -324,6 +342,7 @@ else:
     for i, c in zip(cj, cand_lists(meta.work_x[own_w], meta.work_y[own_w])):
         wc[i] = c
     hl, hle, wl = [], [], []
+    _prefetch([l for c in hc + wc if c for l in c] + list(meta.home_link) + list(meta.work_link))
     for i, r in enumerate(meta.itertuples()):
         Ha = hc[i] if hc[i] is not None else [r.home_link]            # linki odjazdu z domu
         He = hc[i] if hc[i] is not None else [mirror(r.home_link)]    # linki przyjazdu do domu
@@ -359,6 +378,7 @@ else:
             hl.append(a_); wl.append(wa_); wle.append(wd_); hle.append(d_)
         meta["home_link"], meta["home_link_end"], meta["work_link"], meta["work_link_end"] = hl, hle, wl, wle
 
+_tick("osoby")
 # --- godzina wyjazdu (D10): przedział z udziałem z profilu, jednostajnie w przedziale ---------------------
 prof = pd.read_csv(P["departure_profile"])
 k = rng.choice(len(prof), size=len(meta), p=(prof.share_pct / prof.share_pct.sum()).to_numpy())
@@ -366,6 +386,7 @@ meta["dep_s"] = (prof.from_h.to_numpy()[k] * 3600 + rng.uniform(0, 1, len(meta))
 # D16/A: przyjeżdżający spoza powiatu dostają godzinę z profilu jako moment wjazdu na granicę sieci (bez doliczania dojazdu)
 meta["start_s"] = meta.dep_s
 
+_tick("godziny")
 # --- D19/K2-2: ruch tła (lekkie), O-D z background_od.py, godzina z profilu Lisica --------------------------
 # D20: to samo dla ciężkich (heavy_od, prefiks "h", profil heavy_pct). Lekkie losowane pierwsze, więc przy tym samym
 # background_od ich plany są identyczne jak bez ciężkich.
@@ -411,6 +432,7 @@ def background(path, prefix, profile_col, pool=b):
         oc = {i: c for i, c in zip(bg.index[bg.o_link.isna()], cand_lists(bg.o_x[bg.o_link.isna()], bg.o_y[bg.o_link.isna()]))}
         dc = {i: c for i, c in zip(bg.index[bg.d_link.isna()], cand_lists(bg.d_x[bg.d_link.isna()], bg.d_y[bg.d_link.isna()]))}
         ol_, dl_ = [], []
+        _prefetch([l for c in oc.values() for l in c] + list(bg.o_link))
         for i, r in bg.iterrows():
             O, D = oc.get(i, [r.o_link]), dc.get(i, [r.d_link])
             a, b_ = min(((a_, d_) for a_ in O for d_ in D), key=lambda ad: cost(*ad))
@@ -423,6 +445,7 @@ def background(path, prefix, profile_col, pool=b):
 bg = background(P["background_od"], "t", "light_pct")
 hv = background(P["heavy_od"], "h", "heavy_pct", b[b.work_any] if P.get("heavy_ends", "all") == "work" else b)  # audyt D9
 
+_tick("tlo")
 # --- D32 (krok 4C): zakupy i usługi mieszkańców, osobne wyjścia home -> shop|service -> home (errands.py, własny seed) ----------------
 er = pd.DataFrame()
 if P["errands"] == "on":
@@ -438,6 +461,7 @@ if P["errands"] == "on":
             hl_.append(min(H, key=lambda a: cost(a, d))); hle_.append(min(H, key=lambda e: cost(d, e))); dl_.append(d)
         er["home_link"], er["home_link_end"], er["dst_link"] = hl_, hle_, dl_
 
+_tick("wyjscia")
 # --- D35 (wariant c): łańcuchy dnia pracujących mieszkańców, tylko auto (osobny generator chain_seed; "off" = R9.4 bajt w bajt) -------
 # GUS Mobilność 2024, tabl. 10, łódzkie: podwożenie–praca / dom–praca = udział dojazdów do pracy z podwiezieniem (escort przed pracą);
 # (dom–praca − praca–dom) / dom–praca × udział zakupów i usług wśród celów „dom–inne” = postój po pracy (zakupy/usługi przed powrotem).
@@ -469,16 +493,22 @@ if P.get("chains", "off") == "on":
             meta.loc[idx, f"{col}_link"] = [min(D, key=lambda d: cost(a, d) + cost(d, b_)) for D, a, b_ in
                                             zip(cand_lists(meta[f"{col}_x"][idx], meta[f"{col}_y"][idx]), meta[a_col][idx], meta[b_col][idx])]
 
+_tick("lancuchy")
 # --- A1: plany dnia wszystkich mieszkańców (day_plans = "on", day_plans.py, własny seed) ---------------------------------------------
 DAY = P.get("day_plans", "off") == "on"
 if DAY:
     import day_plans
 
+    _hp = {}  # D30: obwód -> (p, x, y, hid) as arrays, the same draws as c.iloc[r_.choice(...)] without pandas per call
+
     def _home_point(o, r_):
-        c = homes_in(o)
-        if len(c):
-            h = c.iloc[r_.choice(len(c), p=(c.area_m2 / c.area_m2.sum()).to_numpy())]
-            return h.pt.x, h.pt.y, h.hid
+        if o not in _hp:
+            c = homes_in(o)
+            _hp[o] = ((c.area_m2 / c.area_m2.sum()).to_numpy(), c.pt.x.to_numpy(), c.pt.y.to_numpy(), c.hid.to_numpy()) if len(c) else None
+        if _hp[o] is not None:
+            p_, x_, y_, h_ = _hp[o]
+            k_ = r_.choice(len(p_), p=p_)
+            return x_[k_], y_[k_], h_[k_]
         x0, y0, x1, y1 = obwody[o].bounds
         while True:
             q = Point(r_.uniform(x0, x1), r_.uniform(y0, y1))
@@ -486,6 +516,7 @@ if DAY:
                 return q.x, q.y, "random_point"
 
     dp_persons, dp_acts, dp_sch = day_plans.draw(P, _home_point, work_b, gmina_city)
+    DP_INFO, dp_persons.attrs = dict(dp_persons.attrs), {}  # D30: pandas deep-copies attrs (raking report) on every operation
     xs, ys = dp_acts.x.to_numpy(), dp_acts.y.to_numpy()
     cl = cand_lists(xs, ys) if P["snap_mode"] == "route" else [[l] for l in snap_links(xs, ys)]
     # link aktywności: przy nodze autem kandydat zgodny z kierunkiem jazdy (iloczyn skalarny wektora linku z wektorem podróży), bez zawrotek; inaczej najbliższy
@@ -502,6 +533,7 @@ if DAY:
         dp_link[i] = c[0]
     dp_acts["link"] = dp_link
 
+_tick("plany dnia")
 # --- plans.xml.gz (bez tras; mtime=0, żeby sha256 był powtarzalny) ------------------------------------
 if P["attributes"] == "on":  # D30: wiek, płeć, prawo jazdy, carAvail; osobny generator (attr_seed), reszta planów bez zmian
     from attributes import Attrs
@@ -563,30 +595,36 @@ for r in (er.iloc[:0] if DAY else er).itertuples():  # D32 (przy day_plans = on 
     etree.SubElement(plan, "activity", **home, link=r.home_link_end)
 if DAY:  # A1: plany dnia mieszkańców (osoby, aktywności z linkami, nogi z trybem); godziny jako end_time
     hhmmss = lambda v: f"{int(v) // 3600:02d}:{int(v) // 60 % 60:02d}:{int(v) % 60:02d}"
-    pr = dp_persons.set_index("person")
-    for pid, g in dp_acts.groupby("person", sort=False):
-        a = pr.loc[pid]
+    pr = dp_persons.set_index("person")[["age", "sex", "license", "carAvail"]].to_dict("index")
+    # D30: numpy slices per person instead of groupby + .loc (acts of a person are contiguous, in groupby(sort=False) order)
+    C = {c: dp_acts[c].to_numpy() for c in ("person", "type", "link", "x", "y", "end_s", "mode_next")}
+    _pid = C["person"]
+    _st = np.flatnonzero(np.r_[True, _pid[1:] != _pid[:-1]])
+    assert len(_st) == len(set(_pid)), "acts of a person are not contiguous"
+    for s0, s1 in zip(_st, np.r_[_st[1:], len(_pid)]):
+        pid = _pid[s0]; a = pr[pid]
         person = etree.SubElement(root, "person", id="d" + pid)
         attrs = etree.SubElement(person, "attributes")
-        for name, val, cls in (("subpopulation", "person", "String"), ("kind", "resident", "String"), ("age", str(int(a.age)), "Integer"), ("sex", a.sex, "String"),
-                               ("license", "yes" if a.license else "no", "String"), ("carAvail", a.carAvail, "String"), ("dayplan", "1", "String")):
+        for name, val, cls in (("subpopulation", "person", "String"), ("kind", "resident", "String"), ("age", str(int(a["age"])), "Integer"), ("sex", a["sex"], "String"),
+                               ("license", "yes" if a["license"] else "no", "String"), ("carAvail", a["carAvail"], "String"), ("dayplan", "1", "String")):
             etree.SubElement(attrs, "attribute", name=name, **{"class": "java.lang." + cls}).text = val
         plan = etree.SubElement(person, "plan", selected="yes")
-        rows_ = list(g.itertuples())
-        for q, x_ in enumerate(rows_):
-            kw = dict(type=x_.type, link=x_.link, x=f"{x_.x:.1f}", y=f"{x_.y:.1f}")
-            if q < len(rows_) - 1:
-                kw["end_time"] = hhmmss(x_.end_s)
+        for q in range(s0, s1):
+            kw = dict(type=C["type"][q], link=C["link"][q], x=f"{C['x'][q]:.1f}", y=f"{C['y'][q]:.1f}")
+            if q < s1 - 1:
+                kw["end_time"] = hhmmss(C["end_s"][q])
             etree.SubElement(plan, "activity", **kw)
-            if q < len(rows_) - 1:
-                etree.SubElement(plan, "leg", mode=x_.mode_next)
+            if q < s1 - 1:
+                etree.SubElement(plan, "leg", mode=C["mode_next"][q])
 if len(hv):  # D20: pojazdy z pliku (qsim.vehiclesSource=fromVehiclesData): osobowy pce 1, ciężarowy heavy_pce i 80 km/h
     for person in root:
         etree.SubElement(person[0], "attribute", name="vehicles", **{"class": "org.matsim.vehicles.PersonVehicles"}).text =             '{"car":"%s"}' % person.get("id")
+_tick("drzewo xml")
 xml = etree.tostring(root, xml_declaration=True, encoding="utf-8", pretty_print=True,
                      doctype='<!DOCTYPE population SYSTEM "http://www.matsim.org/files/dtd/population_v6.dtd">')
 with open(OUT, "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", mtime=0, filename="") as gz:
     gz.write(xml)
+_tick("gzip")
 stem = OUT.name.removesuffix(".xml.gz")
 meta.to_csv(OUT.with_name(stem + "_meta.csv"), index=False)
 strata.to_csv(OUT.with_name(stem + "_strata.csv"), index=False)
@@ -595,7 +633,7 @@ if DAY:
     dp_persons.to_csv(OUT.with_name(stem + "_dayplans_persons.csv"), index=False)
     dp_acts.to_csv(OUT.with_name(stem + "_dayplans_acts.csv"), index=False)
     dp_sch.to_csv(OUT.with_name(stem + "_dayplans_schools.csv"), index=False)
-    OUT.with_name(stem + "_dayplans_raking.json").write_text(json.dumps(dp_persons.attrs["raking"] | dict(uczniowie=dp_persons.attrs["uczniowie"]), indent=1, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o)), encoding="utf-8")
+    OUT.with_name(stem + "_dayplans_raking.json").write_text(json.dumps(DP_INFO["raking"] | dict(uczniowie=DP_INFO["uczniowie"]), indent=1, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o)), encoding="utf-8")
 if len(er):
     er.to_csv(OUT.with_name(stem + "_errands.csv"), index=False)
 if len(hv):
@@ -617,6 +655,7 @@ if len(hv):
         etree.SubElement(vd, "vehicle", id=person.get("id"), type="ciezki" if person.get("id") in heavy_ids else "car")
     with open(OUT.with_name(stem + "_vehicles.xml.gz"), "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", mtime=0, filename="") as gz:
         gz.write(etree.tostring(vd, xml_declaration=True, encoding="utf-8", pretty_print=True))
+_tick("zapis xml")
 print(f"{OUT}: {len(meta)} osób (cel {target}); budynki mieszk. {len(homes_b)}, pracy {len(work_b)}, "
       f"linki wjazdowe {len(entry)}, wyjazdowe {len(exits)}; wg rodzaju {meta.kind.value_counts().to_dict()}; odcięte gminy > {P['max_border_km']} km: {int(strata.excluded.sum())} "
       f"({strata.n[strata.excluded].sum():.0f} os. w 100%); jobs_total {P["jobs_total"]}; tło {len(bg)}; ciężkie {len(hv)} (pce {P.get("heavy_pce")}); źródła domów: {meta.home_src.str.split('_').str[0].value_counts().to_dict()}")

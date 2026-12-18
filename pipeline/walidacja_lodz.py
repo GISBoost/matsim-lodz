@@ -10,6 +10,7 @@ Pomiary (scenarios/lodz/validation/):
 Metryki (w procentach, wartości bezwzględne obok): %RMSE = RMSE / średnia pomiaru (FHWA), MAPE, RMSPE, GEH dobowy / 24 (godzina średnia),
 mediana model/pomiar, R² regresji pomiar ~ model. Wykresy: scatter (model X, pomiar Y, OLS) i mapa punktów (model/pomiar).
 """
+import textwrap
 import io
 import json
 import os
@@ -45,17 +46,27 @@ ENTRY = set(_b[_b.kind == "entry"].link)
 
 def volumes(d):
     s = float(etree.parse(str(d / "output_config.xml")).find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
+    cache, ev = d / "link_volumes_d30.csv", d / "output_events.xml.zst"  # D30: counts per link cached next to the events
+    if cache.exists() and cache.stat().st_mtime >= ev.stat().st_mtime:
+        c = pd.read_csv(cache, dtype={"link": str}).set_index("link")
+        return c.light[c.light > 0] / s, c.heavy[c.heavy > 0] / s
     light, heavy = {}, {}
     pat = re.compile(r'type="entered link" link="([^"]+)" vehicle="([^"]+)"')
     start = re.compile(r'type="vehicle enters traffic".* link="([^"]+)" vehicle="([^"]+)"')
     with zstandard.ZstdDecompressor().stream_reader(open(d / "output_events.xml.zst", "rb")) as f:
         for line in io.TextIOWrapper(f, encoding="utf-8"):
-            m = pat.search(line)
-            if not m and (m := start.search(line)) and m[1] not in ENTRY:
-                m = None
+            if 'type="entered link"' in line:  # D30: cheap test before the regex (most lines are other events)
+                m = pat.search(line)
+            elif 'type="vehicle enters traffic"' in line:
+                m = start.search(line)
+                if m and m[1] not in ENTRY:
+                    m = None
+            else:
+                continue
             if m:
                 tgt = heavy if m[2].startswith("h") else light
                 tgt[m[1]] = tgt.get(m[1], 0) + 1
+    pd.DataFrame({"light": pd.Series(light, dtype=float), "heavy": pd.Series(heavy, dtype=float)}).fillna(0).rename_axis("link").to_csv(cache)
     return pd.Series(light, dtype=float) / s, pd.Series(heavy, dtype=float) / s
 
 
@@ -162,10 +173,10 @@ q["r"] = (q.mod_l / q.obs_l).clip(0, 2)
 sc = ax.scatter(q.E, q.N, c=q.r, cmap="RdBu_r", vmin=0, vmax=2, s=np.where(q.fit, 40, 70), marker="o", edgecolor=np.where(q.fit, "k", "w"), lw=0.6)
 fig.colorbar(sc, ax=ax, shrink=0.7, label="model / pomiar (lekkie)")
 ax.set_aspect("equal"); ax.set_axis_off(); ax.set_title("liczniki: model / pomiar (biała obwódka = walidacja)", fontsize=9)
-fig.text(0.01, 0.005, "Jak czytać: punkty = przekroje pomiarowe; oś X = model (pojazdy/dobę po przeskalowaniu × 1/próbka, średnia runów), oś Y = pomiar; "
+fig.text(0.01, 0.005, textwrap.fill("Jak czytać: punkty = przekroje pomiarowe; oś X = model (pojazdy/dobę po przeskalowaniu × 1/próbka, średnia runów), oś Y = pomiar; "
          "przerywana = zgodność 1:1, czerwona = regresja OLS. Górny rząd: GPR 2025 (niebieskie) i SMH 2022 (pomarańczowe) w podziale D5. "
          "Dolny rząd: walidacja SMH tab. 3 (79 ulic) i dane wejściowe Mapy akustycznej 2018 (stan 2018) oraz mapa ilorazu model/pomiar. "
-         "%RMSE wg FHWA = RMSE / średnia pomiaru. Skrypt: pipeline/walidacja_lodz.py", fontsize=8, wrap=True)
+         "%RMSE wg FHWA = RMSE / średnia pomiaru. Skrypt: pipeline/walidacja_lodz.py", 250), fontsize=8)  # D30: pre-wrapped, wrap=True took ~60 s in tight_layout
 fig.tight_layout(rect=(0, 0.04, 1, 1))
 fig.savefig(OUT / "walidacja.png", dpi=110)
 print(json.dumps(rep, indent=1, ensure_ascii=False))
