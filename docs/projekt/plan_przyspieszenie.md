@@ -6,8 +6,8 @@ Stan wyjściowy (2026-12-18): MATSim 2026.0, PT symulowane w QSim, 10% próbki, 
 
 | Etap | Co | Weryfikacja | Stan |
 |---|---|---|---|
-| 0 | Profil iteracji: mobsim, routing, replanning, scoring, zapis (stopwatch, lokalnie 5 it.) | tabela czasów, wersje, seed | w toku |
-| 1 | Siatka `qsim.numberOfThreads` / `global.numberOfThreads`; eventy i plany tylko w ostatniej iteracji | metryki jak baseline w rozrzucie seedów | |
+| 0 | Profil iteracji: mobsim, routing, replanning, scoring, zapis (stopwatch, lokalnie 5 it.) | tabela czasów, wersje, seed | zrobione |
+| 1 | Siatka `qsim.numberOfThreads` / `global.numberOfThreads`; eventy i plany tylko w ostatniej iteracji | metryki jak baseline w rozrzucie seedów | zrobione: brak zysku, zostaje 8/8 |
 | 2 | PSim (`org.matsim.contrib:pseudosimulation:2026.0`, osobny commit), `iterationsPerCycle` 5/10/15/25 × replanning rate, PT `fullTransitPerformance` i `waitAndStopStopTimes` | tylko iteracje QSim: ukończone podróże, zatory, walidacja wobec a1j | |
 | 3 | Eksploracja 1% + PSim, potwierdzenie 10% QSim na kilku seedach | bramka D23 | |
 | 4 | Kroki modelu (lekkie na północy, rozkład tranzytu) bez strojenia liczników walidacyjnych | %RMSE i GEH dopasowanie / walidacja osobno | |
@@ -21,3 +21,20 @@ Raportować osobno: przyspieszenie iteracji QSim, całego runu, pełnej kalibrac
 - Profil lokalny (a1j, 2 it., 12 wątków): iteracja 37–49 s, mobsim 25–39 s (65–80%), replanning ≤ 6 s, scoring i zapis ≤ 6 s. Na GHA (4 vCPU) 50 it. ≈ 59 min, czyli ok. 70 s na iterację.
 - Config ma `global.numberOfThreads = 8` i `qsim.numberOfThreads = 8` przy 4 vCPU runnera GHA: możliwy oversubscription. Siatka wątków: runy w `output/d30_bench_runs.txt`.
 - **PSim 2026.0 nie ma `psim.transitEmulation`** (jest tylko `iterationsPerCycle` i `fullTransitPerformanceTransmission`). `RunPSim` w 2026.0 ma zakomentowane wiązanie rejestratora wydajności PT, a `PSim` wymaga wstrzykniętego `TransitEmulator`. README z gałęzi `main` opisuje nowsze API (linia 2027.0). PT w Łodzi jest symulowane w QSim, więc PSim na 2026.0 wymaga własnego kodu w Javie: przełącznik mobsim w `MatsimModelImplementation` + powiązanie `TransitEmulator` (np. `TransitPerformanceFromPSimSpecificImplementation`) + rejestrator wydajności PT. Alternatywa: przejście na MATSim 2027.0 (zmiana wersji całego projektu).
+
+## Etap 1: siatka wątków na GHA (2026-12-18)
+
+Tryb `bench` (10 it., seed 4711, plany a1j, ciepły start), runy w `output/d30_bench_ids.txt`. Średnia z iteracji 1–10 (`stopwatch.csv`):
+
+| qsim / global | krok „Run” [min] | iteracja [s] | mobsim [s] | auto it. 10 |
+|---|---|---|---|---|
+| **8 / 8 (obecnie)** | **13,7** | **47,6** | **34,5** | 57,53% |
+| 4 / 8 | 15,3 | 52,6 | 38,6 | 57,53% |
+| 4 / 4 | 14,5 | 53,9 | 40,9 | 57,52% |
+| 2 / 4 | 17,3 | 56,9 | 41,8 | 57,52% |
+| 1 / 4 | 15,0 | 56,9 | 45,6 | 57,51% |
+
+- Obecne 8 / 8 jest najszybsze mimo 4 vCPU. Różnice ≤ 20%, więc wątki nie dają przyspieszenia.
+- Wynik zależy od `global.numberOfThreads` (8 i 4 dają inne udziały w 4. miejscu po przecinku) i od 1 wątku QSim. Zmiana wątków zmienia losowość, nie jakość.
+- Mobsim to 72% iteracji. Narzut poza iteracjami (start, analiza SimWrapper na końcu) ok. 5 min na run.
+- Wniosek: przyspieszenie musi przyjść z mobsim (PSim), mniejszej próbki w eksploracji i równoległych jobów GHA, nie z konfiguracji wątków.
