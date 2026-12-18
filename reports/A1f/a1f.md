@@ -42,3 +42,5 @@ Indeks korytarzy (czas / czas swobodny, 8 korytarzy, mediana; TomTom tylko jako 
 - Liczniki: a1f nie różni się od a1j ponad rozrzut planów. Bramka D23 bez zmian.
 - Szczyt popołudniowy przesunął się o godzinę wcześniej (18 → 17 h), ale stał się ostrzejszy (2,52 wobec 1,42 w TomTom). Rano lepiej (8 h 2,43 → 2,09; 9 h 1,71 → 1,31). MAE całej doby gorsze (0,265 → 0,298).
 - Wniosek: powroty wg GBR Gdańsk przybliżają porę szczytu, ale skupiają go w jednej godzinie. Model nie ma rozmycia szczytu, które widzi TomTom (plateau 10–16 h).
+
+**Decyzja użytkownika 2026-12-18: a1f nie wchodzi do bazy, baza zostaje a1j.**
