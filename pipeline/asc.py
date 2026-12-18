@@ -34,8 +34,10 @@ def shares(trips_csv_zst):
     return {m: float(vc.get(m, 0.0)) for m in START}, len(r)
 
 
-def write_config(base, asc, out, utility="base"):
+def write_config(base, asc, out, utility="base", psim=0):
     s = open(base, encoding="utf8").read()
+    if psim:  # D30: pseudo-simulation, a QSim iteration every `psim` iterations (PSimSetup.java); the module must exist before --config: overrides
+        s = s.replace("</config>", f'\t<module name="psim">\n\t\t<param name="iterationsPerCycle" value="{psim}" />\n\t</module>\n</config>')
     if utility == "berlin7":
         for a, b in BERLIN7:
             assert s.count(a) == 1, a
@@ -86,7 +88,7 @@ def run(a):
         if S["done"] and not a.confirm:
             print("targets reached, skip round", r); continue
         tag = f"confirm_s{a.seed}" if a.confirm else f"r{r}"
-        cfg = Path(a.config).parent / f"_asc_{a.target}_{tag}.xml"; write_config(a.config, S["asc"], cfg, a.utility)  # next to the base config (relative inputs)
+        cfg = Path(a.config).parent / f"_asc_{a.target}_{tag}.xml"; write_config(a.config, S["asc"], cfg, a.utility, a.psim)  # next to the base config (relative inputs)
         out = f"output/asc_{a.target}_{tag}"
         cmd = [a.java, f"-Xmx{a.xmx}", "-Dmatsim.preferLocalDtds=true", "-jar", a.jar, "run", "--config", str(cfg), "--output", out, "--iterations", str(a.iterations),
                f"--config:plans.inputPlansFile={Path(plans).resolve().as_posix()}", f"--config:global.randomSeed={a.seed}",
@@ -127,4 +129,4 @@ if __name__ == "__main__":
     ap.add_argument("--confirm", action="store_true"); ap.add_argument("--seed", type=int, default=4711); ap.add_argument("--sample", type=float, default=0.1)
     ap.add_argument("--config", default="scenarios/lodz_modes/config_10pct.xml"); ap.add_argument("--plans", default="scenarios/lodz_modes/plans_a3_10pct.xml.gz")
     ap.add_argument("--jar", default="matsim/matsim-example-project-0.0.1-SNAPSHOT.jar"); ap.add_argument("--java", default="java"); ap.add_argument("--xmx", default="13g")
-    ap.add_argument("--set", action="append", default=[]); run(ap.parse_args())
+    ap.add_argument("--set", action="append", default=[]); ap.add_argument("--psim", type=int, default=0); run(ap.parse_args())

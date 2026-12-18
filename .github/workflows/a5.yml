@@ -20,6 +20,9 @@ on:
       utility:
         description: "base | berlin7 (D20)"
         default: "base"
+      psim:
+        description: "PSim iterationsPerCycle (D30), 0 = off"
+        default: "0"
       extra:
         description: "extra config overrides, space-separated module.param=value (D30 benchmarks)"
         default: ""
@@ -57,7 +60,7 @@ jobs:
       - name: Run (constants fixed)
         run: |
           uv run python -I pipeline/asc.py run --target S2 --state state --confirm --seed ${{ matrix.seed }} --iterations $IT --utility ${{ inputs.utility }} \
-            --plans scenarios/lodz_modes/${{ inputs.plans }} --set vehicles.vehiclesFile=../lodz/${{ inputs.vehicles }} $(for x in ${{ inputs.extra }}; do printf -- "--set %s " "$x"; done)
+            --plans scenarios/lodz_modes/${{ inputs.plans }} --set vehicles.vehiclesFile=../lodz/${{ inputs.vehicles }} --psim ${{ inputs.psim }} $(for x in ${{ inputs.extra }}; do printf -- "--set %s " "$x"; done)
           nproc; free -g
       - uses: actions/upload-artifact@v4
         if: always()

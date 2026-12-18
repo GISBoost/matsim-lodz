@@ -83,6 +83,9 @@ public class MatsimModelImplementation extends MATSimApplication {
 			config.global().setRelativeToleranceForSampleSizeFactors( 1.0 );
 		}
 
+		// D30: pseudo-simulation between QSim iterations, only with a psim module (--config:psim.iterationsPerCycle=...)
+		if ( org.matsim.lodz.PSimSetup.active( config ) ) org.matsim.lodz.PSimSetup.prepareConfig( config );
+
 		// personal tastes (D20): module modeTaste holds the standard deviation of the mode constant per mode
 		if ( config.getModules().containsKey( MODE_TASTE ) ) {
 			tasteSigmas = new java.util.TreeMap<>( config.getModules().get( MODE_TASTE ).getParams() );
@@ -158,6 +161,8 @@ public class MatsimModelImplementation extends MATSimApplication {
 				}
 			} );
 		}
+
+		if ( org.matsim.lodz.PSimSetup.active( controler.getConfig() ) ) org.matsim.lodz.PSimSetup.prepareControler( controler );
 
 //		controler.addOverridingModule( new OTFVisLiveModule() ) ;
 		// R3: dashboardy SimWrapper (TripDashboard, TrafficDashboard...) liczone po ostatniej iteracji

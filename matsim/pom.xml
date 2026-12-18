@@ -106,6 +106,12 @@
 			<artifactId>noise</artifactId>
 			<version>${matsim.version}</version>
 		</dependency>
+		<!-- D30: pseudo-simulation (PSim) between QSim iterations, only when the config has a psim module -->
+		<dependency>
+			<groupId>org.matsim.contrib</groupId>
+			<artifactId>pseudosimulation</artifactId>
+			<version>${matsim.version}</version>
+		</dependency>
 		<!-- L8 M3: Cadyts calibration to counts (Flötteröd et al. 2011) -->
 		<dependency>
 			<groupId>org.matsim.contrib</groupId>
