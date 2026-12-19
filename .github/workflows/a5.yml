@@ -70,7 +70,7 @@ jobs:
         run: |
           d=$(ls -d output/asc_*_confirm_*/ | head -1)
           uv run python -W ignore pipeline/walidacja_lodz.py $d vol_tmp > vol.log 2>&1 || tail -20 vol.log
-          f=$(sed -n 's/.*name="flowCapacityFactor" value="\([^"]*\)".*/\1/p' ${d}output_config.xml | head -1)
+          f=$(uv run python -c "import sys; from lxml import etree; print(etree.parse(sys.argv[1]).find('.//module[@name=\'qsim\']/param[@name=\'flowCapacityFactor\']').get('value'))" ${d}output_config.xml)
           uv run python -I pipeline/nobg_links.py ${d}output_events.xml.zst $f ${d}nobg
       - uses: actions/upload-artifact@v4
         if: always()

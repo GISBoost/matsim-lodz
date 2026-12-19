@@ -330,9 +330,15 @@ def _ipf(T):  # D28: wjazdy i wyjazdy stref granicznych do celów kordonu (w mie
             T[m] *= np.where(s_ > 0, tgt / np.maximum(s_, 1e-9), 1.0)[key[m]]
 
 
+# D35 (trk=a,b,...): skala tranzytu (wjazd -> wyjazd) w priorze przed IPF do kordonu. Wagi stref granicznych (GPR) i gmin (powierzchnia) mają
+# różne jednostki, więc podział kordonu na tranzyt i ruch do wnętrza był umowny. Jeden parametr, wybór z CV na licznikach dopasowania.
+TRKS = [float(x) for x in OPT.get("trk", "1").split(",")]
+TRK = TRKS[0]
+
+
 def estimate(tau, fitm, iters, evalm=None):
     """Macierz po `iters` iteracjach korekty na licznikach fitm; evalm: suma kwadratów błędu na tych linkach po każdej iteracji."""
-    T = WOD * np.exp(-TT / tau)
+    T = WOD * np.exp(-TT / tau) * np.where(GRP == 0, TRK, 1.0)
     if INIT is not None:  # E1: start z macierzy runu, tylko jej pary
         t0 = {(r.o, r.d): r.trips_day for r in INIT.itertuples()}
         T = np.array([t0.get((str(O.id[p[0]]), str(D.id[p[1]])), 0.0) for p in F])
@@ -388,15 +394,18 @@ if CVK:
         print(f"cv bloki {CVB:g} m: {len(_bl)} bloków, liczniki w foldach {_sizes}")
     n_fit, mean_fit = int(real.sum()), float(gpr_[real].mean())
     CV_REP = {}
-    for tau in TAUS:
+    for tau, TRK in [(t, k) for t in TAUS for k in TRKS]:
         sse = np.zeros(ITERS + 1)
         for k in range(CVK):
             hold = g.nr.isin(perm[k] if CVB else set(perm[k::CVK])).to_numpy() & fit
             sse += np.array(estimate(tau, fit & ~hold, ITERS, hold)[1])
-        CV_REP[tau] = np.sqrt(sse / n_fit) / mean_fit * 100  # %RMSE (FHWA) na odłożonych linkach, po iteracjach
-        print(f"cv tau={tau:g}: %RMSE it0={CV_REP[tau][0]:.1f} min={CV_REP[tau].min():.1f} przy it={int(CV_REP[tau].argmin())}")
-    TAU, ITERS = min(((t, int(c.argmin())) for t, c in CV_REP.items()), key=lambda x: CV_REP[x[0]][x[1]])
-    print(f"cv wybór: tau={TAU:g}, iters={ITERS}")
+        key = f"{tau:g}" if len(TRKS) == 1 else f"{tau:g}/trk{TRK:g}"
+        CV_REP[key] = np.sqrt(sse / n_fit) / mean_fit * 100  # %RMSE (FHWA) na odłożonych linkach, po iteracjach
+        print(f"cv tau={key}: %RMSE it0={CV_REP[key][0]:.1f} min={CV_REP[key].min():.1f} przy it={int(CV_REP[key].argmin())}")
+    _best = min(CV_REP, key=lambda k: CV_REP[k].min())
+    ITERS = int(CV_REP[_best].argmin())
+    TAU, TRK = float(_best.split("/")[0]), float(_best.split("trk")[1]) if "trk" in _best else TRKS[0]
+    print(f"cv wybór: tau={TAU:g}, trk={TRK:g}, iters={ITERS}")
 T, _, ALPHA = estimate(TAU, fit, ITERS)
 assigned = np.zeros(len(g))
 for t, i, f in zip(T, idx, frac):
