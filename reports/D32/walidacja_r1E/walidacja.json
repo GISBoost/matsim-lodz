@@ -1,0 +1,305 @@
+{
+ "runs": [
+  "output\\d32_r1E\\a5-run-s4711\\asc_S2_confirm_s4711",
+  "output\\d32_r1E\\a5-run-s1\\asc_S2_confirm_s1"
+ ],
+ "autobusy_z_rozkladu": true,
+ "counts": {
+  "dopasowanie": {
+   "lekkie": {
+    "GPR": {
+     "n": 63,
+     "obs_mean": 15209,
+     "model_mean": 14919,
+     "rmse": 1626,
+     "pct_rmse_fhwa": 10.7,
+     "mape": 11.9,
+     "rmspe": 18.1,
+     "median_ratio": 0.993,
+     "geh_lt5_share": 0.921,
+     "sqv10k": 0.903,
+     "ols_slope": 0.97,
+     "r2": 0.974
+    },
+    "SMH": {
+     "n": 20,
+     "obs_mean": 20519,
+     "model_mean": 19840,
+     "rmse": 6475,
+     "pct_rmse_fhwa": 31.6,
+     "mape": 29.3,
+     "rmspe": 41.1,
+     "median_ratio": 0.966,
+     "geh_lt5_share": 0.5,
+     "sqv10k": 0.775,
+     "ols_slope": 0.774,
+     "r2": 0.703
+    },
+    "razem": {
+     "n": 83,
+     "obs_mean": 16488,
+     "model_mean": 16105,
+     "rmse": 3480,
+     "pct_rmse_fhwa": 21.1,
+     "mape": 16.1,
+     "rmspe": 25.6,
+     "median_ratio": 0.992,
+     "geh_lt5_share": 0.819,
+     "sqv10k": 0.872,
+     "ols_slope": 0.917,
+     "r2": 0.894
+    }
+   },
+   "ciezkie": {
+    "GPR": {
+     "n": 63,
+     "obs_mean": 2830,
+     "model_mean": 2728,
+     "rmse": 468,
+     "pct_rmse_fhwa": 16.5,
+     "mape": 23.4,
+     "rmspe": 32.7,
+     "median_ratio": 0.911,
+     "geh_lt5_share": 0.952,
+     "sqv10k": 0.936,
+     "ols_slope": 0.961,
+     "r2": 0.992
+    },
+    "SMH": {
+     "n": 20,
+     "obs_mean": 1551,
+     "model_mean": 1305,
+     "rmse": 791,
+     "pct_rmse_fhwa": 51.0,
+     "mape": 108.3,
+     "rmspe": 290.3,
+     "median_ratio": 0.984,
+     "geh_lt5_share": 0.85,
+     "sqv10k": 0.9,
+     "ols_slope": 0.76,
+     "r2": 0.45
+    },
+    "razem": {
+     "n": 83,
+     "obs_mean": 2522,
+     "model_mean": 2385,
+     "rmse": 563,
+     "pct_rmse_fhwa": 22.3,
+     "mape": 43.9,
+     "rmspe": 145.3,
+     "median_ratio": 0.917,
+     "geh_lt5_share": 0.928,
+     "sqv10k": 0.927,
+     "ols_slope": 0.958,
+     "r2": 0.985
+    }
+   }
+  },
+  "walidacja": {
+   "lekkie": {
+    "GPR": {
+     "n": 31,
+     "obs_mean": 15647,
+     "model_mean": 17057,
+     "rmse": 5326,
+     "pct_rmse_fhwa": 34.0,
+     "mape": 35.8,
+     "rmspe": 54.0,
+     "median_ratio": 1.132,
+     "geh_lt5_share": 0.29,
+     "sqv10k": 0.76,
+     "ols_slope": 0.796,
+     "r2": 0.833
+    },
+    "SMH": {
+     "n": 10,
+     "obs_mean": 14083,
+     "model_mean": 13910,
+     "rmse": 5964,
+     "pct_rmse_fhwa": 42.4,
+     "mape": 62.0,
+     "rmspe": 121.3,
+     "median_ratio": 0.761,
+     "geh_lt5_share": 0.2,
+     "sqv10k": 0.721,
+     "ols_slope": 0.587,
+     "r2": 0.581
+    },
+    "razem": {
+     "n": 41,
+     "obs_mean": 15266,
+     "model_mean": 16290,
+     "rmse": 5488,
+     "pct_rmse_fhwa": 36.0,
+     "mape": 42.2,
+     "rmspe": 76.1,
+     "median_ratio": 1.033,
+     "geh_lt5_share": 0.268,
+     "sqv10k": 0.75,
+     "ols_slope": 0.761,
+     "r2": 0.795
+    }
+   },
+   "ciezkie": {
+    "GPR": {
+     "n": 31,
+     "obs_mean": 3289,
+     "model_mean": 3217,
+     "rmse": 587,
+     "pct_rmse_fhwa": 17.8,
+     "mape": 31.0,
+     "rmspe": 40.0,
+     "median_ratio": 0.892,
+     "geh_lt5_share": 0.903,
+     "sqv10k": 0.914,
+     "ols_slope": 0.966,
+     "r2": 0.987
+    },
+    "SMH": {
+     "n": 10,
+     "obs_mean": 759,
+     "model_mean": 778,
+     "rmse": 414,
+     "pct_rmse_fhwa": 54.6,
+     "mape": 64.2,
+     "rmspe": 84.7,
+     "median_ratio": 1.202,
+     "geh_lt5_share": 0.9,
+     "sqv10k": 0.889,
+     "ols_slope": 0.569,
+     "r2": 0.381
+    },
+    "razem": {
+     "n": 41,
+     "obs_mean": 2672,
+     "model_mean": 2622,
+     "rmse": 550,
+     "pct_rmse_fhwa": 20.6,
+     "mape": 39.1,
+     "rmspe": 54.4,
+     "median_ratio": 0.941,
+     "geh_lt5_share": 0.902,
+     "sqv10k": 0.908,
+     "ols_slope": 0.968,
+     "r2": 0.985
+    }
+   }
+  }
+ },
+ "tab3": {
+  "mediana_przekrojow": {
+   "n": 74,
+   "obs_mean": 28792,
+   "model_mean": 15282,
+   "rmse": 16428,
+   "pct_rmse_fhwa": 57.1,
+   "mape": 53.0,
+   "rmspe": 55.7,
+   "median_ratio": 0.467,
+   "geh_lt5_share": 0.054,
+   "sqv10k": 0.55,
+   "ols_slope": 0.848,
+   "r2": 0.501
+  },
+  "p75_przekrojow": {
+   "n": 74,
+   "obs_mean": 28792,
+   "model_mean": 18060,
+   "rmse": 14100,
+   "pct_rmse_fhwa": 49.0,
+   "mape": 44.5,
+   "rmspe": 48.8,
+   "median_ratio": 0.564,
+   "geh_lt5_share": 0.095,
+   "sqv10k": 0.602,
+   "ols_slope": 0.793,
+   "r2": 0.544
+  },
+  "maksimum_przekrojow": {
+   "n": 74,
+   "obs_mean": 28792,
+   "model_mean": 22269,
+   "rmse": 11333,
+   "pct_rmse_fhwa": 39.4,
+   "mape": 34.6,
+   "rmspe": 41.4,
+   "median_ratio": 0.689,
+   "geh_lt5_share": 0.27,
+   "sqv10k": 0.676,
+   "ols_slope": 0.713,
+   "r2": 0.589
+  }
+ },
+ "mapa2018": {
+  "wszystkie": {
+   "n": 2910,
+   "obs_mean": 20760,
+   "model_mean": 18486,
+   "rmse": 8689,
+   "pct_rmse_fhwa": 41.9,
+   "mape": 67.0,
+   "rmspe": 621.5,
+   "median_ratio": 0.832,
+   "geh_lt5_share": 0.293,
+   "sqv10k": 0.711,
+   "ols_slope": 0.813,
+   "r2": 0.699
+  },
+  "sdr_0_5000": {
+   "n": 227,
+   "obs_mean": 2983,
+   "model_mean": 4725,
+   "rmse": 4167,
+   "pct_rmse_fhwa": 139.7,
+   "mape": 440.2,
+   "rmspe": 2220.1,
+   "median_ratio": 1.194,
+   "geh_lt5_share": 0.48,
+   "sqv10k": 0.73,
+   "ols_slope": 0.063,
+   "r2": 0.031
+  },
+  "sdr_5000_15000": {
+   "n": 1007,
+   "obs_mean": 10346,
+   "model_mean": 9047,
+   "rmse": 5343,
+   "pct_rmse_fhwa": 51.6,
+   "mape": 41.2,
+   "rmspe": 51.1,
+   "median_ratio": 0.799,
+   "geh_lt5_share": 0.33,
+   "sqv10k": 0.737,
+   "ols_slope": 0.188,
+   "r2": 0.125
+  },
+  "sdr_15000_30000": {
+   "n": 1128,
+   "obs_mean": 21555,
+   "model_mean": 18416,
+   "rmse": 8707,
+   "pct_rmse_fhwa": 40.4,
+   "mape": 34.2,
+   "rmspe": 41.3,
+   "median_ratio": 0.781,
+   "geh_lt5_share": 0.275,
+   "sqv10k": 0.701,
+   "ols_slope": 0.243,
+   "r2": 0.294
+  },
+  "sdr_30000_99999": {
+   "n": 548,
+   "obs_mean": 45624,
+   "model_mean": 41676,
+   "rmse": 13609,
+   "pct_rmse_fhwa": 29.8,
+   "mape": 27.1,
+   "rmspe": 33.0,
+   "median_ratio": 0.858,
+   "geh_lt5_share": 0.186,
+   "sqv10k": 0.674,
+   "ols_slope": 0.248,
+   "r2": 0.084
+  }
+ }
+}
