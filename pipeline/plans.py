@@ -5,6 +5,7 @@ Uruchom: uv run python -W ignore pipeline/plans.py [plans.xml.gz [sample [klucz=
   (sample nadpisuje config, np. 1.0 dla F6; klucz=wartość nadpisuje [plans], np. jobs_total=17486 dla D17/C)
 Wyjścia: scenarios/lodz/plans.xml.gz (domyślnie), scenarios/lodz/plans_meta.csv (osoba -> źródło, obwód/gmina, budynki).
 """
+from read_cache import cached
 import gzip
 import json
 import sys
@@ -38,7 +39,7 @@ KUTNO_CENTRE = Point(Transformer.from_crs(4326, 2180, always_xy=True).transform(
 # --- geometrie --------------------------------------------------------------------------------------
 area = gpd.read_file("scenarios/lodz/area/network_area.geojson").geometry.iloc[0]
 gmina_city = gpd.read_file("scenarios/lodz/area/gmina.geojson").geometry.iloc[0]
-g10 = pyogrio.read_dataframe("data/raw/brec/gml/AreaStatisticalUnit_10.xml",
+g10 = cached(pyogrio.read_dataframe, "data/raw/brec/gml/AreaStatisticalUnit_10.xml",
                              columns=["LocationString", "thematicId|ThematicIdentifier|identifier"]).to_crs("EPSG:2180")
 g10["uid"] = g10["thematicId|ThematicIdentifier|identifier"].astype(int)
 obwody = g10[g10.LocationString.astype(str).str.zfill(7).isin(A["city_brec"]) & (g10.uid > 999_999)].set_index("uid").geometry
@@ -63,8 +64,8 @@ def gmina_geom(code):
     return parts.union_all()
 
 
-b = gpd.read_file("scenarios/lodz/osm/features.gpkg", layer="buildings")
-lu = gpd.read_file("scenarios/lodz/osm/features.gpkg", layer="landuse")
+b = cached(gpd.read_file, "scenarios/lodz/osm/features.gpkg", layer="buildings")
+lu = cached(gpd.read_file, "scenarios/lodz/osm/features.gpkg", layer="landuse")
 b["pt"] = b.geometry.representative_point()
 b["area_m2"] = b.geometry.area
 pts = b.set_geometry("pt")
@@ -83,7 +84,7 @@ b.loc[b.work, "residential"] = False
 homes_b = b[b.residential].set_geometry("pt")
 homes_b["hid"] = [f"osm_{i}" for i in homes_b.osm_id]
 if P["home_source"] == "bdot":  # D28/G3: dom = budynek BDOT10k jedno- lub wielorodzinny, waga = obrys × kondygnacje (area_m2 to tu waga)
-    bd = pyogrio.read_dataframe(P["home_bdot"], encoding="utf-8", columns=["LOKALNYID", "KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU",
+    bd = cached(pyogrio.read_dataframe, P["home_bdot"], encoding="utf-8", columns=["LOKALNYID", "KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU",
                                                                           "LICZBAKONDYGNACJI"])
     bd = bd[(bd.KATEGORIAISTNIENIA == "eksploatowany") & bd.PRZEWAZAJACAFUNKCJABUDYNKU.isin(P["home_bdot_functions"])].copy()
     assert bd.LOKALNYID.is_unique and len(bd), "BDOT: brak budynków mieszkalnych albo powtórzone LOKALNYID"
@@ -151,6 +152,8 @@ if P["snap_mode"] == "route":
         best[(nid[a_], nid[b_])] = min(best.get((nid[a_], nid[b_]), 1e18), ln / fs)
     gr = csr_matrix(([v for v in best.values()], ([k[0] for k in best], [k[1] for k in best])), shape=(len(nid), len(nid)))
     _row = {}
+    import sp_pool
+    sp_pool.start(gr)  # D30: workers start while persons are drawn
 
     def _t(n1, n2):
         i = nid[n1]
@@ -244,6 +247,16 @@ _hob = gpd.sjoin(homes_b.set_geometry("pt")[["pt"]], gpd.GeoDataFrame(geometry=o
 _hob = _hob.groupby("index_right").groups  # obwód -> indeksy budynków (jeden sjoin zamiast within na obwód; 3 839 obwodów Łodzi)
 
 
+_trees = {}
+
+
+def _inside(df, geom):
+    """D30: df[df.pt.within(geom)] via a cached STRtree (same rows, same order)."""
+    if id(df) not in _trees:
+        _trees[id(df)] = (df, STRtree(df.pt.values))
+    return df.iloc[np.sort(_trees[id(df)][1].query(geom, predicate="contains"))]
+
+
 def homes_in(obwod):
     if obwod not in _homes:
         c = homes_b.loc[_hob[obwod]] if obwod in _hob else homes_b.iloc[:0]
@@ -272,7 +285,7 @@ for s in strata[strata.agents > 0].itertuples():
         cands = homes_in(int(s.key))
     elif s.key.startswith(powiat):
         poly = gmina_geom(s.key)
-        cands = homes_b[homes_b.pt.within(poly)]
+        cands = _inside(homes_b, poly)
     else:
         c = gmina_geom(s.key).centroid
         e = entry.iloc[((entry.x - c.x) ** 2 + (entry.y - c.y) ** 2).idxmin()]
@@ -297,7 +310,7 @@ meta["work_link"] = None
 for key, grp in meta[~inside].groupby("key", sort=False):  # D17/O1: praca wyjeżdżających
     if key.startswith(powiat):
         poly = gmina_geom(key)
-        cands = work_out_b[work_out_b.pt.within(poly)]
+        cands = _inside(work_out_b, poly)
         if len(cands):
             w = pick_buildings(cands, len(grp))
             meta.loc[grp.index, "work_x"], meta.loc[grp.index, "work_y"] = w.pt.x.to_numpy(), w.pt.y.to_numpy()
@@ -342,7 +355,9 @@ else:
     for i, c in zip(cj, cand_lists(meta.work_x[own_w], meta.work_y[own_w])):
         wc[i] = c
     hl, hle, wl = [], [], []
+    _tick("osoby: przed dijkstra")
     _prefetch([l for c in hc + wc if c for l in c] + list(meta.home_link) + list(meta.work_link))
+    _tick(f"osoby: dijkstra, wierszy {len(_row)}")
     for i, r in enumerate(meta.itertuples()):
         Ha = hc[i] if hc[i] is not None else [r.home_link]            # linki odjazdu z domu
         He = hc[i] if hc[i] is not None else [mirror(r.home_link)]    # linki przyjazdu do domu
@@ -378,7 +393,7 @@ else:
             hl.append(a_); wl.append(wa_); wle.append(wd_); hle.append(d_)
         meta["home_link"], meta["home_link_end"], meta["work_link"], meta["work_link_end"] = hl, hle, wl, wle
 
-_tick("osoby")
+_tick(f"osoby (rows {len(_row) if P['snap_mode'] == 'route' else 0} of {len(nodes)} nodes)")
 # --- godzina wyjazdu (D10): przedział z udziałem z profilu, jednostajnie w przedziale ---------------------
 prof = pd.read_csv(P["departure_profile"])
 k = rng.choice(len(prof), size=len(meta), p=(prof.share_pct / prof.share_pct.sum()).to_numpy())
@@ -394,6 +409,7 @@ BG_COLS = ["person", "o", "d", "o_link", "o_x", "o_y", "d_link", "d_x", "d_y", "
 border = pd.concat([entry, exits]).drop_duplicates("link").set_index("link")
 HEX = gpd.read_file("scenarios/lodz/demand/hex_zones.geojson").set_index("zone").geometry if Path("scenarios/lodz/demand/hex_zones.geojson").exists() else {}
 _bld = {}
+_ptree = {}
 
 
 def ends(kind, zone, n, pool=b):
@@ -402,9 +418,14 @@ def ends(kind, zone, n, pool=b):
         return [zone] * n, [border.x[zone]] * n, [border.y[zone]] * n
     if (zone, len(pool)) not in _bld:
         geom = HEX[zone] if str(zone).startswith("H") else gmina_geom(zone)  # D6: heksy Łodzi z background_od.py
-        _bld[(zone, len(pool))] = pool[pool.pt.within(geom)].set_geometry("pt")
-    h = pick_buildings(_bld[(zone, len(pool))], n)
-    return [None] * n, h.pt.x.tolist(), h.pt.y.tolist()
+        if len(pool) not in _ptree:  # D30: STRtree query instead of a full within() scan per zone (same rows, same order)
+            _ptree[len(pool)] = STRtree(pool.pt.values)
+        hit = np.sort(_ptree[len(pool)].query(geom, predicate="contains"))
+        c = pool.iloc[hit]
+        _bld[(zone, len(pool))] = ((c.area_m2 / c.area_m2.sum()).to_numpy(), c.pt.x.to_numpy(), c.pt.y.to_numpy())
+    p_, x_, y_ = _bld[(zone, len(pool))]  # D30: arrays, the same draw as pick_buildings without pandas per OD pair
+    i = rng.choice(len(p_), size=n, p=p_)
+    return [None] * n, x_[i].tolist(), y_[i].tolist()
 
 
 def background(path, prefix, profile_col, pool=b):
@@ -448,7 +469,7 @@ hv = background(P["heavy_od"], "h", "heavy_pct", b[b.work_any] if P.get("heavy_e
 _tick("tlo")
 # --- D32 (krok 4C): zakupy i usługi mieszkańców, osobne wyjścia home -> shop|service -> home (errands.py, własny seed) ----------------
 er = pd.DataFrame()
-if P["errands"] == "on":
+if P["errands"] == "on" and not (P.get("day_plans", "off") == "on" and P.get("chains", "off") == "off"):  # D30: with day plans the errands are not written (own seed), skip them
     import errands
     er = errands.draw(P, homes_in, gmina_city)
     if P["snap_mode"] == "nearest":
@@ -471,7 +492,7 @@ if P.get("chains", "off") == "on":
     meta["esc_link"] = meta["stop_link"] = meta["stop_type"] = None
     crng = np.random.default_rng(P["chain_seed"])
     res = meta.index[meta.kind == "resident"]
-    sch = pyogrio.read_dataframe(P["home_bdot"], encoding="utf-8", columns=["KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU"])
+    sch = cached(pyogrio.read_dataframe, P["home_bdot"], encoding="utf-8", columns=["KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU"])
     sch = sch[(sch.KATEGORIAISTNIENIA == "eksploatowany") & (sch.PRZEWAZAJACAFUNKCJABUDYNKU == P["chain_escort_function"])]
     sch = sch.geometry.representative_point()
     sch = sch[sch.within(gmina_city)].reset_index(drop=True)

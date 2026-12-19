@@ -13,6 +13,7 @@ Obecni agenci to jadący autem, więc dostają license=yes, carAvail=always albo
 Użycie: uv run python -W ignore pipeline/attributes.py   (tworzy scenarios/lodz/demand/licence_rates.csv, population_lodz.csv
 i reports/L3_popyt/atrybuty.json)
 """
+from read_cache import cached
 import json
 import tomllib
 from pathlib import Path
@@ -112,8 +113,8 @@ def emp_rate():
     return out
 
 
-def obwod_decades():
-    ws = [w for w in openpyxl.load_workbook(RAW / "gus/ludnosc_rejony_obwody_nsp2021.xlsx", read_only=True).worksheets if w.title.endswith("dzkie")][0]
+def obwod_decades(src=None):
+    ws = [w for w in openpyxl.load_workbook(src or RAW / "gus/ludnosc_rejony_obwody_nsp2021.xlsx", read_only=True).worksheets if w.title.endswith("dzkie")][0]
     rows = list(ws.iter_rows(values_only=True))
     i = next(k for k, r in enumerate(rows) if str(r[4]) == "1061" and r[3] == "miasto na prawach powiatu")  # Łódź: wiersz 1061 + 5 delegatur
     j = next(k for k in range(i + 1, len(rows)) if str(rows[k][3]).startswith("gmina") or rows[k][3] in ("powiat", "miasto na prawach powiatu"))
@@ -129,12 +130,16 @@ def obwod_decades():
 def weights(kut, dec=None):
     """Waga komórki (wiek, płeć) w gminie albo, gdy podane 10-letnie grupy obwodu, w obwodzie (skalowanie dekad)."""
     w = kut.astype(float)
-    if dec is not None:
-        gdec = np.array([kut.loc[10 * g:10 * g + 9 if g < 8 else 90].to_numpy().sum() for g in range(9)])
-        for g in range(9):
-            sl = slice(10 * g, 10 * g + 9 if g < 8 else 90)
-            w.loc[sl] = kut.loc[sl].to_numpy() * (dec[g] / gdec[g])
+    if dec is not None:  # D30: one vectorised product instead of 9 .loc writes (called once per obwód, ~3 800 times)
+        if _GDEC.get("id") is not kut:
+            assert list(kut.index) == list(range(91))
+            _GDEC.update(id=kut, g=np.minimum(np.arange(91) // 10, 8),
+                         gdec=np.array([kut.loc[10 * g:10 * g + 9 if g < 8 else 90].to_numpy().sum() for g in range(9)]))
+        w[:] = kut.to_numpy() * (np.asarray(dec) / _GDEC["gdec"])[_GDEC["g"]][:, None]
     return w
+
+
+_GDEC = {}
 
 
 def car_p(mode, U):
@@ -149,7 +154,7 @@ class Attrs:
         self.lic, self.emp = lic_by_age(self.rates), emp_rate()
         self.carq = car_p(P.get("car_avail_mode", "cars_per_licence"), self.U)
         self.kut = self.B["Lodz"]
-        self.dec = obwod_decades()
+        self.dec = cached(obwod_decades, RAW / "gus/ludnosc_rejony_obwody_nsp2021.xlsx")  # D30: openpyxl read ~3 s
         self.rng = np.random.default_rng(P.get("attr_seed", 30))
 
     def _draw(self, w, n):

@@ -10,6 +10,7 @@ A1c (day_dest = "gravity", docs/projekt/plan_a1c_cele.md): waga celu = atrakcyjn
 praca i szkoła liczone od domu, z wyrównaniem liczby miejsc (więzy po obu stronach, balance). "emp_time" = poprzednia metoda (A1b bajt w bajt).
 Uruchom samodzielnie (uv run python -W ignore pipeline/day_plans.py): wypisuje dopasowanie raking (reports/A1_plany_dnia/raking.json).
 """
+from read_cache import cached
 import io
 import json
 import zipfile
@@ -286,7 +287,7 @@ def balance(ox, oy, x, y, w, bc, P, iters=100):
     target, bal = w / w.sum() * len(F), np.ones(len(w))
     for _ in range(iters):
         q = w * bal
-        got = q * (F / (F @ q)[:, None]).sum(0)
+        got = q * ((1.0 / (F @ q)) @ F)  # D30: same as (F / (F @ q)[:, None]).sum(0) without a persons × cells temporary
         bal *= np.divide(target, got, out=np.ones(len(w)), where=got > 0)
     return bal, float(np.abs(got - target).sum() / len(F) / 2)
 
@@ -328,7 +329,7 @@ def _pools(P, work_b, gmina):
     import geopandas as gpd
     import pyogrio
     import errands
-    bd = pyogrio.read_dataframe(P["home_bdot"], encoding="utf-8", columns=["KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU"])
+    bd = cached(pyogrio.read_dataframe, P["home_bdot"], encoding="utf-8", columns=["KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU"])
     bd = bd[bd.KATEGORIAISTNIENIA == "eksploatowany"].copy()
     bd["pt"] = bd.geometry.representative_point()
     bd = bd[bd.pt.within(gmina)].copy()
@@ -440,12 +441,13 @@ def draw(P, home_point, work_b, gmina, report=None):
         S = sch[sch.g == g].reset_index(drop=True)
         cap = S.w.to_numpy() * P["sample"]   # A1b: pojemność = uczniowie wg SIO (bezwzględnie), wypełnienie < 100% bo brak przyjezdnych i frekwencja
         rem = cap.copy()
+        SX, SY, HX, HY = S.x.to_numpy(), S.y.to_numpy(), persons.hx.to_numpy(), persons.hy.to_numpy()
         sbal = balance(persons.hx[who], persons.hy[who], S.x.to_numpy(), S.y.to_numpy(), S.w.to_numpy(), BC["school"], P)[0] if GRAV else None
         for i in rng.permutation(who):
             tr = trips[persons.emp_pid[i]]
             first = tr[tr.d == "school"].iloc[0]
             dt = first.DUREE * 60 * SPEED[first["mode"]]
-            d = np.hypot(S.x.to_numpy() - persons.hx[i], S.y.to_numpy() - persons.hy[i]) + 100
+            d = np.hypot(SX - HX[i], SY - HY[i]) + 100
             ker = decay(d - 100, BC["school"], P) if GRAV else np.exp(-0.5 * (np.log(d / max(dt, 150.0)) / 0.5) ** 2)
             p = np.where(rem > 0, cap * sbal if GRAV else rem, 0.0) * ker   # A1b: twarda pojemność (szkoła z rem <= 0 jest pełna); gdy jądro nie sięga wolnych szkół: najbliższa wolna
             if not p.sum() > 1e-300:
@@ -455,7 +457,7 @@ def draw(P, home_point, work_b, gmina, report=None):
             school_of[i] = (S.x[j], S.y[j], f"{g}{j}")
     # plany
     rows, prow = [], []
-    for i, r in persons.iterrows():
+    for i, r in enumerate(persons.itertuples(index=False)):  # D30: was iterrows (index == position after reset_index)
         can_drive = r.age >= 18 and bool(r.license) and r.carAvail != "never"
         home = (r.hx, r.hy)
         acts = [("home", home[0], home[1], np.nan, None)]  # (kategoria, x, y, odjazd [s], tryb następnej nogi)

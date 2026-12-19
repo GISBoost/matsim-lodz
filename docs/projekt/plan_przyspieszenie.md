@@ -39,9 +39,11 @@ Tryb `bench` (10 it., seed 4711, plany a1j, ciepły start), runy w `output/d30_b
 - Mobsim to 72% iteracji. Narzut poza iteracjami (start, analiza SimWrapper na końcu) ok. 5 min na run.
 - Wniosek: przyspieszenie musi przyjść z mobsim (PSim), mniejszej próbki w eksploracji i równoległych jobów GHA, nie z konfiguracji wątków.
 
-## Stan 2026-12-18 (wstrzymane na prośbę użytkownika)
+## Stan 2026-12-19
 
-- **Próbka 1%** (`pipeline/subsample_plans.py`, runy 50375885094, 50375960876): run 11–18 min zamiast ok. 60 min, ale lekkie GPR dopasowanie 25,8% (10%: 21,0%), ciężkie GPR walidacja 24 / 33% między podpróbkami (10%: 18,4%). Tylko do zgrubnego przesiewu. Wyniki: `reports/D30/walidacja_1pct_s{1,2}/`.
-- **PSim** (`PSimSetup.java`, `ScheduleTransitEmulator.java`, commit 6b805bb): bez modułu `psim` run bajt w bajt jak wcześniej. Test lokalny 10%, 6 it., cykl 3: iteracja PSim 3–18 s, QSim 46–51 s; te same osoby PSim / QSim: auto 0,98 (mediana), PT 1,04. Na 1% auto tylko 0,75 (puste przedziały czasu). Poprawka wobec kontrybucji 2026.0: jej kalkulator czasów zerował się w iteracjach PSim (auto 0,52). Siatka na GHA (cykle 5, 10, 25; `output/d30_psim_runs.txt`) policzona, **walidacja nieskończona** (przerwana).
-- **Plany i walidacja**, wynik identyczny (sha256 planów a1j 787e6ab7…, `walidacja.json` bez zmian): `plans.py` 6 min → 1 min 55 s (bez `attrs` w pandas, cache `dissolve`, Dijkstra w procesach `sp_pool.py`, zapis XML z numpy, cache domów na obwód; `day_plans.py`, `errands.py` bez pandas w pętlach). Walidacja 70 s → 27 s (pierwszy raz) / 2 s (cache `link_volumes_d30.csv` przy eventach). Cel 10× dla planów nieosiągnięty (ok. 3×). Następne: etap „plany dnia” 40 s, „tło” 23 s, „osoby” 18 s.
-- Próbka 3%: nie zaczęta.
+Wyniki i instrukcja: [reports/D30/d30.md](../../reports/D30/d30.md).
+
+- **Pętla szybka = podpróbka 3% planów runu (stan kalibracji + tło) + PSim co 5 it.**: eksperyment ok. 11 min zamiast ok. 68 min (kroki lokalne 449 s → 95 s, run GHA 60 → 7–8,5 min). Plany 3% wprost z `plans.py` odpadają (zimny start, ERRORS 29). Rozdzielczość ok. 2 pp (lekkie) / 3 pp (ciężkie); kandydat potwierdzany na 10% QSim.
+- **PSim c5 na 10%** = jakość a1j (≤ 0,3 pp), run 3× krótszy. c10 i c25 gorsze o ok. 1 pp.
+- **Plany 10%** 360 → 60 s, bajt w bajt (sha256 a1j 787e6ab7…); walidacja 70 → 27 s (cache 2 s), `walidacja.json` bez zmian.
+- Do zrobienia: przepustowość eksperymentów 100× (D30) wymaga jeszcze równoległych wariantów na GHA (kilka workflow naraz) i kalibracji wielopoziomowej (etap 3).

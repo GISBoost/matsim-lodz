@@ -9,6 +9,7 @@ zakupy i usługi w grupie wieku (GUS Budżet czasu 2023, tabl. 2). Cel: budynki 
 D34 (errand_dest = "osm"): cele zakupów c i s = sklepy OSM (osm_poi.py), c = OSM_C, s = pozostałe shop=*; punkt = budynek BDOT ze sklepem
 (do errand_poi_m), waga = liczba sklepów typu w budynku. Usługi u bez zmian (BDOT). "bdot" odtwarza R9.3 bajt w bajt.
 """
+from read_cache import cached
 import geopandas as gpd
 import numpy as np
 import pandas as pd
@@ -53,7 +54,7 @@ def draw(P, homes_in, gmina):
     rng = np.random.default_rng(P["errand_seed"])
     pop = pd.read_csv("scenarios/lodz/demand/population_lodz.csv")
     n6 = int((pop.age >= 6).sum())
-    bd = pyogrio.read_dataframe(P["home_bdot"], encoding="utf-8", columns=["KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU"])
+    bd = cached(pyogrio.read_dataframe, P["home_bdot"], encoding="utf-8", columns=["KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU"])
     bd = bd[(bd.KATEGORIAISTNIENIA == "eksploatowany")].copy()
     bd["pt"] = bd.geometry.representative_point()
     bd = bd[bd.pt.within(gmina)].copy()

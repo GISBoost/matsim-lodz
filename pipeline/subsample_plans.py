@@ -19,6 +19,6 @@ for p in parts:
             kept += 1; out.append(p)
     else:
         out.append(p)
-with open(dst, "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as g:
+with open(dst, "wb") as f, gzip.GzipFile(fileobj=f, mode="wb", mtime=0, filename="") as g:
     g.write("".join(out).encode("utf-8"))
 print(f"{dst}: kept {kept} of {n} persons ({kept / n:.4f})")

@@ -69,3 +69,7 @@ Dziennik etapów (najnowsze na dole). Kontrakty etapów: [ROADMAP.md](ROADMAP.md
 - **a1j ✅ D23 na ciężkich (2026-12-17)**: [a1j.md](../../reports/A1j/a1j.md). D29 `marg=split` w runie [50074888812]: ciężkie GPR walidacja 27,5 → 18,4% (rozrzut 8,4 pp), lekkie i ciężkie SMH w rozrzucie; ciężkie w mieście bez zmian (model / mapa 2018 0,70, N 0,37). Baza od 2026-12-18 (D29).
 - **Rozrzut planów nowej bazy ✅ (2026-12-18)**: [a1j.md](../../reports/A1j/a1j.md#rozrzut-seedów-planów-nowej-bazy-runy-50153000579-50153032476-50153066402). Lekkie GPR 0,3/0,5 pp, SMH 0,3/1,8 pp, ciężkie GPR 0,4/1,1 pp, SMH 2,1/1,4 pp (dopasowanie/walidacja).
 - **a1f z tłem (2026-12-18)**: [a1f.md](../../reports/A1f/a1f.md), run 50147743615: liczniki w rozrzucie wobec a1j; szczyt popołudniowy 18 → 17 h, ale ostrzejszy (2,52 wobec TomTom 1,42), MAE indeksu 0,265 → 0,298. Użytkownik 2026-12-18: a1f nie wchodzi, baza zostaje a1j (D26 `gbr_pd` poza bazą).
+
+## 2026-12-19
+
+- **D30 pętla szybka ✅** Plany 10% 360 → 60 s (sha256 a1j bez zmian), plany 3% wprost 38 s, walidacja 70 → 27 s (cache 2 s). PSim c5 na 10% (runy 50380167005, c10 50380200829, c25 50380231720): jakość a1j, run 20 min. 3% (podpróbki s4711/s2: 50469678319, 50469688297; z PSim c5: 50469698312): lekkie GPR dopasowanie 21,6–23,4% (a1j 21,0), ciężkie GPR walidacja 20,7–23,7% (18,4), run 3% + PSim 7–8,5 min. Plany 3% wprost z `plans.py` (run 50473766370) gorsze (lekkie GPR 26,8%, auto 0,567): zimny start, ERRORS 29. Raport: [reports/D30/d30.md](../../reports/D30/d30.md).
