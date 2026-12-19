@@ -216,7 +216,7 @@ if CLS == "heavy" and OPT.get("bus"):  # przegląd 2026-12-15: autobusy ZDiT z r
 if ROUTES is not None and CLS != "heavy":  # E1: pracujący z eventów runu z tłem (vol_car zawiera tam też tło)
     s = float(etree.parse(str(ROUTES / "output_config.xml")).find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
     want, kc = set(g.link), {}
-    pat = re.compile(r'type="entered link" link="([^"]+)" vehicle="([rco])')
+    pat = re.compile(r'type="entered link" link="([^"]+)" vehicle="([rcod])')
     with zstandard.ZstdDecompressor().stream_reader(open(ROUTES / "output_events.xml.zst", "rb")) as f:
         for line in io.TextIOWrapper(f, encoding="utf-8"):
             m = pat.search(line)

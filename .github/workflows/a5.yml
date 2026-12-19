@@ -26,11 +26,14 @@ on:
       extra:
         description: "extra config overrides, space-separated module.param=value (D30 benchmarks)"
         default: ""
+      iterations:
+        description: "D32: iterations override (empty = by mode: test 2, bench 10, full 50)"
+        default: ""
 env:
   PYTHONIOENCODING: utf-8
   JAVA_TOOL_OPTIONS: -Dmatsim.preferLocalDtds=true   # matsim.org sometimes serves HTML instead of the DTD (ERRORS 26)
   GH_TOKEN: ${{ github.token }}
-  IT: ${{ inputs.mode == 'test' && '2' || inputs.mode == 'bench' && '10' || '50' }}
+  IT: ${{ inputs.iterations != '' && inputs.iterations || inputs.mode == 'test' && '2' || inputs.mode == 'bench' && '10' || '50' }}
 jobs:
   run:
     runs-on: ubuntu-latest
