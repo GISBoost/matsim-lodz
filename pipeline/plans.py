@@ -538,6 +538,40 @@ if DAY:
 
     dp_persons, dp_acts, dp_sch = day_plans.draw(P, _home_point, work_b, gmina_city)
     DP_INFO, dp_persons.attrs = dict(dp_persons.attrs), {}  # D30: pandas deep-copies attrs (raking report) on every operation
+    if P.get("day_ring", "off") == "on":  # D33: mieszkańcy gmin ŁOM poza Łodzią (ring_population.py), cele w całym obszarze sieci, praca w ringu
+        RINGP = tuple(p_ for p_ in A["teryt_lom"] if not p_.startswith("1061"))
+        _g10 = g10.set_index("uid").geometry
+        _ro = pd.read_csv("scenarios/lodz/demand/population_ring.csv", usecols=["obwod"]).obwod.unique()
+        ob_r = _g10.reindex(_ro)
+        _m = ob_r.index[ob_r.isna()]
+        ob_r[_m] = _g10.reindex([o // 10 for o in _m]).to_numpy()   # obwód bez geometrii: geometria rejonu (jak Łódź)
+        assert ob_r.notna().all()
+        _hr = gpd.sjoin(homes_b.set_geometry("pt")[["pt"]], gpd.GeoDataFrame(geometry=ob_r.rename_axis(None), crs=2180), predicate="within").groupby("index_right").groups
+        ring_geom = gminy[gminy.index.str.startswith(RINGP)].union_all()
+        work_r = _inside(b[b.work_any & ~b.work].set_geometry("pt"), ring_geom).reset_index(drop=True)
+        _hpr = {}
+
+        def _home_ring(o, r_):
+            if o not in _hpr:
+                c = homes_b.loc[_hr[o]] if o in _hr else homes_b.iloc[:0]
+                _hpr[o] = ((c.area_m2 / c.area_m2.sum()).to_numpy(), c.pt.x.to_numpy(), c.pt.y.to_numpy(), c.hid.to_numpy()) if len(c) else None
+            if _hpr[o] is not None:
+                p_, x_, y_, h_ = _hpr[o]
+                k_ = r_.choice(len(p_), p=p_)
+                return x_[k_], y_[k_], h_[k_]
+            x0, y0, x1, y1 = ob_r[o].bounds   # własny generator r_ (nie globalny rng: reszta planów bez zmian)
+            while True:
+                q = Point(r_.uniform(x0, x1), r_.uniform(y0, y1))
+                if ob_r[o].contains(q):
+                    return q.x, q.y, "random_point"
+
+        Pr = {**P, "day_ring": True, "day_pop": "scenarios/lodz/demand/population_ring.csv", "day_schools": "scenarios/lodz/demand/szkoly_ring.csv",
+              "day_seed": P["day_seed"] + 1}
+        rp_, ra_, _ = day_plans.draw(Pr, _home_ring, work_r, area)
+        DP_INFO["ring"] = dict(osoby=len(rp_), budynki_pracy=len(work_r), p_out=rp_.attrs.get("p_out"))
+        rp_.attrs = {}
+        dp_persons, dp_acts = pd.concat([dp_persons, rp_], ignore_index=True), pd.concat([dp_acts, ra_], ignore_index=True)
+        print(f"D33 ring: {len(rp_)} osób, {len(ra_)} aktywności, budynki pracy {len(work_r)}")
     xs, ys = dp_acts.x.to_numpy(), dp_acts.y.to_numpy()
     cl = cand_lists(xs, ys) if P["snap_mode"] == "route" else [[l] for l in snap_links(xs, ys)]
     # link aktywności: przy nodze autem kandydat zgodny z kierunkiem jazdy (iloczyn skalarny wektora linku z wektorem podróży), bez zawrotek; inaczej najbliższy

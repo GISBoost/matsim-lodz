@@ -73,15 +73,16 @@ def osm_addresses():
     return a
 
 
-def in_city(x, y):
+def in_city(x, y, city=None):
     import geopandas as gpd
-    city = gpd.read_file("scenarios/lodz/area/gmina.geojson").to_crs(2180).geometry.union_all()
+    if city is None:
+        city = gpd.read_file("scenarios/lodz/area/gmina.geojson").to_crs(2180).geometry.union_all()
     return gpd.GeoSeries(gpd.points_from_xy(x, y), crs=2180).within(city).to_numpy()
 
 
-def locate(sio):
+def locate(sio, city=None):
     a = osm_addresses()
-    a = a[in_city(a.x, a.y)].reset_index(drop=True)   # tylko adresy w Łodzi: bez tego 54 z 305 szkół trafiało na ulicę o tej samej nazwie w innej gminie (ERRORS 25)
+    a = a[in_city(a.x, a.y, city)].reset_index(drop=True)   # tylko adresy w Łodzi: bez tego 54 z 305 szkół trafiało na ulicę o tej samej nazwie w innej gminie (ERRORS 25)
     a["s"], a["n"] = a.street.map(norm_street), a.no.map(norm_no)
     a["num"] = a.n.str.extract(r"^(\d+)")[0].astype(float)
     exact = a.drop_duplicates(["s", "n"]).set_index(["s", "n"])[["x", "y"]]
@@ -119,17 +120,31 @@ def locate(sio):
 
 
 if __name__ == "__main__":
+    import sys, tomllib
+    RING = len(sys.argv) > 1 and sys.argv[1] == "ring"   # D33: szkoły gmin ŁOM poza Łodzią -> szkoly_ring.csv; adresy szukane w gminie szkoły
+    if RING:
+        OUT = Path("scenarios/lodz/demand/szkoly_ring.csv")
+        lom = tuple(p for p in tomllib.loads(Path("config/lodz.toml").read_text(encoding="utf-8"))["area"]["teryt_lom"] if not p.startswith("1061"))
     d = pd.read_excel(SIO)
-    d = d[(d.idTerytPowiat == 1061) & (d["Czy szkoła"] == 1) & d["Typ podmiotu"].isin(GROUP)].copy()
+    d = d[(d.idTerytGmina.astype(str).str.zfill(7).str.startswith(lom) if RING else (d.idTerytPowiat == 1061)) & (d["Czy szkoła"] == 1) & d["Typ podmiotu"].isin(GROUP)].copy()
     d["grupa"] = d["Typ podmiotu"].map(GROUP)
     d.loc[d["Kategoria uczniów"] == "Dorośli", "grupa"] = "ADU"   # LO i SP dla dorosłych: uczniowie to dorośli (A1b), nie młodzież SP/PP
     d["uczniowie"] = (d.ucz_ogolem.fillna(0) - d["w tym_w oddz_przedszk"].fillna(0)).clip(lower=0)
     d = d[d.uczniowie > 0].reset_index(drop=True)
     d = d.rename(columns={"Ulica": "ulica", "Numer domu": "numer", "Miejscowość": "miejsc"})
-    loc = locate(d)
+    if RING:
+        gm = pd.read_pickle("output/cache/gminy_dissolved.pkl")  # z plans.py (BREC, gminy miejsko-wiejskie jako części 4/5)
+        g6 = d.idTerytGmina.astype(str).str.zfill(7).str[:6]
+        loc = [None] * len(d)
+        for code, idx in d.groupby(g6).groups.items():
+            geom = gm[gm.index.str[:6] == code].union_all()
+            for i, v in zip(d.index.get_indexer(idx), locate(d.loc[idx], geom)):
+                loc[i] = v
+    else:
+        loc = locate(d)
     d["x"], d["y"], d["tier"] = zip(*loc)
     k = d.tier != "brak"
-    assert in_city(d.x[k], d.y[k]).all(), "szkoła Łodzi poza granicą miasta"
+    assert RING or in_city(d.x[k], d.y[k]).all(), "szkoła Łodzi poza granicą miasta"
     out = d[["RSPO", "Nazwa placówki", "Typ podmiotu", "grupa", "uczniowie", "ulica", "numer", "x", "y", "tier"]]
     out.columns = ["rspo", "nazwa", "typ", "grupa", "uczniowie", "ulica", "numer", "x", "y", "tier"]
     out.to_csv(OUT, index=False, float_format="%.1f", lineterminator="\n")

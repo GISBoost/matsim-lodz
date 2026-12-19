@@ -283,6 +283,11 @@ if ROUTES is not None:  # E1: incydencja z tras runu
 # (mapa 2018, run L7: primary 1,28×, tertiary 0,67× pomiaru). Mniej niewiadomych niż komórek: Marzano i in. 2009 (docs/research/lit_odme.md).
 PRIOR_ALL = OPT.get("prior") == "all"
 F = pairs if PRIOR_ALL else [p for p in pairs if any(g.fit[h] for h in p[3])]
+MINX = float(OPT.get("minxkm", 0))  # D33: pary wjazd -> wyjazd bliżej niż MINX km w linii prostej pomijane (ZAŁOŻENIE: granica tnie miasto, np. Łask 483 <-> 473;482)
+if MINX:
+    _n0 = len(F)
+    F = [p for p in F if not (O.kind[p[0]] == "entry" and D.kind[p[1]] == "exit" and np.hypot(O.x[p[0]] - D.x[p[1]], O.y[p[0]] - D.y[p[1]]) < MINX * 1000)]
+    print(f"minxkm={MINX:g}: pominięte pary granica-granica {_n0 - len(F)}")
 GRP_NAMES = ["tranzyt", "granica", "gmina_LOM", "lodz_heks_heks"]
 GRP = np.array([0 if O.kind[p[0]] == "entry" and D.kind[p[1]] == "exit" else 1 if O.kind[p[0]] == "entry" or D.kind[p[1]] == "exit"
                 else 3 if str(O.id[p[0]]).startswith("H") and str(D.id[p[1]]).startswith("H") else 2 for p in F], dtype=int)
@@ -371,12 +376,22 @@ CVK, CV_REP = int(OPT.get("cv", 0)), None
 if CVK:
     TAUS = [float(x) for x in OPT.get("taus", str(TAU)).split(",")]
     perm = np.random.default_rng(5).permutation(sorted(g[real].nr.unique()))
+    CVB = float(OPT.get("cvblock", 0))  # D33: foldy z bloków przestrzennych (siatka CVB m, numer bloku mod K), liczniki jednej okolicy w jednym foldzie
+    if CVB:
+        _gx = g[real].drop_duplicates("nr").set_index("nr")
+        _gx = _gx.assign(E=_gx.x.fillna(_gx.E), N=_gx.y.fillna(_gx.N))  # GPR: x/y, SMH (PD…): E/N
+        _bl = sorted({(int(_gx.E[n] // CVB), int(_gx.N[n] // CVB)) for n in _gx.index})
+        _bk = {b: i for i, b in enumerate(np.random.default_rng(5).permutation(len(_bl)))}
+        _fold = {n: _bk[_bl.index((int(_gx.E[n] // CVB), int(_gx.N[n] // CVB)))] % CVK for n in _gx.index}
+        _sizes = [sum(1 for v in _fold.values() if v == k) for k in range(CVK)]
+        perm = {k: {n for n, v in _fold.items() if v == k} for k in range(CVK)}
+        print(f"cv bloki {CVB:g} m: {len(_bl)} bloków, liczniki w foldach {_sizes}")
     n_fit, mean_fit = int(real.sum()), float(gpr_[real].mean())
     CV_REP = {}
     for tau in TAUS:
         sse = np.zeros(ITERS + 1)
         for k in range(CVK):
-            hold = g.nr.isin(set(perm[k::CVK])).to_numpy() & fit
+            hold = g.nr.isin(perm[k] if CVB else set(perm[k::CVK])).to_numpy() & fit
             sse += np.array(estimate(tau, fit & ~hold, ITERS, hold)[1])
         CV_REP[tau] = np.sqrt(sse / n_fit) / mean_fit * 100  # %RMSE (FHWA) na odłożonych linkach, po iteracjach
         print(f"cv tau={tau:g}: %RMSE it0={CV_REP[tau][0]:.1f} min={CV_REP[tau].min():.1f} przy it={int(CV_REP[tau].argmin())}")

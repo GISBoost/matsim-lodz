@@ -96,15 +96,25 @@ assert bl.groupby(["road", "kind"]).zone.nunique().max() == 1, "dwie strefy tej 
 # punkt GPR: ta sama droga (dowolny z refów odcinka GPR, np. "60\n60c"), najbliższy do strefy
 p = pd.read_csv("scenarios/lodz/validation/gpr_punkty.csv", dtype={"nr": str})
 p["refs"] = p.droga.astype(str).str.split("\n").apply(lambda rs: [re.sub(r"[a-z]+$", "", x) for x in rs])  # GPR: „S8e”, „14a” -> numer drogi
+# D33: punkty walidacyjne (liczniki_linki.csv, fit = False) nie są kandydatami na wagę strefy, żeby pomiar walidacyjny nie wchodził do danych wejściowych
+_cl = pd.read_csv("scenarios/lodz/validation/liczniki_linki.csv", dtype={"nr": str})
+_val = set(_cl.nr[~_cl.fit.astype(bool)])
+p_all, p = p, p[~p.nr.isin(_val)]
 gpr = {}
 for z, (x, y) in zip(bl.zone, zx):
     r = bl.ref[bl.zone == z].iloc[0]
     c = p[p.refs.apply(lambda rs: bool(set(str(r).split(";")) & set(rs)))].copy()  # Łódź: ref OSM bywa złożony („A1;S8”, „473;482”)
     c["km"] = ((c.E - x) ** 2 + (c.N - y) ** 2) ** 0.5 / 1000
     c = c.sort_values("km")
+    if not (len(c) and c.km.iloc[0] <= MAX_KM):  # D33: brak punktu poza walidacją -> punkt walidacyjny (raportowany jako dane wejściowe, gpr_val)
+        c = p_all[p_all.refs.apply(lambda rs: bool(set(str(r).split(";")) & set(rs)))].copy()
+        c["km"] = ((c.E - x) ** 2 + (c.N - y) ** 2) ** 0.5 / 1000
+        c = c.sort_values("km")
     gpr[z] = (c.nr.iloc[0], round(c.km.iloc[0], 2)) if len(c) and c.km.iloc[0] <= MAX_KM else (None, None)
 bl["gpr_nr"], bl["gpr_km"] = zip(*bl.zone.map(gpr))
-out = bl[["link", "kind", "zone", "road", "ref", "gpr_nr", "gpr_km", "cap"]]
+bl["gpr_val"] = bl.gpr_nr.isin(_val)
+print("D33: strefy z wagą z punktu walidacyjnego:", sorted(set(bl.road[bl.gpr_val])))
+out = bl[["link", "kind", "zone", "road", "ref", "gpr_nr", "gpr_km", "cap", "gpr_val"]]
 out.to_csv("scenarios/lodz/demand/border_zones.csv", index=False, lineterminator="\n")
 pd.set_option("display.width", 200)
 print(out.groupby(["road", "kind"]).agg(zone=("zone", "first"), links=("link", "size"), cap=("cap", "sum"),

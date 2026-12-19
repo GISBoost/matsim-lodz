@@ -5,7 +5,7 @@ import gzip, re, sys
 from collections import Counter
 from lxml import etree
 
-BG = ("t", "h")
+BG = ("t", "h", "dR")  # D33: residents of the ŁOM ring (dR…) are new, taken from the new plans (cold start)
 
 
 def persons(path):

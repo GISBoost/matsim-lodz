@@ -146,6 +146,8 @@ def age_weights(full):
 def school_numbers(P):
     """Uczniowie (młodzież) mieszkający w Łodzi = uczniowie szkół (SIO 30.09.2025, bez dorosłych i oddz. przedszk.) - przyjeżdżający + wyjeżdżający (BDL P4621, P4622, 2024)."""
     s = pd.read_csv(P["day_schools"])
+    if P.get("day_ring") is True:  # D33: gminy ŁOM poza Łodzią; ZAŁOŻENIE: uczniowie-mieszkańcy = uczniowie szkół gminy (bez danych o dojazdach uczniów)
+        return dict(SP=float(s.uczniowie[s.grupa == "SP"].sum()), PP=float(s.uczniowie[s.grupa == "PP"].sum()), incoming_SP=0, incoming_PP=0)
     b = json.loads(Path(BDL).read_text(encoding="utf-8"))["inne"]
     v = lambda k: b[k]["wartosci"]["2024"]
     sp = s.uczniowie[s.grupa == "SP"].sum() - v("P4621 uczniowie szkół podstawowych przyjeżdżający") + v("P4621 uczniowie szkół podstawowych wyjeżdżający")
@@ -370,14 +372,15 @@ def pick_mode(m, d, can_drive, age, u):
 def draw(P, home_point, work_b, gmina, report=None):
     """Plany dnia: zwraca (persons, acts). home_point(obwod, rng) -> (x, y, hid) z plans.py; work_b = budynki pracy OSM w Łodzi (pt, area_m2)."""
     rng = np.random.default_rng(P["day_seed"])
-    pop = pd.read_csv("scenarios/lodz/demand/population_lodz.csv")
-    pop["wa"] = age_weights(pop)                       # A1b: wiek wg BDL 2025 (5-letnie grupy), przed odjęciem wyjeżdżających
+    RING = P.get("day_ring") is True  # D33 (plans.py sets True only for the ring call; config "on"/"off" is a string): populacja gmin ŁOM poza Łodzią (ring_population.py; dojeżdżający do Łodzi już usunięci)
+    pop = pd.read_csv(P.get("day_pop", "scenarios/lodz/demand/population_lodz.csv"))
+    pop["wa"] = 1.0 if RING else age_weights(pop)      # A1b: wiek wg BDL 2025 (5-letnie grupy), przed odjęciem wyjeżdżających; ring: NSP 2021 bez przeważenia
     pop = pop[pop.age >= 6].reset_index(drop=True)
     ob = pd.read_csv("scenarios/lodz/demand/workers_by_obwod.csv")
     outb = pd.read_csv("scenarios/lodz/demand/outbound_by_gmina.csv")
-    p_out = outb.n.sum() / (ob[f"work_in_city_{P['variant']}"].sum() + outb.n.sum())   # udział pracujących mieszkańców z pracą poza Łodzią (agenci kind=outbound)
+    p_out = 0.0 if RING else outb.n.sum() / (ob[f"work_in_city_{P['variant']}"].sum() + outb.n.sum())   # udział pracujących mieszkańców z pracą poza Łodzią (agenci kind=outbound)
     emp = np.flatnonzero(pop.employed.to_numpy())
-    drop = emp[rng.random(len(emp)) < p_out]
+    drop = emp[rng.random(len(emp)) < p_out] if p_out else emp[:0]
     pop = pop.drop(index=drop).reset_index(drop=True)
     pop["pi"], school_info = pupil_prob(P, pop)
     F = fit(P, pop)

@@ -92,6 +92,8 @@ max_border_km = 100
 # errands nie są wtedy zapisywane (zastępuje je plan dnia), przyjeżdżający, wyjeżdżający, tło i ciężkie bez zmian.
 day_plans = "off"
 day_seed = 41
+# D33: "on" = także mieszkańcy gmin ŁOM poza Łodzią (pipeline/ring_population.py, szkoly.py ring; id dR…), cele w obszarze sieci, praca w ringu. "off" = jak dotąd bajt w bajt.
+day_ring = "off"
 # A1c (docs/projekt/plan_a1c_cele.md): wybór celu. "emp_time" = jądro wokół odległości z czasu EMP (A1b, bajt w bajt); "gravity" = atrakcyjność × L^b · exp(c·L)
 day_dest = "emp_time"
 day_decay_set = "lodz2000"

@@ -1,0 +1,141 @@
+{
+ "obwody": 1904,
+ "gminy": 26,
+ "osoby": 348998,
+ "osoby_6plus": 325907,
+ "pracujacy": 149233,
+ "usunieci_dojezdzajacy": 39601,
+ "nsp_suma": 388599.0,
+ "gminy_dojazdy": {
+  "100602": {
+   "dojezdzajacy": 2809,
+   "usunieci": 2809,
+   "pracujacy": 6944
+  },
+  "100603": {
+   "dojezdzajacy": 1163,
+   "usunieci": 1163,
+   "pracujacy": 3545
+  },
+  "100607": {
+   "dojezdzajacy": 2236,
+   "usunieci": 2236,
+   "pracujacy": 11157
+  },
+  "100608": {
+   "dojezdzajacy": 1077,
+   "usunieci": 1077,
+   "pracujacy": 2697
+  },
+  "100610": {
+   "dojezdzajacy": 1647,
+   "usunieci": 1647,
+   "pracujacy": 5376
+  },
+  "100611": {
+   "dojezdzajacy": 1106,
+   "usunieci": 1106,
+   "pracujacy": 6241
+  },
+  "100801": {
+   "dojezdzajacy": 2571,
+   "usunieci": 2571,
+   "pracujacy": 9142
+  },
+  "100802": {
+   "dojezdzajacy": 4489,
+   "usunieci": 4489,
+   "pracujacy": 30343
+  },
+  "100803": {
+   "dojezdzajacy": 240,
+   "usunieci": 240,
+   "pracujacy": 2314
+  },
+  "100804": {
+   "dojezdzajacy": 459,
+   "usunieci": 459,
+   "pracujacy": 3966
+  },
+  "100805": {
+   "dojezdzajacy": 904,
+   "usunieci": 904,
+   "pracujacy": 3672
+  },
+  "100806": {
+   "dojezdzajacy": 1069,
+   "usunieci": 1069,
+   "pracujacy": 4484
+  },
+  "100807": {
+   "dojezdzajacy": 670,
+   "usunieci": 670,
+   "pracujacy": 4142
+  },
+  "102001": {
+   "dojezdzajacy": 623,
+   "usunieci": 623,
+   "pracujacy": 6400
+  },
+  "102002": {
+   "dojezdzajacy": 925,
+   "usunieci": 925,
+   "pracujacy": 9071
+  },
+  "102003": {
+   "dojezdzajacy": 6428,
+   "usunieci": 6428,
+   "pracujacy": 26370
+  },
+  "102004": {
+   "dojezdzajacy": 5325,
+   "usunieci": 5325,
+   "pracujacy": 16721
+  },
+  "102005": {
+   "dojezdzajacy": 146,
+   "usunieci": 146,
+   "pracujacy": 2308
+  },
+  "102006": {
+   "dojezdzajacy": 369,
+   "usunieci": 369,
+   "pracujacy": 3472
+  },
+  "102007": {
+   "dojezdzajacy": 283,
+   "usunieci": 283,
+   "pracujacy": 2568
+  },
+  "102008": {
+   "dojezdzajacy": 1252,
+   "usunieci": 1252,
+   "pracujacy": 6327
+  },
+  "102009": {
+   "dojezdzajacy": 1848,
+   "usunieci": 1848,
+   "pracujacy": 7678
+  },
+  "102101": {
+   "dojezdzajacy": 947,
+   "usunieci": 947,
+   "pracujacy": 5851
+  },
+  "102102": {
+   "dojezdzajacy": 590,
+   "usunieci": 590,
+   "pracujacy": 2978
+  },
+  "102103": {
+   "dojezdzajacy": 141,
+   "usunieci": 141,
+   "pracujacy": 2148
+  },
+  "102105": {
+   "dojezdzajacy": 284,
+   "usunieci": 284,
+   "pracujacy": 2221
+  }
+ }
+}
