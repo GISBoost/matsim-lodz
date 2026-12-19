@@ -26,7 +26,7 @@
 	<module name="simwrapper">
 		<!-- frakcja próbki do skalowania w analizach SimWrapper -->
 		<param name="sampleSize" value="0.1" />
-		<!-- D33: listed so that --config:simwrapper.defaultDashboards=disabled works (CommandLine only sets parameters present in the file); disabled saves ~6 min per run -->
+		<!-- D33: listed so that the command line override simwrapper.defaultDashboards=disabled works (CommandLine only sets parameters present in the file) -->
 		<param name="defaultDashboards" value="enabled" />
 	</module>
 	<module name="linkStats">
