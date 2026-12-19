@@ -47,7 +47,7 @@ ENTRY = set(_b[_b.kind == "entry"].link)
 def volumes(d):
     s = float(etree.parse(str(d / "output_config.xml")).find(".//module[@name='qsim']/param[@name='flowCapacityFactor']").get("value"))
     cache, ev = d / "link_volumes_d30.csv", d / "output_events.xml.zst"  # D30: counts per link cached next to the events
-    if cache.exists() and cache.stat().st_mtime >= ev.stat().st_mtime:
+    if cache.exists() and (not ev.exists() or cache.stat().st_mtime >= ev.stat().st_mtime):  # D33: small GHA artifact has the cache without events
         c = pd.read_csv(cache, dtype={"link": str}).set_index("link")
         return c.light[c.light > 0] / s, c.heavy[c.heavy > 0] / s
     light, heavy = {}, {}

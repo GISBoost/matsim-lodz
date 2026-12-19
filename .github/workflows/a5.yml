@@ -65,9 +65,29 @@ jobs:
           uv run python -I pipeline/asc.py run --target S2 --state state --confirm --seed ${{ matrix.seed }} --iterations $IT --utility ${{ inputs.utility }} \
             --plans scenarios/lodz_modes/${{ inputs.plans }} --set vehicles.vehiclesFile=../lodz/${{ inputs.vehicles }} --psim ${{ inputs.psim }} $(for x in ${{ inputs.extra }}; do printf -- "--set %s " "$x"; done)
           nproc; free -g
+      - name: Link volumes for validation and background estimation (small artifact)
+        continue-on-error: true
+        run: |
+          d=$(ls -d output/asc_*_confirm_*/ | head -1)
+          uv run python -W ignore pipeline/walidacja_lodz.py $d vol_tmp > vol.log 2>&1 || tail -20 vol.log
+          f=$(sed -n 's/.*name="flowCapacityFactor" value="\([^"]*\)".*/\1/p' ${d}output_config.xml | head -1)
+          uv run python -I pipeline/nobg_links.py ${d}output_events.xml.zst $f ${d}nobg
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "a5-state-s${{ matrix.seed }}", path: state, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "a5-vol-s${{ matrix.seed }}"
+          retention-days: 30
+          path: |
+            output/asc_*_confirm_*/link_volumes_d30.csv
+            output/asc_*_confirm_*/nobg/
+            output/asc_*_confirm_*/output_links.csv.zst
+            output/asc_*_confirm_*/output_trips.csv.zst
+            output/asc_*_confirm_*/output_config.xml
+            output/asc_*_confirm_*/modestats.csv
+            output/asc_*_confirm_*/stopwatch.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
