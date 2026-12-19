@@ -334,11 +334,14 @@ def _ipf(T):  # D28: wjazdy i wyjazdy stref granicznych do celów kordonu (w mie
 # różne jednostki, więc podział kordonu na tranzyt i ruch do wnętrza był umowny. Jeden parametr, wybór z CV na licznikach dopasowania.
 TRKS = [float(x) for x in OPT.get("trk", "1").split(",")]
 TRK = TRKS[0]
+# D35 (trtau=inf albo minuty; domyślnie = tau): osobny zanik dla tranzytu. Czas przejazdu przez obszar sieci nie jest długością podróży
+# tranzytowej, więc wspólne krótkie tau kasowało długie przejazdy (A1 płn.-płd.: 1,0 -> 0,7 pomiaru w d35b).
+TRTAU = float(OPT["trtau"]) if "trtau" in OPT else None
 
 
 def estimate(tau, fitm, iters, evalm=None):
     """Macierz po `iters` iteracjach korekty na licznikach fitm; evalm: suma kwadratów błędu na tych linkach po każdej iteracji."""
-    T = WOD * np.exp(-TT / tau) * np.where(GRP == 0, TRK, 1.0)
+    T = WOD * np.exp(-TT / np.where(GRP == 0, TRTAU or tau, tau)) * np.where(GRP == 0, TRK, 1.0)
     if INIT is not None:  # E1: start z macierzy runu, tylko jej pary
         t0 = {(r.o, r.d): r.trips_day for r in INIT.itertuples()}
         T = np.array([t0.get((str(O.id[p[0]]), str(D.id[p[1]])), 0.0) for p in F])
