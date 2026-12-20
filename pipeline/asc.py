@@ -9,6 +9,9 @@ from pathlib import Path
 
 TARGETS = {"S2": dict(car=46, ride=12, pt=20, walk=16, bike=6),  # current target, user decision D16 (DECISIONS.md)
            "S": dict(car=42, ride=11, pt=25, walk=18, bike=4), "B2021": dict(car=66, ride=6, pt=16, walk=11, bike=1)}  # earlier targets
+# D36: ring residents (ids dR...), % of trips: GUS Mobilność 2024 tabl. 13, łódzkie minus Łódź (S2 x 1 175 338 trips), five modes normalised.
+# ZAŁOŻENIE: the ŁOM ring travels like the rest of the voivodeship outside Łódź. No traffic counts used.
+RING = dict(car=51.7, ride=13.1, pt=6.1, walk=23.8, bike=5.3)
 START = dict(car=-0.53, ride=-1.24, pt=0.40, bike=-1.35, walk=0.0)  # config_10pct.xml (Berlin 6.3 starting values)
 TOL_PP = 0.5
 # D20: form of utility of MATSim Open Berlin 7.0 (Rakow 2026, tab. 9.1: performing, bike, ride, taste sigmas estimated jointly on SrV 2018).
@@ -26,15 +29,15 @@ def update(asc, share, target, step=1.0):
     return {m: (0.0 if m == "walk" else asc[m] + step * (f(m) - f("walk"))) for m in asc}
 
 
-def shares(trips_csv_zst):
+def shares(trips_csv_zst, prefix="dp"):
     import pandas as pd, zstandard
     t = pd.read_csv(io.BytesIO(zstandard.ZstdDecompressor().stream_reader(open(trips_csv_zst, "rb")).read()), sep=";", low_memory=False, usecols=["person", "main_mode"])
-    r = t[t.person.astype(str).str.startswith("dp")]
+    r = t[t.person.astype(str).str.startswith(prefix)]
     vc = r.main_mode.value_counts(normalize=True) * 100
     return {m: float(vc.get(m, 0.0)) for m in START}, len(r)
 
 
-def write_config(base, asc, out, utility="base", psim=0):
+def write_config(base, asc, out, utility="base", psim=0, ring=None):
     s = open(base, encoding="utf8").read()
     if psim:  # D30: pseudo-simulation, a QSim iteration every `psim` iterations (PSimSetup.java); the module must exist before --config: overrides
         s = s.replace("</config>", f'\t<module name="psim">\n\t\t<param name="iterationsPerCycle" value="{psim}" />\n\t</module>\n</config>')
@@ -44,6 +47,9 @@ def write_config(base, asc, out, utility="base", psim=0):
             s = s.replace(a, b)
         s, n = re.subn(r'(<param name="mode" value="bike" /><param name="constant" value="[^"]*" /><param name="marginalUtilityOfTraveling_util_hr" value=")0.0', r"\g<1>-1.309", s)
         assert n == 1
+    if ring:  # D36: shifts of the constants for ring residents, MatsimModelImplementation.java
+        assert s.count('<module name="modeTaste">') == 1, "ring shifts need --utility berlin7"
+        s = s.replace('<module name="modeTaste">', '<module name="modeTaste">' + "".join(f'\n\t\t<param name="ring.{m}" value="{v:.6f}" />' for m, v in ring.items()))
     for m, v in asc.items():
         s, n = re.subn(r'(<param name="mode" value="%s" /><param name="constant" value=")[^"]*(")' % m, r"\g<1>%.6f\2" % v, s)
         assert n == 1, m
@@ -69,6 +75,7 @@ def selected_plans(src_zst, dst_gz):
 
 def selftest():
     assert all(sum(t.values()) == 100 for t in TARGETS.values()), TARGETS
+    assert abs(sum(RING.values()) - 100) < 1e-9
     t = TARGETS["S"]; a = dict(START)
     u = update({m: 0.0 for m in START}, t, t); assert all(abs(v) < 1e-9 for v in u.values()), u  # on target: no change
     sh = dict(car=36, ride=28, pt=21, walk=11, bike=4)  # A3 result
@@ -88,7 +95,7 @@ def run(a):
         if S["done"] and not a.confirm:
             print("targets reached, skip round", r); continue
         tag = f"confirm_s{a.seed}" if a.confirm else f"r{r}"
-        cfg = Path(a.config).parent / f"_asc_{a.target}_{tag}.xml"; write_config(a.config, S["asc"], cfg, a.utility, a.psim)  # next to the base config (relative inputs)
+        cfg = Path(a.config).parent / f"_asc_{a.target}_{tag}.xml"; write_config(a.config, S["asc"], cfg, a.utility, a.psim, S.get("ring"))  # next to the base config (relative inputs)
         out = f"output/asc_{a.target}_{tag}"
         cmd = [a.java, f"-Xmx{a.xmx}", "-Dmatsim.preferLocalDtds=true", "-jar", a.jar, "run", "--config", str(cfg), "--output", out, "--iterations", str(a.iterations),
                f"--config:plans.inputPlansFile={Path(plans).resolve().as_posix()}", f"--config:global.randomSeed={a.seed}",
@@ -105,6 +112,7 @@ def run(a):
         sh, n = shares(f"{out}/output_trips.csv.zst")
         err = {m: sh[m] - tgt[m] for m in sh}
         row = dict(tag=tag, trips=n, **{f"asc_{m}": round(v, 4) for m, v in S["asc"].items()}, **{f"share_{m}": round(v, 2) for m, v in sh.items()}, max_abs_err_pp=round(max(abs(v) for v in err.values()), 2))
+        print("ring:", {m: round(v, 2) for m, v in shares(f"{out}/output_trips.csv.zst", "dR")[0].items()}, "target", RING, flush=True)
         new = not hist.exists()
         with open(hist, "a", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(row)); new and w.writeheader(); w.writerow(row)

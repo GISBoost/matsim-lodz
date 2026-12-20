@@ -89,6 +89,10 @@ public class MatsimModelImplementation extends MATSimApplication {
 		// personal tastes (D20): module modeTaste holds the standard deviation of the mode constant per mode
 		if ( config.getModules().containsKey( MODE_TASTE ) ) {
 			tasteSigmas = new java.util.TreeMap<>( config.getModules().get( MODE_TASTE ).getParams() );
+			// D36: params "ring.<mode>" = shift of the mode constant for residents of the ŁOM ring (ids dR...), the rest are sigmas
+			for ( String key : java.util.List.copyOf( tasteSigmas.keySet() ) ) {
+				if ( key.startsWith( "ring." ) ) ringShift.put( key.substring( 5 ), Double.parseDouble( tasteSigmas.remove( key ) ) );
+			}
 			config.removeModule( MODE_TASTE ); // MATSim rejects config groups without a typed class
 			TasteVariationsConfigParameterSet taste = new TasteVariationsConfigParameterSet();
 			taste.setVariationsOf( java.util.Set.of( ModeUtilityParameters.Type.constant ) );
@@ -103,6 +107,7 @@ public class MatsimModelImplementation extends MATSimApplication {
 
 	private static final String MODE_TASTE = "modeTaste";
 	private java.util.Map<String, String> tasteSigmas = java.util.Map.of();
+	private final java.util.Map<String, Double> ringShift = new java.util.TreeMap<>();
 
 	/** Fixed normal deviation of a mode constant; depends only on person and mode, so it is the same in every run, round and seed. */
 	static double taste(String person, String mode, double sigma) {
@@ -117,7 +122,8 @@ public class MatsimModelImplementation extends MATSimApplication {
 				if ( "person".equals( PopulationUtils.getSubpopulation( person ) ) ) {
 					java.util.Map<String, java.util.Map<ModeUtilityParameters.Type, Double>> tastes = new java.util.TreeMap<>();
 					tasteSigmas.forEach( (mode, sigma) -> tastes.put( mode, java.util.Map.of( ModeUtilityParameters.Type.constant,
-							taste( person.getId().toString(), mode, Double.parseDouble( sigma ) ) ) ) );
+							taste( person.getId().toString(), mode, Double.parseDouble( sigma ) )
+									+ ( person.getId().toString().startsWith( "dR" ) ? ringShift.getOrDefault( mode, 0.0 ) : 0.0 ) ) ) );
 					PersonUtils.setModeTasteVariations( person, tastes );
 				}
 			}
