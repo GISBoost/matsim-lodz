@@ -6,6 +6,7 @@ from collections import Counter
 from lxml import etree
 
 BG = ("t", "h", "dR")  # D33: residents of the ŁOM ring (dR…) are new, taken from the new plans (cold start)
+COMM = ("c", "o")  # D37: in- and out-commuters (car only, subpopulation stale_auto, no mode choice) also from the new plans: their border road changed
 
 
 def persons(path):
@@ -21,15 +22,20 @@ with open(out, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, file
     o.write(b'<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE population SYSTEM "http://www.matsim.org/files/dtd/population_v6.dtd">\n<population>\n')
     for p in persons(base):
         if not p.get("id").startswith(BG):
-            kept.add(p.get("id")); o.write(etree.tostring(p))
+            kept.add(p.get("id"))
+            if not p.get("id").startswith(COMM):
+                o.write(etree.tostring(p))
     other = set()
     for p in persons(new):
         if p.get("id").startswith(BG):
             added[p.get("id")[0]] += 1; o.write(etree.tostring(p))
         else:
             other.add(p.get("id"))
+            if p.get("id").startswith(COMM):
+                p.find("attributes/attribute[@name='subpopulation']").text = "stale_auto"
+                added[p.get("id")[0]] += 1; o.write(etree.tostring(p))
     o.write(b"</population>\n")
 with gzip.open(veh, "rt", encoding="utf-8") as f:
     vids = set(re.findall(r'<vehicle id="([^"]+)"', f.read()))
-print("residents and commuters:", len(kept), "background:", dict(added), "only in state:", len(kept - other), "only in new plans:", len(other - kept), "without vehicle:", len(kept - vids))
+print("residents and commuters:", len(kept), "from new plans:", dict(added), "only in state:", len(kept - other), "only in new plans:", len(other - kept), "without vehicle:", len(kept - vids))
 assert kept == other and kept <= vids

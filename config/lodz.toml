@@ -87,6 +87,8 @@ entry_road_types = ["motorway", "trunk", "primary", "secondary"]
 entry_zone_m = 1000
 snap_exclude_types = ["motorway", "motorway_link", "trunk", "trunk_link", "boundary_turnaround"]
 max_border_km = 100
+# D37: droga graniczna dojeżdżających: "time" = najkrótszy czas swobodny gmina - centrum Łodzi, "nearest" = najbliższy link (D9) (czas poza siecią: pipeline/border_roads.py)
+border_choice = "time"
 # A1 (docs/projekt/plan_tryby_pt_aktywnosci.md): pełne plany dnia mieszkańców Łodzi (pipeline/day_plans.py). "off" = dotychczasowe plany bajt w bajt.
 # "on": mieszkańcy 6+ (próbka = sample) dostają plan dnia z dzienniczków EMP 2019 przeważonych do GUS Mobilność 2024 (łódzkie); osoby kind=resident i wyjścia
 # errands nie są wtedy zapisywane (zastępuje je plan dnia), przyjeżdżający, wyjeżdżający, tło i ciężkie bez zmian.

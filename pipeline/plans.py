@@ -112,6 +112,7 @@ def random_point(poly):
 _tick("geometrie i budynki")
 # --- wjazdy na granicy sieci (D9) --------------------------------------------------------------------
 nodes, entry, snap, nbr, lk = {}, [], [], defaultdict(set), {}
+etype = {}  # D37: road class of the border link candidates
 with gzip.open("scenarios/lodz/network.xml.gz", "rb") as f:
     for _, el in etree.iterparse(f, tag=("node", "link")):
         if el.tag == "node":
@@ -122,6 +123,7 @@ with gzip.open("scenarios/lodz/network.xml.gz", "rb") as f:
             nbr[el.get("from")].add(el.get("to")); nbr[el.get("to")].add(el.get("from"))
             if t in P["entry_road_types"]:
                 entry.append((el.get("id"), el.get("from"), el.get("to")))
+                etype[el.get("id")] = t
             if t not in P["snap_exclude_types"]:
                 snap.append((el.get("id"), el.get("from"), el.get("to")))
         el.clear()
@@ -211,6 +213,30 @@ strata = pd.concat([
 ], ignore_index=True)
 
 
+def border_road(code, links, inbound):
+    """Border link of a gmina outside the network. border_choice = "time" (D37): shortest free-flow time between the gmina centroid and the
+    centre of Lodz; "nearest" = nearest link in a straight line (D9), which sent Warsaw commuters through road 705 instead of the A2."""
+    c = gmina_geom(code).centroid
+    d = np.hypot(links.x - c.x, links.y - c.y)
+    if P["border_choice"] == "nearest":
+        return links.iloc[(d ** 2).idxmin()]
+    # ponytail: one road per gmina (to the centre, not to the own workplace); choose per person if the split between roads matters
+    outer = [nodes[lk[l][0 if inbound else 1]] for l in links.link]
+    out = OUTSIDE.times(c.x, c.y, code.startswith("10"), [(p.x, p.y) for p in outer], inbound)
+    inn = links.link.map(lambda l: _t(lk[l][1], CENTRE_NODE) if inbound else _t(CENTRE_NODE, lk[l][0]))
+    tot = out + inn.to_numpy()
+    assert np.isfinite(tot).any(), f"no border road for gmina {code}"
+    return links.iloc[int(np.argmin(tot))]
+
+
+# D37: outside speed of a road class = length-weighted free speed of that class in the network
+_cl = pd.DataFrame([(etype[l], lk[l][2], lk[l][2] / lk[l][3]) for l in etype], columns=["t", "m", "s"]).groupby("t").sum()
+V_CLASS = (_cl.m / _cl.s).to_dict()
+if P["border_choice"] == "time":
+    from border_roads import Outside
+    OUTSIDE = Outside(interior, V_CLASS, P["day_detour"])
+CENTRE_NODE = min((lk[l][0] for l in snap_ids), key=lambda n: nodes[n].distance(KUTNO_CENTRE))
+
 # D16/B, D17/O1: gminy spoza powiatu z centroidem dalej niż max_border_km od najbliższego wjazdu (wyjazdu) pomijamy
 def border_dist(code, links):
     c = gmina_geom(code).centroid
@@ -288,7 +314,7 @@ for s in strata[strata.agents > 0].itertuples():
         cands = _inside(homes_b, poly)
     else:
         c = gmina_geom(s.key).centroid
-        e = entry.iloc[((entry.x - c.x) ** 2 + (entry.y - c.y) ** 2).idxmin()]
+        e = border_road(s.key, entry, True)
         for k in range(s.agents):
             people.append((f"c{s.key}_{k}", s.kind, s.key, e.x, e.y, e.link, "entry", c.distance(Point(e.x, e.y))))
         continue
@@ -320,8 +346,7 @@ for key, grp in meta[~inside].groupby("key", sort=False):  # D17/O1: praca wyje�
                 p = random_point(poly)
                 meta.loc[i, ["work_x", "work_y", "work_src"]] = p.x, p.y, "random_point"
     else:
-        c = gmina_geom(key).centroid
-        e = exits.iloc[((exits.x - c.x) ** 2 + (exits.y - c.y) ** 2).idxmin()]
+        e = border_road(key, exits, False)
         meta.loc[grp.index, ["work_x", "work_y", "work_link", "work_src"]] = e.x, e.y, e.link, "exit"
 own = meta.home_link.isna()
 own_w = meta.work_link.isna()
