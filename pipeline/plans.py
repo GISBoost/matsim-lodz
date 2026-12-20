@@ -549,6 +549,8 @@ if DAY:
         _hr = gpd.sjoin(homes_b.set_geometry("pt")[["pt"]], gpd.GeoDataFrame(geometry=ob_r.rename_axis(None), crs=2180), predicate="within").groupby("index_right").groups
         ring_geom = gminy[gminy.index.str.startswith(RINGP)].union_all()
         work_r = _inside(b[b.work_any & ~b.work].set_geometry("pt"), ring_geom).reset_index(drop=True)
+        _gj = gpd.sjoin(work_r.set_geometry("pt")[["pt"]], gpd.GeoDataFrame(dict(g=gminy.index.str[:6]), geometry=gminy.to_numpy(), crs=gminy.crs), predicate="within")
+        work_r["g6"] = _gj.g[~_gj.index.duplicated()].reindex(work_r.index)   # D36: gmina miejsca pracy
         _hpr = {}
 
         def _home_ring(o, r_):
@@ -566,7 +568,7 @@ if DAY:
                     return q.x, q.y, "random_point"
 
         Pr = {**P, "day_ring": True, "day_pop": "scenarios/lodz/demand/population_ring.csv", "day_schools": "scenarios/lodz/demand/szkoly_ring.csv",
-              "day_seed": P["day_seed"] + 1}
+              "errand_shops": "scenarios/lodz/osm/shops_area.csv", "day_seed": P["day_seed"] + 1}   # D36: sklepy z całego obszaru, nie tylko z Łodzi
         rp_, ra_, _ = day_plans.draw(Pr, _home_ring, work_r, area)
         DP_INFO["ring"] = dict(osoby=len(rp_), budynki_pracy=len(work_r), p_out=rp_.attrs.get("p_out"))
         rp_.attrs = {}

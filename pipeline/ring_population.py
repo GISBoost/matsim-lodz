@@ -7,6 +7,7 @@ są usuwani z populacji ringu po gminie zamieszkania, żeby nie liczyć ich dwa 
 Uruchom: uv run python -W ignore pipeline/ring_population.py  ->  scenarios/lodz/demand/population_ring.csv, population_ring.json
 """
 import json
+import sys
 import tomllib
 from pathlib import Path
 
@@ -35,7 +36,31 @@ def ring_decades():
     return out
 
 
+def work_od():
+    """D36: praca mieszkańców ringu poza Łodzią: gmina -> gmina pracy, udziały (NSP 2021, macierz przepływów; kody 6-cyfrowe, "out" = poza ringiem).
+    Własna gmina = pracujący bez dojeżdżających do Łodzi − wyjazdy z macierzy. ZAŁOŻENIE: macierz liczy tylko pracowników najemnych, więc własna gmina jest zawyżona."""
+    m = pd.read_excel("data/raw/gus/macierz_przeplywow_nsp2021.xlsx", sheet_name="Macierz przepływów", dtype={0: str, 2: str})
+    m.columns = ["home", "home_name", "work", "work_name", "n", "_"]
+    m["h"], m["w"], m["n"] = m.home.astype(str).str[:6], m.work.astype(str).str[:6], pd.to_numeric(m.n, errors="coerce").fillna(0)
+    pop = pd.read_csv("scenarios/lodz/demand/population_ring.csv", dtype={"gmina": str})
+    emp = pop[pop.employed].groupby(pop.gmina.str[:6]).size()
+    m = m[m.h.isin(emp.index) & (m.h != m.w) & ~m.w.str.startswith("1061")].copy()
+    m["w"] = m.w.where(m.w.isin(emp.index), "out")
+    t = m.groupby(["h", "w"]).n.sum().unstack(fill_value=0.0).reindex(index=emp.index, columns=[*emp.index, "out"], fill_value=0.0)
+    for g in emp.index:
+        t.loc[g, g] = emp[g] - t.loc[g].sum()
+    assert (t.to_numpy() >= 0).all()
+    t = t.div(t.sum(axis=1), axis=0)
+    t.round(6).to_csv("scenarios/lodz/demand/ring_work_od.csv", index_label="home", lineterminator="\n")
+    return t, emp
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["work_od"]:
+        t, emp = work_od()
+        own = sum(t.loc[g, g] * emp[g] for g in emp.index) / emp.sum()
+        print(f"ring_work_od: własna gmina {own:.3f}, poza ringiem {(t['out'] * emp).sum() / emp.sum():.3f}")
+        sys.exit()
     P = A["plans"]
     at = Attrs(P)
     at.rng = np.random.default_rng(P.get("ring_seed", 33))

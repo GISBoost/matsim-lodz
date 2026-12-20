@@ -382,6 +382,16 @@ def draw(P, home_point, work_b, gmina, report=None):
     emp = np.flatnonzero(pop.employed.to_numpy())
     drop = emp[rng.random(len(emp)) < p_out] if p_out else emp[:0]
     pop = pop.drop(index=drop).reset_index(drop=True)
+    if RING:  # D36: gmina pracy z macierzy NSP 2021 (ring_population.py work_od), budynek grawitacyjnie wewnątrz gminy; pracujący poza ringiem jak p_out Łodzi (ruch przez granicę jest w tle)
+        OD = pd.read_csv("scenarios/lodz/demand/ring_work_od.csv", dtype={"home": str}).set_index("home")
+        g6 = pop.gmina.astype(str).str[:6].to_numpy()
+        pop["wg"] = ""
+        for g in OD.index:
+            i = np.flatnonzero((g6 == g) & pop.employed.to_numpy())
+            pop.loc[i, "wg"] = rng.choice(OD.columns.to_numpy(), size=len(i), p=OD.loc[g].to_numpy() / OD.loc[g].sum())
+        pop = pop[pop.wg != "out"].reset_index(drop=True)
+        wpool = {g: Pool([q.x for q in d.pt], [q.y for q in d.pt], d.area_m2) for g, d in work_b.groupby("g6")}
+        assert set(OD.index) <= set(wpool), set(OD.index) - set(wpool)
     pop["pi"], school_info = pupil_prob(P, pop)
     F = fit(P, pop)
     ind, t, w, keys = F["ind"], F["t"], F["w"], F["keys"]
@@ -479,7 +489,7 @@ def draw(P, home_point, work_b, gmina, report=None):
                     dt = tp.DUREE * 60 * SPEED[tp.mode]
                     if tp.d == "work":
                         if work_xy is None:
-                            work_xy = pools["work"].pick_gravity(*home, BC["work"], P, rng, bal) if GRAV else pools["work"].pick(*cur, dt, rng)
+                            work_xy = wpool[r.wg].pick_gravity(*home, BC["work"], P, rng) if RING and r.wg else pools["work"].pick_gravity(*home, BC["work"], P, rng, bal) if GRAV else pools["work"].pick(*cur, dt, rng)
                         xy = work_xy
                     else:
                         pool = pools[("shop_c" if rng.random() < P["day_shop_c_share"] else "shop_s") if tp.d == "shop" else tp.d]
