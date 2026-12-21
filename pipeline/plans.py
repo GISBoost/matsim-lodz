@@ -79,6 +79,18 @@ b["residential"] = b.building.isin(P["residential_buildings"]) | ((b.building ==
                                                                    & b.amenity.isna() & b.shop.isna() & b.office.isna())
 b["work_any"] = (b.building.isin(P["work_buildings"]) | b.amenity.notna() | b.shop.notna() | b.office.notna()
                  | ((b.building == "yes") & in_landuse(P["work_landuse"])))
+if P.get("work_weight", "osm_area") == "bdot_jobs":  # D38e: weight of a workplace = BDOT floor area / m2 per job of its function (HCA 2015), not the OSM footprint
+    _bw = cached(pyogrio.read_dataframe, P["home_bdot"], encoding="utf-8", columns=["KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU", "LICZBAKONDYGNACJI"])
+    _bw = _bw[_bw.KATEGORIAISTNIENIA == "eksploatowany"]
+    _j = gpd.sjoin(pts[b.work_any][["pt"]], _bw[["PRZEWAZAJACAFUNKCJABUDYNKU", "LICZBAKONDYGNACJI", "geometry"]], predicate="within")
+    _j = _j[~_j.index.duplicated()]
+    _fn = _j.PRZEWAZAJACAFUNKCJABUDYNKU
+    _m2 = _fn.map(lambda f: next((v for k, v in P["work_m2_per_job"].items() if f in P["work_m2_groups"][k]), P["work_m2_per_job"]["other"]))
+    _res = _fn.isin(P["home_bdot_functions"])   # shop or office in a residential building: ground floor only
+    _area = _bw.geometry.area.reindex(_j.index_right).to_numpy() * np.where(_res, 1, _bw.LICZBAKONDYGNACJI.fillna(1).clip(lower=1).reindex(_j.index_right).to_numpy())
+    b.loc[b.work_any, "area_m2"] = b.area_m2[b.work_any] / P["work_m2_per_job"]["other"]   # no BDOT building: OSM footprint, one storey
+    b.loc[_j.index, "area_m2"] = _area / np.where(_res, P["work_m2_per_job"]["retail"], _m2.to_numpy())
+    print(f"D38e work weights: {len(_j)} of {int(b.work_any.sum())} workplaces in a BDOT building; jobs (weight sum) {b.area_m2[b.work_any].sum():.0f}")
 b["work"] = b.work_any & b.pt.within(gmina_city)
 b.loc[b.work, "residential"] = False
 homes_b = b[b.residential].set_geometry("pt")

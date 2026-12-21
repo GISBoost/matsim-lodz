@@ -1,0 +1,78 @@
+{
+ "trasy": 36,
+ "zapytania": 36,
+ "test": false,
+ "model": "a1d, czasy linków tej samej godziny + koszt odległości berlin7",
+ "ulice": {
+  "Bandurskiego": {
+   "tomtom": 7,
+   "model": 0,
+   "oba": 0
+  },
+  "Włókniarzy": {
+   "tomtom": 0,
+   "model": 3,
+   "oba": 0
+  },
+  "Mickiewicza": {
+   "tomtom": 6,
+   "model": 0,
+   "oba": 0
+  },
+  "Wyszyńskiego": {
+   "tomtom": 2,
+   "model": 9,
+   "oba": 1
+  },
+  "Waltera-Janke": {
+   "tomtom": 3,
+   "model": 6,
+   "oba": 1
+  },
+  "Krakowska": {
+   "tomtom": 12,
+   "model": 6,
+   "oba": 6
+  },
+  "Popiełuszki": {
+   "tomtom": 8,
+   "model": 7,
+   "oba": 6
+  },
+  "Kusocińskiego": {
+   "tomtom": 18,
+   "model": 21,
+   "oba": 14
+  },
+  "Retkińska": {
+   "tomtom": 6,
+   "model": 2,
+   "oba": 0
+  },
+  "Maratońska": {
+   "tomtom": 8,
+   "model": 9,
+   "oba": 7
+  },
+  "Konstantynowska": {
+   "tomtom": 14,
+   "model": 18,
+   "oba": 14
+  },
+  "Jana Pawła II": {
+   "tomtom": 6,
+   "model": 6,
+   "oba": 3
+  },
+  "Obywatelska": {
+   "tomtom": 5,
+   "model": 6,
+   "oba": 2
+  }
+ },
+ "czas_model_do_tomtom": {
+  "rano": 1.141,
+  "poludnie": 0.808
+ },
+ "zgodnosc_zbioru_ulic": 0.537
+}

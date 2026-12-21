@@ -152,3 +152,48 @@ Bandurskiego korkuje się rano, a Waltera-Janke i Krakowska są prawie wolne, a 
 
 Magazyn ma na pracownika kilka razy więcej powierzchni niż biuro. Do tego żadna waga nie uwzględnia gęstości zatrudnienia w danym typie budynku. Kandydat: waga pracy = obrys × kondygnacje × gęstość zatrudnienia wg funkcji BDOT (ZAŁOŻENIE, potrzebne źródło gęstości). Zmiana przesunie cele z hal na wschodzie do centrum. Czy zwiększy ruch na południowych ulicach Retkinii, nie wiadomo. Pas południowy przy kondygnacjach traci, więc tamtejszy niedobór może wynikać z ruchu przez osiedle (Pabianice, Konstantynów; cele mieszkańców Łodzi tylko w mieście), czego bez danych O-D nie rozstrzygnę.
 
+## Test: waga miejsc pracy z BDOT (D38e, 2026-12-21)
+
+`plans.py work_weight=bdot_jobs` (domyślnie `osm_area`; „off” daje plany d37c bajt w bajt, sha256 sprawdzony): waga budynku pracy = obrys BDOT × kondygnacje / m² na etat wg funkcji BDOT. Gęstości z HCA Employment Density Guide 2015, s. 29: biura 15 (12–13 NIA), handel 20 (15–20), przemysł 36, magazyny 80 (70–95). Galerie i hipermarkety 60 i reszta 40 to ZAŁOŻENIA bez źródła. Lokal w budynku mieszkalnym liczy tylko parter. W budynku BDOT leży 18 791 z 24 524 miejsc pracy, reszta ma obrys OSM / 40.
+
+Udział miejsc pracy mieszkańców Łodzi: centrum 21 → 41%, wschodni Widzew 30 → 19%, pas południowy 12 → 6%. Pierwsza wersja z galeriami jako handlem (20 m²) dawała Galerii Łódzkiej ok. 6,7 tys. etatów, stąd osobna grupa 60 m².
+
+**Ciepły start:** `pipeline/swap_destinations.py` zostawia mieszkańcom plan ze stanu kalibracji (typy, godziny, tryby), podmienia tylko miejsca (x, y, link), usuwa trasy i alternatywne plany. W objeździe dom–dom z autem albo rowerem wszystkie nogi dostają ten tryb (ERRORS 44; 221 nóg). Test tożsamości: z planami d37c wszystkie 58 706 osób bez zmiany miejsca. **Kontrola d38v** to ta sama podmiana ze starymi miejscami.
+
+| Lekkie | d37c | d38v (kontrola) | d38w (waga BDOT) |
+|---|---|---|---|
+| GPR dopasowanie %RMSE / GEH<5 | 24,3 / 33 | 24,2 / 30 | 25,7 / 31 |
+| GPR walidacja %RMSE / GEH<5 | 26,5 / 19 | 26,1 / 18 | 27,5 / 18 |
+| SMH dopasowanie / walidacja %RMSE | 39,1 / 42,7 | 38,4 / 39,2 | 41,2 / 40,5 |
+| Mapa 2018 %RMSE / mediana | 40,1 / 0,81 | 40,3 / 0,79 | 40,7 / 0,78 |
+| Mapa 2018 tertiary / secondary / primary | 0,71 / 0,88 / 0,97 | 0,69 / 0,86 / 0,94 | 0,69 / 0,84 / 0,90 |
+| Retkinia, Mapa 2018 (suma) | 0,89 | 0,87 | 0,84 |
+| PD18 / PD26 / PD27 (Retkinia) | 0,26 / 0,35 / 0,33 | 0,26 / 0,33 / 0,33 | 0,24 / 0,32 / 0,33 |
+
+Runy GHA: d38v 50785041557, d38w 50785041327. **Wynik negatywny:** d38w jest gorszy od kontroli na licznikach dopasowania (GPR 24,2 → 25,7, SMH 38,4 → 41,2). Tracą punkty na południu i wschodzie (PD11 0,77 → 0,49, PD22 0,68 → 0,39, PD10 0,73 → 0,64), a za wysokie w centrum spadają tylko trochę (PD8 1,83 → 1,63, PD17 1,36 → 1,28). Retkinia bez zmian. `work_weight` zostaje `osm_area`. Gęstości HCA dotyczą powierzchni netto biur w Wielkiej Brytanii i pewnie zawyżają centrum. Bez danych o zatrudnieniu w dzielnicach nie da się ich skalibrować.
+
+## Trasy TomTom z Retkinii (D38f, 2026-12-21)
+
+`pipeline/tomtom_retkinia.py`, wariant A (odpowiedzi tylko w pamięci, w repo agregaty `reports/tomtom_lodz/retkinia.json`). 3 punkty startu na osiedlu × 6 celów (centrum, Manufaktura, Rzgowska, Widzew, Teofilów, Pabianice) × 07:30 i 12:30 typowego wtorku = 36 zapytań (+1 testowe), wszystkie HTTP 200; budżet 447 / 800. Model: najkrótsze trasy po czasach linków a1d z tej samej godziny + koszt odległości berlin7. Ulica jest „użyta”, gdy trasa jedzie nią ≥ 300 m. Test metody na trasach samego modelu: zgodność zbiorów ulic (Jaccard) 0,94.
+
+| Ulica | trasy TomTom | trasy modelu | wspólne |
+|---|---|---|---|
+| al. Bandurskiego | 7 | 0 | 0 |
+| al. Mickiewicza | 6 | 0 | 0 |
+| al. Włókniarzy | 0 | 3 | 0 |
+| al. Wyszyńskiego | 2 | 9 | 1 |
+| al. Waltera-Janke | 3 | 6 | 1 |
+| Krakowska | 12 | 6 | 6 |
+| Popiełuszki | 8 | 7 | 6 |
+| Kusocińskiego | 18 | 21 | 14 |
+| Retkińska | 6 | 2 | 0 |
+| Konstantynowska | 14 | 18 | 14 |
+
+Zgodność zbiorów ulic średnio 0,54. Czas modelu / TomTom: rano 1,14, w południe 0,81.
+
+**Wnioski:**
+- Do centrum TomTom jedzie al. Bandurskiego i Mickiewicza, a model a1d w szczycie ich unika, bo ma tam za duży korek (2,66 czasu swobodnego). Dlatego w modelu jedzie Wyszyńskiego i Włókniarzy.
+- Ulice zbiorcze Retkinii (Wyszyńskiego, Kusocińskiego, Waltera-Janke, Popiełuszki) model wybiera w trasach tak często jak TomTom albo częściej. **Ich niedobór nie wynika z wyboru trasy, tylko z tego, że w tych kierunkach jedzie za mało podróży** (ruch na przelot z Konstantynowa, Pabianic i Lutomierska oraz cele, których model nie ma).
+- Wyjątek: Retkińska (TomTom 6, model 2) i Krakowska (12 / 6) model omija.
+
+Ograniczenia: a1d to starszy model niż d37c (czasy godzinowe są tylko dla a1d). Trasa TomTom to trasa najszybsza dla jednego kierowcy, a nie rozkład kierowców. 36 tras z 3 punktów to mała próba.

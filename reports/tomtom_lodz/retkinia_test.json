@@ -1,0 +1,23 @@
+{
+ "trasy": 1,
+ "zapytania": 1,
+ "test": true,
+ "model": "a1d, czasy linków tej samej godziny + koszt odległości berlin7",
+ "ulice": {
+  "Kusocińskiego": {
+   "tomtom": 1,
+   "model": 1,
+   "oba": 1
+  },
+  "Konstantynowska": {
+   "tomtom": 0,
+   "model": 1,
+   "oba": 0
+  }
+ },
+ "czas_model_do_tomtom": {
+  "rano": 1.049,
+  "poludnie": NaN
+ },
+ "zgodnosc_zbioru_ulic": 0.5
+}
