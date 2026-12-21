@@ -118,3 +118,37 @@ Skrypt `output/d33/retkinia.py` (poza repo): nazwy ulic z OSM, trasy przy pustej
 Dalej ten sam ruch wjeżdża na al. Włókniarzy: PD4 ma 1,85 pomiaru. Pasy w sieci zgadzają się z tagami OSM (`lanes` na drogach dwukierunkowych to suma obu kierunków).
 
 **Wniosek:** wszystkie ulice miejskie mają tę samą prędkość swobodną (42,5 km/h). Szeroka arteria nie korkuje się w modelu (3420 poj./h na kierunek), więc najkrótsza trasa zbiera ruch z całego osiedla. W rzeczywistości sygnalizacja i korki na Bandurskiego/Włókniarzy rozkładają go na równoległe ulice zbiorcze (Wyszyńskiego, Waltera-Janke, Krakowska, Popiełuszki). Ten sam wzorzec pasuje do miasta: arterie w centrum za wysokie (PD4, PD8, PD17), ulice zbiorcze za niskie. Dochodzi brak celów poza miastem na zachodzie (Konstantynów, Pabianice). Kandydat do testu: opóźnienie na skrzyżowaniach z sygnalizacją (węzły OSM `highway=traffic_signals`), zamiast jednej prędkości dla wszystkich klas ulic.
+
+### Retkinia, część 2: korki i kierunki
+
+**Korki w modelu** (run a1d, jedyny z zapisanymi czasami godzinowymi linków, `output/tomtom/a1d.npz`; czas przejazdu / czas swobodny):
+
+| Ulica | 7–9 | 11–13 | 15–18 |
+|---|---|---|---|
+| Retkińska | 3,14 | 1,29 | 1,35 |
+| Konstantynowska | 3,12 | 1,37 | 3,01 |
+| Maratońska | 3,07 | 1,10 | 1,97 |
+| al. Bandurskiego | 2,66 | 1,04 | 1,36 |
+| al. Wyszyńskiego | 1,42 | 1,03 | 1,32 |
+| Krakowska | 1,14 | 1,06 | 1,21 |
+| al. Waltera-Janke | 1,14 | 1,03 | 1,06 |
+
+Bandurskiego korkuje się rano, a Waltera-Janke i Krakowska są prawie wolne, a mimo to puste. **Hipoteza „arterie bez korków” z części 1 nie trzyma się.** Ruch nie wybiera tych ulic, bo prowadzą w kierunkach, do których model prawie nie wysyła aut: na południe i południowy wschód jedzie 7% wyjazdów z osiedla.
+
+**Kierunki wynikają z rozkładu miejsc pracy.** Patrząc z Retkinii: wschód (E-SE + E-NE) to 67% miejsc pracy mieszkańców Łodzi w modelu, południe (S-SW + S-SE) 6,6%. Waga budynku pracy w `plans.py` to sam obrys OSM (`area_m2 = geometry.area`), bez kondygnacji. Domy mają już obrys × kondygnacje z BDOT (D28). Budynki niemieszkalne w Łodzi wg BDOT:
+
+| Funkcja BDOT | Obrys, ha | Mediana kondygnacji | Powierzchnia × kondygnacje, ha |
+|---|---|---|---|
+| magazyn | 281 | 1 | 353 |
+| produkcyjny | 235 | 1 | 348 |
+| siedziba firmy lub firm | 91 | 2 | 280 |
+| obiekt handlowo-usługowy | 84 | 1 | 119 |
+
+| Obszar | Udział obrysu | Udział obrysu × kondygnacje |
+|---|---|---|
+| centrum (6 × 5 km) | 21,4% | 32,0% |
+| wschodni Widzew | 28,4% | 23,4% |
+| pas południowy | 11,9% | 9,3% |
+
+Magazyn ma na pracownika kilka razy więcej powierzchni niż biuro. Do tego żadna waga nie uwzględnia gęstości zatrudnienia w danym typie budynku. Kandydat: waga pracy = obrys × kondygnacje × gęstość zatrudnienia wg funkcji BDOT (ZAŁOŻENIE, potrzebne źródło gęstości). Zmiana przesunie cele z hal na wschodzie do centrum. Czy zwiększy ruch na południowych ulicach Retkinii, nie wiadomo. Pas południowy przy kondygnacjach traci, więc tamtejszy niedobór może wynikać z ruchu przez osiedle (Pabianice, Konstantynów; cele mieszkańców Łodzi tylko w mieście), czego bez danych O-D nie rozstrzygnę.
+
