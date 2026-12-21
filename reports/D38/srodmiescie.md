@@ -94,3 +94,27 @@ Rosną głównie punkty już za wysokie (PD4 1,85 → 1,92, PD8 1,88 → 2,04, P
 | Ewert, Nagel 2026; MATSim `small-scale-traffic-generation` ([README](https://github.com/matsim-org/matsim-libs/blob/master/contribs/small-scale-traffic-generation/README.md)) | Berlin: ruch komercyjny małej skali 11,6 mln pojazdokm/dzień roboczy. Gotowy generator w MATSim (cele wg zatrudnienia w branżach, nie heksy) |
 
 Rząd wielkości: dostawcze ok. 6–10% ruchu lekkiego, a do tego taksówki i przewóz osób. Liczby z Krakowa i CUPT pochodzą z wyszukiwarki (treść nie czytana w całości), oznaczone w `docs/ZRODLA.md`.
+
+## Retkinia (D38d, run d37c)
+
+Skrypt `output/d33/retkinia.py` (poza repo): nazwy ulic z OSM, trasy przy pustej sieci podróży autem z i do osiedla (koszt jak berlin7), Mapa 2018 wg ulic.
+
+- **Generowanie ruchu w normie:** 54,7 tys. podróży autem na dobę do i z osiedla (mieszkańcy Łodzi 42 tys.), ok. 0,82 podróży kierowcy na mieszkańca. Średnia miasta to 0,85.
+- **Kierunki:** 66% wyjazdów mieszkańców jedzie na wschód (do centrum), na południe i południowy zachód 13%, na zachód prawie 0 (cele tylko w Łodzi, D38 off).
+- **Model kieruje ruch na arterię o 4 pasach:**
+
+| Ulica (Mapa 2018, mediana odcinków) | Pomiar | Model | Model / pomiar | Pasy na kierunek w sieci |
+|---|---|---|---|---|
+| al. Bandurskiego | 21 000 | 29 000 | **1,38** | 3–4 |
+| Konstantynowska | 18 600 | 17 600 | 0,95 | 1–2 |
+| Maratońska | 14 300 | 15 400 | 1,08 | 1–2 |
+| al. Wyszyńskiego (SMH PD26: 0,35) | 13 000 | 8 500 | **0,66** | 2–3 |
+| al. Waltera-Janke | 22 200 | 11 200 | **0,51** | 1–3 |
+| Krakowska | 22 000 | 13 800 | 0,63 | 1–2 |
+| Popiełuszki | 8 500 | 3 800 | **0,45** | 1 |
+| Kusocińskiego (SMH PD27: 0,33) | 7 300 | 3 600 | **0,49** | 1 |
+| Retkińska (SMH PD18: 0,26) | 7 600 | 6 200 | 0,81 | 2 |
+
+Dalej ten sam ruch wjeżdża na al. Włókniarzy: PD4 ma 1,85 pomiaru. Pasy w sieci zgadzają się z tagami OSM (`lanes` na drogach dwukierunkowych to suma obu kierunków).
+
+**Wniosek:** wszystkie ulice miejskie mają tę samą prędkość swobodną (42,5 km/h). Szeroka arteria nie korkuje się w modelu (3420 poj./h na kierunek), więc najkrótsza trasa zbiera ruch z całego osiedla. W rzeczywistości sygnalizacja i korki na Bandurskiego/Włókniarzy rozkładają go na równoległe ulice zbiorcze (Wyszyńskiego, Waltera-Janke, Krakowska, Popiełuszki). Ten sam wzorzec pasuje do miasta: arterie w centrum za wysokie (PD4, PD8, PD17), ulice zbiorcze za niskie. Dochodzi brak celów poza miastem na zachodzie (Konstantynów, Pabianice). Kandydat do testu: opóźnienie na skrzyżowaniach z sygnalizacją (węzły OSM `highway=traffic_signals`), zamiast jednej prędkości dla wszystkich klas ulic.
