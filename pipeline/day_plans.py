@@ -327,14 +327,14 @@ class Pool:
         return self._building(rng.choice(len(p), p=p / p.sum()), rng)
 
 
-def _pools(P, work_b, gmina):
+def _pools(P, work_b, gmina, dest=None):
     import geopandas as gpd
     import pyogrio
     import errands
     bd = cached(pyogrio.read_dataframe, P["home_bdot"], encoding="utf-8", columns=["KATEGORIAISTNIENIA", "PRZEWAZAJACAFUNKCJABUDYNKU"])
     bd = bd[bd.KATEGORIAISTNIENIA == "eksploatowany"].copy()
     bd["pt"] = bd.geometry.representative_point()
-    bd = bd[bd.pt.within(gmina)].copy()
+    bd = bd[bd.pt.within(gmina if dest is None else dest)].copy()   # D38: dest = area of non-work destinations (whole network area)
     bd["area_m2"] = bd.geometry.area
     xy = lambda df: (np.array([q.x for q in df.pt]), np.array([q.y for q in df.pt]), df.area_m2.to_numpy())
     by = lambda funcs: bd[bd.PRZEWAZAJACAFUNKCJABUDYNKU.isin(funcs)]
@@ -343,7 +343,8 @@ def _pools(P, work_b, gmina):
                  service=Pool(*xy(by(errands.TYPES["u"][2]))), health=Pool(*xy(by(errands.OTHER["h"][2]))),
                  visit=Pool(*xy(by(errands.OTHER["v"][2]))), leisure=Pool(*xy(by(errands.OTHER["l"][2]))),
                  escort=Pool(*xy(by(errands.OTHER["p"][2]))))
-    return pools, bd, by(["szkoła wyższa"])
+    uni = by(["szkoła wyższa"])
+    return pools, bd, uni if dest is None else uni[uni.pt.within(gmina)]   # D38: universities stay in the home area
 
 
 def _schools(P, bd_uni):
@@ -369,7 +370,7 @@ def pick_mode(m, d, can_drive, age, u):
     return m
 
 
-def draw(P, home_point, work_b, gmina, report=None):
+def draw(P, home_point, work_b, gmina, report=None, dest=None):
     """Plany dnia: zwraca (persons, acts). home_point(obwod, rng) -> (x, y, hid) z plans.py; work_b = budynki pracy OSM w Łodzi (pt, area_m2)."""
     rng = np.random.default_rng(P["day_seed"])
     RING = P.get("day_ring") is True  # D33 (plans.py sets True only for the ring call; config "on"/"off" is a string): populacja gmin ŁOM poza Łodzią (ring_population.py; dojeżdżający do Łodzi już usunięci)
@@ -435,7 +436,7 @@ def draw(P, home_point, work_b, gmina, report=None):
     hp = [home_point(int(o), rng) for o in persons.obwod]
     persons["hx"], persons["hy"], persons["hid"] = [a[0] for a in hp], [a[1] for a in hp], [a[2] for a in hp]
     # szkoły: przydział z pojemnością (waga = liczba uczniów), jądro wokół odległości z czasu EMP
-    pools, bd, bd_uni = _pools(P, work_b, gmina)
+    pools, bd, bd_uni = _pools(P, work_b, gmina, dest)
     GRAV = P["day_dest"] == "gravity"
     assert GRAV or P["day_dest"] == "emp_time", P["day_dest"]
     BC = P["day_decay_" + P["day_decay_set"]]

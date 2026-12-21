@@ -96,6 +96,9 @@ day_plans = "off"
 day_seed = 41
 # D33: "on" = także mieszkańcy gmin ŁOM poza Łodzią (pipeline/ring_population.py, szkoly.py ring; id dR…), cele w obszarze sieci, praca w ringu. "off" = jak dotąd bajt w bajt.
 day_ring = "off"
+# D38: "on" = cele mieszkańców Łodzi poza pracą i szkołą (zakupy, usługi, wizyty, rekreacja, zdrowie, podwożenie) w całym obszarze BDOT ŁOM, sklepy z shops_area.csv,
+# ta sama funkcja odległości; praca i uczelnie w Łodzi. "off" = jak dotąd bajt w bajt.
+day_dest_area = "off"
 # A1c (docs/projekt/plan_a1c_cele.md): wybór celu. "emp_time" = jądro wokół odległości z czasu EMP (A1b, bajt w bajt); "gravity" = atrakcyjność × L^b · exp(c·L)
 day_dest = "emp_time"
 day_decay_set = "lodz2000"

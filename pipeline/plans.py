@@ -561,7 +561,9 @@ if DAY:
             if obwody[o].contains(q):
                 return q.x, q.y, "random_point"
 
-    dp_persons, dp_acts, dp_sch = day_plans.draw(P, _home_point, work_b, gmina_city)
+    D_AREA = P.get("day_dest_area", "off") == "on"  # D38: shop, visit, leisure and other non-work destinations of Lodz residents in the whole area, not only in Lodz
+    dp_persons, dp_acts, dp_sch = day_plans.draw({**P, "errand_shops": "scenarios/lodz/osm/shops_area.csv"} if D_AREA else P, _home_point, work_b, gmina_city,
+                                                 dest=area if D_AREA else None)
     DP_INFO, dp_persons.attrs = dict(dp_persons.attrs), {}  # D30: pandas deep-copies attrs (raking report) on every operation
     if P.get("day_ring", "off") == "on":  # D33: mieszkańcy gmin ŁOM poza Łodzią (ring_population.py), cele w całym obszarze sieci, praca w ringu
         RINGP = tuple(p_ for p_ in A["teryt_lom"] if not p_.startswith("1061"))

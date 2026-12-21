@@ -1,11 +1,11 @@
 """A5: plans for the run with the new background: residents and commuters from the calibrated state (asc.py plans_next.xml.gz, warm start,
 the ASC were fitted on these plans), background (t...) and heavy (h...) from newly built plans. Checks that residents and commuters are the same people.
-  uv run python -I pipeline/swap_background.py <state plans_next.xml.gz> <new plans.xml.gz> <new vehicles.xml.gz> <out.xml.gz>"""
+  uv run python -I pipeline/swap_background.py <state plans_next.xml.gz> <new plans.xml.gz> <new vehicles.xml.gz> <out.xml.gz> [more id prefixes from the new plans, e.g. dp]"""
 import gzip, re, sys
 from collections import Counter
 from lxml import etree
 
-BG = ("t", "h", "dR")  # D33: residents of the ŁOM ring (dR…) are new, taken from the new plans (cold start)
+BG = ("t", "h", "dR") + tuple(sys.argv[5:])  # D33: residents of the ŁOM ring (dR…) are new, taken from the new plans (cold start); D38: dp too when their destinations change
 COMM = ("c", "o")  # D37: in- and out-commuters (car only, subpopulation stale_auto, no mode choice) also from the new plans: their border road changed
 
 
