@@ -34,7 +34,8 @@ Popyt w mieście to mieszkańcy (ankieta GUS) i dojeżdżający do pracy. Brakuj
 | Macierz | gminy ŁOM | Łódź heks–heks | Przejazdy heks–heks/dobę |
 |---|---|---|---|
 | d33b | 57 | 29,9 | 14 147 |
-| d35a | 130 | 1,6 | ok. 800 |
+| d35a | 130 | 1,6 | 518 |
+| d35c, d35d | 204, 267 | 62,9, 40,5 | 13 042, 8 396 |
 | d35b (baza D35), d36g, d37b, d37c | 575–1 009 | **0** | **0** |
 | d37t30, d37tinf (warianty CV) | 814, 226 | 30,5, 20,5 | > 0 |
 
