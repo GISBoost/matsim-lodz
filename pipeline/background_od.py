@@ -337,6 +337,10 @@ TRK = TRKS[0]
 # D35 (trtau=inf albo minuty; domyślnie = tau): osobny zanik dla tranzytu. Czas przejazdu przez obszar sieci nie jest długością podróży
 # tranzytowej, więc wspólne krótkie tau kasowało długie przejazdy (A1 płn.-płd.: 1,0 -> 0,7 pomiaru w d35b).
 TRTAU = float(OPT["trtau"]) if "trtau" in OPT else None
+# D38c (hexmin=a,b,...): smallest Lodz hex-hex background in trips/day (prior=all), chosen by CV like trk. Non-household traffic
+# inside the city (vans, taxis, business trips) is not in the GUS survey; NNLS replaced it with the ŁOM group scaled x1000.
+HEXMINS = [float(x) for x in OPT.get("hexmin", "0").split(",")]
+HEXMIN = HEXMINS[0]
 
 
 def estimate(tau, fitm, iters, evalm=None):
@@ -357,7 +361,13 @@ def estimate(tau, fitm, iters, evalm=None):
         if split:
             cols = cols[cols >= 2]  # NNLS skaluje tylko grupy wewnętrzne, cel pomniejszony o ruch przez kordon
         alpha = np.ones(len(GRP_NAMES)) if split else np.zeros(len(GRP_NAMES))
-        alpha[cols] = nnls(A[fitm][:, cols] * np.sqrt(WT[fitm])[:, None], (target_ - off)[fitm] * np.sqrt(WT[fitm]))[0]
+        Aw, bw = A[fitm][:, cols] * np.sqrt(WT[fitm])[:, None], (target_ - off)[fitm] * np.sqrt(WT[fitm])
+        if HEXMIN > 0 and 3 in cols:  # D38c: lower bound of the Lodz hex-hex scale (trips/day), NNLS set it to 0 since d35b
+            from scipy.optimize import lsq_linear
+            lb = np.where(cols == 3, HEXMIN / max(T[GRP == 3].sum(), 1e-9), 0.0)
+            alpha[cols] = lsq_linear(Aw, bw, bounds=(lb, np.inf)).x
+        else:
+            alpha[cols] = nnls(Aw, bw)[0]
         T = T * alpha[GRP]
     if MARG == "border":  # D28: marginesy stref granicznych = ½ GPR klasy − ruch populacji na linku strefy (IPF), gminy bez ograniczenia
         _ipf(T)
@@ -397,18 +407,19 @@ if CVK:
         print(f"cv bloki {CVB:g} m: {len(_bl)} bloków, liczniki w foldach {_sizes}")
     n_fit, mean_fit = int(real.sum()), float(gpr_[real].mean())
     CV_REP = {}
-    for tau, TRK in [(t, k) for t in TAUS for k in TRKS]:
+    for tau, TRK, HEXMIN in [(t, k, h) for t in TAUS for k in TRKS for h in HEXMINS]:
         sse = np.zeros(ITERS + 1)
         for k in range(CVK):
             hold = g.nr.isin(perm[k] if CVB else set(perm[k::CVK])).to_numpy() & fit
             sse += np.array(estimate(tau, fit & ~hold, ITERS, hold)[1])
-        key = f"{tau:g}" if len(TRKS) == 1 else f"{tau:g}/trk{TRK:g}"
+        key = (f"{tau:g}" if len(TRKS) == 1 else f"{tau:g}/trk{TRK:g}") + (f"/hex{HEXMIN:g}" if len(HEXMINS) > 1 else "")
         CV_REP[key] = np.sqrt(sse / n_fit) / mean_fit * 100  # %RMSE (FHWA) na odłożonych linkach, po iteracjach
         print(f"cv tau={key}: %RMSE it0={CV_REP[key][0]:.1f} min={CV_REP[key].min():.1f} przy it={int(CV_REP[key].argmin())}")
     _best = min(CV_REP, key=lambda k: CV_REP[k].min())
     ITERS = int(CV_REP[_best].argmin())
-    TAU, TRK = float(_best.split("/")[0]), float(_best.split("trk")[1]) if "trk" in _best else TRKS[0]
-    print(f"cv wybór: tau={TAU:g}, trk={TRK:g}, iters={ITERS}")
+    TAU, TRK = float(_best.split("/")[0]), float(_best.split("trk")[1].split("/")[0]) if "trk" in _best else TRKS[0]
+    HEXMIN = float(_best.split("hex")[1]) if "hex" in _best else HEXMINS[0]
+    print(f"cv wybór: tau={TAU:g}, trk={TRK:g}, hexmin={HEXMIN:g}, iters={ITERS}")
 T, _, ALPHA = estimate(TAU, fit, ITERS)
 assigned = np.zeros(len(g))
 for t, i, f in zip(T, idx, frac):

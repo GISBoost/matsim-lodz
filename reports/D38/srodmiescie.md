@@ -54,3 +54,43 @@ Ruch wewnątrz miasta spoza ankiety to w miastach zwykle co najmniej kilkanaści
 1. W `background_od.py` dać grupie heks–heks dolne ograniczenie skali, zamiast pozwalać NNLS ją zerować. Opcja nowa, domyślnie bez zmian. Wybór wartości walidacją krzyżową na licznikach dopasowania (jak τ), bez patrzenia na walidację.
 2. Sprawdzić `od_warnings.py` i run GHA 10%. Ocenić klasy ulic na Mapie 2018 i punkty SMH.
 3. Koszt: ok. 1 godz. (estymacje po 1 min lokalnie, run 40 min na GHA).
+
+## Test: dolne ograniczenie ruchu heks–heks (D38c, 2026-12-21)
+
+Opcja `background_od.py hexmin=a,b,...`: najmniejsza liczba przejazdów heks–heks na dobę (dolne ograniczenie skali grupy w NNLS, `lsq_linear`), wybór CV jak `trk`. Bez opcji macierz jest identyczna z d37c (sha256 sprawdzony).
+
+**Walidacja krzyżowa (5 foldów, bloki 15 km, trasy z runu d37c, τ 7, trk 0,001), %RMSE na odłożonych licznikach:**
+
+| hexmin, przejazdy/dobę | 0 | 25 tys. | 50 tys. | 100 tys. | 200 tys. | 400 tys. |
+|---|---|---|---|---|---|---|
+| wszystkie liczniki dopasowania | **32,9** | 33,5 | 34,3 | 36,4 | 42,4 | 58,3 |
+| tylko SMH (miasto, diagnoza) | **42,8** | 44,0 | 45,5 | 49,6 | 60,3 | — |
+| tylko GPR | 24,5 | 24,5 | 24,5 | 24,7 | 25,4 | — |
+
+CV wybiera 0: ruch między heksami pogarsza odłożone liczniki w mieście.
+
+**Run diagnostyczny d38h** (hexmin 50 tys., poza tym jak d37c; run GHA 50772528568; nie jest kandydatem na bazę):
+
+| | d37c | d38h |
+|---|---|---|
+| GEH<5 GPR walidacja / dopasowanie | 19 / 33 | 19 / 30 |
+| SMH %RMSE dopasowanie / walidacja | 39,1 / 42,7 | 40,8 / 46,0 |
+| Mapa 2018 %RMSE / mediana | 40,1 / 0,81 | 39,3 / 0,85 |
+| Mapa 2018, suma tertiary / secondary / primary | 0,71 / 0,88 / 0,97 | 0,74 / 0,92 / 1,01 |
+
+Rosną głównie punkty już za wysokie (PD4 1,85 → 1,92, PD8 1,88 → 2,04, PD24 4,93 → 5,17). Za niskie punkty Retkinii zostają bez zmian (PD18 0,26, PD26 0,35 → 0,36, PD27 0,33 → 0,37).
+
+**Wniosek:** ruch wewnątrz miasta spoza ankiety GUS istnieje (źródła niżej), ale grawitacyjna macierz między heksami 3 km rozkłada go źle. Ładuje centrum, a omija osiedla. Błąd na ulicach jest przestrzenny: arterie w centrum za wysokie, ulice zbiorcze osiedli (Retkinia, Teofilów, Widzew) za niskie. Kolejny krok to sprawdzić, którędy ruch z osiedla wyjeżdża w modelu, zaczynając od Retkinii.
+
+## Źródła: dostawy i jazdy zawodowe
+
+| Źródło | Co mówi |
+|---|---|
+| GUS Mobilność 2024, uwagi metodologiczne | „Podróż” **nie obejmuje** przejazdów służbowych osób zawodowo przewożących osoby lub rzeczy: kierowcy ciężarówek, autobusów i taksówek, kurierzy, listonosze. Sprawy służbowe innych osób są wliczone. Popyt mieszkańców w modelu z definicji nie ma tego ruchu. |
+| GPR 2025 (nasze liczniki) | Dostawcze w lekkich: Łódź 9,1% (4 punkty), poza Łodzią 9,7% (90 punktów, mediana 8,6%, zakres 4,5–16,2%) |
+| Kraków, wloty 2024 ([kk24.info](https://kk24.info/19719-2a/)) | dostawcze 6,3%, osobowe 87,7% ruchu |
+| Kraków, raport BIP ([bip.krakow.pl](https://www.bip.krakow.pl/plik.php?zid=202228&wer=0&new=t&mode=shw)) | lekkie dostawcze 6,7–12,7% w punktach (rok nieustalony) |
+| Vademecum CUPT 2017 ([pdf](https://www.cupt.gov.pl/wp-content/uploads/2024/06/vademecum_do_modelowania_ruchu_552.pdf)) | Warszawa (Transprojekt 1994): ok. 122,5 tys. przejazdów dostawczych na dobę wewnątrz aglomeracji; dane stare |
+| Ewert, Nagel 2026; MATSim `small-scale-traffic-generation` ([README](https://github.com/matsim-org/matsim-libs/blob/master/contribs/small-scale-traffic-generation/README.md)) | Berlin: ruch komercyjny małej skali 11,6 mln pojazdokm/dzień roboczy. Gotowy generator w MATSim (cele wg zatrudnienia w branżach, nie heksy) |
+
+Rząd wielkości: dostawcze ok. 6–10% ruchu lekkiego, a do tego taksówki i przewóz osób. Liczby z Krakowa i CUPT pochodzą z wyszukiwarki (treść nie czytana w całości), oznaczone w `docs/ZRODLA.md`.
